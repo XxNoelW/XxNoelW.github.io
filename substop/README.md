@@ -54,6 +54,14 @@ Sign-in is optional. The subscription list still stays in `localStorage` on this
 
 When this page is opened from `localhost` or `127.0.0.1`, those calls go to `http://127.0.0.1:8787` so you can run the API with Wrangler. Deploy steps for the Worker live in `substop-api/DEPLOY.md` in the parent repository.
 
+## Test payments
+
+The Pro button opens a Stripe Payment Link in test mode (`990 Ft / month`). No real money is charged. If you are signed in, the link includes `prefilled_email` and a `client_reference_id` derived from your account email. After a successful test payment, Stripe redirects to `/?pro=success`.
+
+Automatic Pro unlock is not wired yet: that needs a Worker webhook and a Stripe test secret key.
+
+Test card: `4242 4242 4242 4242`, any future expiry, any CVC, any postal code.
+
 ## Local preview
 
 Open `index.html` in a browser, or from this folder:

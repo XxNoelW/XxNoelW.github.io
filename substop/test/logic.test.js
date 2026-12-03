@@ -136,7 +136,10 @@ test("locales and page copy keys match", function () {
   assert.deepEqual(hu, en);
   assert.equal(i18n.t("en", "hero.title"), "Never pay for a subscription you forgot to cancel");
   assert.match(i18n.t("hu", "hero.title"), /elfelejtettél lemondani/);
-  assert.equal(i18n.t("en", "pro.thanks", { email: "a@b.co" }), "Saved on this device: a@b.co. Nothing was sent — Pro cannot be purchased yet.");
+  assert.equal(i18n.t("en", "pro.cta"), "Continue to checkout");
+  assert.match(i18n.t("en", "pro.testMode"), /Test mode/);
+  assert.equal(i18n.t("en", "pro.successTitle"), "Thank you!");
+  assert.match(i18n.t("en", "pro.successBody"), /test payment went through/);
 
   var root = path.join(__dirname, "..");
   var html = fs.readFileSync(path.join(root, "index.html"), "utf8") + fs.readFileSync(path.join(root, "app.html"), "utf8");

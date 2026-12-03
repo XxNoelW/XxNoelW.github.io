@@ -70,6 +70,12 @@
     </div>
   </div>
 </header>
+<div id="proSuccess" class="banner is-success" role="status" hidden>
+  <div class="banner-copy">
+    <p class="banner-title" data-pro-success-title data-i18n="pro.successTitle">Köszönjük!</p>
+    <p class="banner-detail" data-pro-success-body data-i18n="pro.successBody">A tesztfizetés sikerült. A Pro automatikus feloldása még nincs bekötve, ezért a listakorlát egyelőre megmarad.</p>
+  </div>
+</div>
 <main id="main">
   <section class="hero wrap">
     <div>
@@ -138,7 +144,7 @@
   <section class="section wrap" id="pricing">
     <p class="kicker" data-i18n="pricing.kicker">Árak</p>
     <h2 data-i18n="pricing.title">Ingyenes háromig. Pro, ha kinőtted.</h2>
-    <p class="section-lead" data-i18n="pricing.lead">A Pro havi 990 forint a korlátlan listáért. A fizetés még nincs élesítve — az érdeklődést csak ezen az eszközön jegyezzük fel.</p>
+    <p class="section-lead" data-i18n="pricing.lead">A Pro havi 990 forint a korlátlan listáért. A gomb a Stripe tesztfizetésére visz — valódi pénz nem kerül levonásra.</p>
     <div class="plans">
       <article class="plan">
         <h3 data-i18n="free.name">Ingyenes</h3>
@@ -154,29 +160,18 @@
       <article class="plan plan-pro">
         <div class="plan-head">
           <h3 data-i18n="pro.name">Pro</h3>
-          <span class="badge" data-i18n="pro.soon">Hamarosan</span>
+          <span class="badge" data-i18n="pro.soon">Teszt mód</span>
         </div>
         <p class="price">990 Ft <span data-i18n="pro.per">/ hó</span></p>
         <ul>
           <li data-i18n="pro.f1">Korlátlan előfizetés</li>
           <li data-i18n="pro.f2">Minden, ami az ingyenesben van</li>
-          <li data-i18n="pro.f3">Fizetés még nincs — helyőrző</li>
+          <li data-i18n="pro.f3">Tesztfizetés Stripe-on keresztül</li>
         </ul>
-        <form class="js-interest interest" novalidate>
-          <div data-fields>
-            <div class="field">
-              <label for="landingEmail" data-i18n="pro.emailLabel">E-mail, ha érdekel</label>
-              <div class="interest-row">
-                <input id="landingEmail" type="email" name="email" maxlength="120" autocomplete="email" required placeholder="email@pelda.hu" data-i18n-placeholder="pro.placeholder">
-                <button type="submit" class="btn btn-primary"><span data-i18n="pro.cta">Érdekel a Pro</span></button>
-              </div>
-            </div>
-            <p class="hint" data-i18n="pro.note">Az e-mail csak ezen az eszközön mentődik. Nem küldjük el sehova, amíg nincs igazi fizetés.</p>
-            <p class="form-error" data-error hidden></p>
-          </div>
-          <p class="thanks" data-thanks hidden></p>
-          <button type="button" class="btn btn-ghost btn-sm" data-reset hidden data-i18n="pro.change">Másik e-mail</button>
-        </form>
+        <div class="pro-checkout">
+          <button type="button" class="btn btn-primary js-pro-checkout" data-i18n="pro.cta">Tovább a fizetéshez</button>
+          <p class="hint pro-test-note" data-i18n="pro.testMode">Teszt mód: valódi pénz nem kerül levonásra.</p>
+        </div>
       </article>
     </div>
   </section>
@@ -203,7 +198,7 @@
       </details>
       <details>
         <summary data-i18n="faq.q5">Mi történik a negyedik tételnél?</summary>
-        <p data-i18n="faq.a5">Az ingyenes csomag 3 előfizetésnél megáll, a negyedik nem menthető. A Pro havi 990 forint és korlátlan lenne, de a gomb egyelőre csak érdeklődést ment ezen az eszközön.</p>
+        <p data-i18n="faq.a5">Az ingyenes csomag 3 előfizetésnél megáll, a negyedik nem menthető. A Pro havi 990 forint és korlátlan; a gomb a Stripe tesztfizetésére visz. A Pro automatikus feloldása még nincs bekötve.</p>
       </details>
       <details>
         <summary data-i18n="faq.q6">Milyen pénznemek közül választhatok?</summary>
