@@ -1,5 +1,6 @@
 (function () {
   var KEY = "substop.v1";
+  var PRO_PAYMENT_LINK = "https://buy.stripe.com/test_fZu8wOeI1eRW7uj5OX9EI00";
   var Logic = window.SubStopLogic;
   var I18n = window.SubStopI18n;
   var Auth = window.SubStopAuth;
@@ -9,6 +10,7 @@
   var toastTimer = 0;
   var authMode = "login";
   var authPending = false;
+  var proSuccessVisible = false;
 
   function t(key, vars) {
     return I18n.t(lang, key, vars);
@@ -149,26 +151,44 @@
     label.textContent = t(trial ? "form.dateTrial" : "form.date");
   }
 
-  function refreshInterest() {
-    var email = loadDB().proEmail;
-    document.querySelectorAll(".js-interest").forEach(function (form) {
-      var known = Logic.isEmail(email);
-      var fields = form.querySelector("[data-fields]");
-      var thanks = form.querySelector("[data-thanks]");
-      var reset = form.querySelector("[data-reset]");
-      if (known && form.dataset.editing !== "1") {
-        fields.hidden = true;
-        thanks.hidden = false;
-        thanks.textContent = t("pro.thanks", { email: email });
-        if (reset) reset.hidden = false;
-      } else {
-        fields.hidden = false;
-        thanks.hidden = true;
-        if (reset) reset.hidden = true;
-        var input = form.querySelector('input[type="email"]');
-        if (input && !input.value && known) input.value = email;
-      }
-    });
+  function signedInSession() {
+    if (!Auth) return null;
+    var session = Auth.load();
+    if (!session || !session.token || !Logic.isEmail(session.email)) return null;
+    return session;
+  }
+
+  function proCheckoutUrl() {
+    var session = signedInSession();
+    if (!session) return PRO_PAYMENT_LINK;
+    var params = new URLSearchParams();
+    params.set("prefilled_email", session.email);
+    var ref = String(session.email).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    if (ref.length > 200) ref = ref.slice(0, 200);
+    if (ref) params.set("client_reference_id", ref);
+    return PRO_PAYMENT_LINK + "?" + params.toString();
+  }
+
+  function openProCheckout() {
+    window.location.assign(proCheckoutUrl());
+  }
+
+  function showProSuccess() {
+    var params = new URLSearchParams(location.search);
+    if (params.get("pro") === "success") {
+      proSuccessVisible = true;
+      params.delete("pro");
+      var qs = params.toString();
+      var next = location.pathname + (qs ? "?" + qs : "") + location.hash;
+      if (typeof history.replaceState === "function") history.replaceState(null, "", next);
+    }
+    var banner = document.getElementById("proSuccess");
+    if (!banner || !proSuccessVisible) return;
+    banner.hidden = false;
+    var title = banner.querySelector("[data-pro-success-title]");
+    var body = banner.querySelector("[data-pro-success-body]");
+    if (title) title.textContent = t("pro.successTitle");
+    if (body) body.textContent = t("pro.successBody");
   }
 
   function renderStats(subs) {
@@ -465,7 +485,6 @@
   }
 
   function openUpsell() {
-    refreshInterest();
     var dialog = document.getElementById("upsellDialog");
     if (dialog && !dialog.open) dialog.showModal();
   }
@@ -483,30 +502,6 @@
     }
   }
 
-  function onInterest(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    var input = form.querySelector('input[type="email"]');
-    var err = form.querySelector("[data-error]");
-    var email = input.value.trim();
-    if (!Logic.isEmail(email)) {
-      err.hidden = false;
-      err.textContent = t("pro.invalidEmail");
-      input.focus();
-      return;
-    }
-    err.hidden = true;
-    var db = loadDB();
-    db.proEmail = email;
-    if (!saveDB(db)) {
-      err.hidden = false;
-      err.textContent = t("err.save");
-      return;
-    }
-    form.dataset.editing = "";
-    refreshInterest();
-  }
-
   function bindBackdrop(dialog) {
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) dialog.close();
@@ -521,7 +516,7 @@
     document.querySelectorAll("[data-set-lang]").forEach(function (button) {
       button.setAttribute("aria-pressed", button.dataset.setLang === lang ? "true" : "false");
     });
-    refreshInterest();
+    showProSuccess();
     renderAccount();
     renderAuthDialog();
     if (document.body.dataset.page === "app") {
@@ -546,18 +541,9 @@
     });
   }
 
-  function bindInterestForms() {
-    document.querySelectorAll(".js-interest").forEach(function (form) {
-      form.addEventListener("submit", onInterest);
-      var reset = form.querySelector("[data-reset]");
-      if (!reset) return;
-      reset.addEventListener("click", function () {
-        form.dataset.editing = "1";
-        var input = form.querySelector('input[type="email"]');
-        if (input && !input.value) input.value = loadDB().proEmail || "";
-        refreshInterest();
-        if (input) input.focus();
-      });
+  function bindProCheckout() {
+    document.querySelectorAll(".js-pro-checkout").forEach(function (button) {
+      button.addEventListener("click", openProCheckout);
     });
   }
 
@@ -781,11 +767,12 @@
     var stored = loadDB().lang;
     lang = stored === "en" ? "en" : "hu";
     bindLang();
-    bindInterestForms();
+    bindProCheckout();
     bindAuth();
     if (document.body.dataset.page === "app") bindApp();
     applyLanguage();
     refreshAccount();
+    showProSuccess();
     if (document.body.dataset.page !== "app") return;
     checkReminders();
     document.addEventListener("visibilitychange", function () {

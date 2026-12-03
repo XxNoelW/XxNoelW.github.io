@@ -47,6 +47,12 @@
     <button type="button" id="addBtn" class="btn btn-primary"><span data-add-label>Hozzáadás</span></button>
   </div>
 </header>
+<div id="proSuccess" class="banner is-success" role="status" hidden>
+  <div class="banner-copy">
+    <p class="banner-title" data-pro-success-title data-i18n="pro.successTitle">Köszönjük!</p>
+    <p class="banner-detail" data-pro-success-body data-i18n="pro.successBody">A tesztfizetés sikerült. A Pro automatikus feloldása még nincs bekötve, ezért a listakorlát egyelőre megmarad.</p>
+  </div>
+</div>
 <div id="banner" class="banner" role="status" hidden></div>
 <main id="main">
   <div class="wrap">
@@ -128,22 +134,11 @@
       <button type="button" class="icon-btn" id="upsellClose" data-i18n-aria="form.close" aria-label="Bezárás">×</button>
     </div>
     <p class="upsell-plan">Pro · 990 Ft <span data-i18n="pro.per">/ hó</span></p>
-    <p class="upsell-body" data-i18n="upsell.body">3 előfizetésnél többet az ingyenes csomag nem tárol. A Pro havi 990 Ft lenne, korlátlan listával — a fizetés még nincs élesítve.</p>
-    <form class="js-interest interest" novalidate>
-      <div data-fields>
-        <div class="field">
-          <label for="upsellEmail" data-i18n="pro.emailLabel">E-mail, ha érdekel</label>
-          <div class="interest-row">
-            <input id="upsellEmail" type="email" name="email" maxlength="120" autocomplete="email" required placeholder="email@pelda.hu" data-i18n-placeholder="pro.placeholder">
-            <button type="submit" class="btn btn-primary"><span data-i18n="pro.cta">Érdekel a Pro</span></button>
-          </div>
-        </div>
-        <p class="hint" data-i18n="pro.note">Az e-mail csak ezen az eszközön mentődik. Nem küldjük el sehova, amíg nincs igazi fizetés.</p>
-        <p class="form-error" data-error hidden></p>
-      </div>
-      <p class="thanks" data-thanks hidden></p>
-      <button type="button" class="btn btn-ghost btn-sm" data-reset hidden data-i18n="pro.change">Másik e-mail</button>
-    </form>
+    <p class="upsell-body" data-i18n="upsell.body">3 előfizetésnél többet az ingyenes csomag nem tárol. A Pro havi 990 Ft, korlátlan listával. A gomb a Stripe tesztfizetésére visz — valódi pénz nem kerül levonásra.</p>
+    <div class="pro-checkout">
+      <button type="button" class="btn btn-primary js-pro-checkout" data-i18n="pro.cta">Tovább a fizetéshez</button>
+      <p class="hint pro-test-note" data-i18n="pro.testMode">Teszt mód: valódi pénz nem kerül levonásra.</p>
+    </div>
     <p class="footer-links"><a href="index.html#pricing" data-i18n="upsell.pricing">Árak a főoldalon</a></p>
   </div>
 </dialog>
