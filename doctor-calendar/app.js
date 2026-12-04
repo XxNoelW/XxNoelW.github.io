@@ -601,7 +601,7 @@
             return h(
               "th",
               { scope: "col", class: key === today ? "is-today" : "" },
-              h("span", { class: "wd", "aria-hidden": "true" }, day.toLocaleDateString("en-US", { weekday: "narrow" })),
+              h("span", { class: "wd", "aria-hidden": "true" }, day.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2)),
               h("span", { class: "sr-only" }, full),
               h("span", { class: "dn" }, String(day.getDate()))
             );
