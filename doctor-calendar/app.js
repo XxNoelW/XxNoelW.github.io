@@ -5,22 +5,26 @@
   var STORAGE_KEY = "doctorCalendar.v1";
   var UPCOMING_LIMIT = 5;
   var TYPES = {
-    surgery: "Surgery",
-    examination: "Examination",
-    "small-visit": "Small visit"
+    surgery: "Műtét",
+    examination: "Vizsgálat",
+    "small-visit": "Kisebb vizit"
   };
   var STATUS_LABEL = {
-    missed: "Missed",
-    due: "Due now",
-    upcoming: "Upcoming",
-    taken: "Taken"
+    missed: "Kihagyva",
+    due: "Most esedékes",
+    upcoming: "Még hátravan",
+    taken: "Bevéve"
   };
   var HISTORY = {
-    taken: { symbol: "\u2713", label: "Taken" },
-    missed: { symbol: "\u00d7", label: "Missed" },
-    pending: { symbol: "\u25cb", label: "Not due yet" },
-    untracked: { symbol: "\u2014", label: "Not tracked" }
+    taken: { symbol: "\u2713", label: "bevéve" },
+    missed: { symbol: "\u00d7", label: "kihagyva" },
+    pending: { symbol: "\u25cb", label: "még nem esedékes" },
+    untracked: { symbol: "\u2014", label: "nincs követve" }
   };
+  var MONTHS = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+  var MONTHS_SHORT = ["jan.", "feb.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."];
+  var WEEKDAYS_LONG = ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"];
+  var WEEK_SHORT = ["V", "H", "K", "Sze", "Cs", "P", "Szo"];
 
   var state = emptyState();
   var memoryOnly = false;
@@ -126,38 +130,36 @@
 
   function formatTime(time) {
     var parts = time.split(":");
-    var date = new Date(2000, 0, 1, Number(parts[0]), Number(parts[1]));
-    return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return String(Number(parts[0])).padStart(2, "0") + ":" + parts[1];
+  }
+
+  function formatDateHu(date) {
+    return date.getFullYear() + ". " + MONTHS[date.getMonth()] + " " + date.getDate() + ".";
   }
 
   function monthName(date) {
-    return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    return date.getFullYear() + ". " + MONTHS[date.getMonth()];
   }
 
   function longDate(date) {
-    return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    });
+    return formatDateHu(date) + ", " + WEEKDAYS_LONG[date.getDay()];
   }
 
   function dayHeading(key, now) {
     var date = parseDate(key);
-    var full = date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    var full = longDate(date);
     var today = dateKey(now);
-    if (key === today) return "Today \u00b7 " + full;
-    if (key === dateKey(addDays(now, 1))) return "Tomorrow \u00b7 " + full;
-    if (key === dateKey(addDays(now, -1))) return "Yesterday \u00b7 " + full;
+    if (key === today) return "Ma \u00b7 " + full;
+    if (key === dateKey(addDays(now, 1))) return "Holnap \u00b7 " + full;
+    if (key === dateKey(addDays(now, -1))) return "Tegnap \u00b7 " + full;
     return full;
   }
 
   function relativeDay(key, now) {
-    if (key === dateKey(now)) return "Today";
-    if (key === dateKey(addDays(now, 1))) return "Tomorrow";
+    if (key === dateKey(now)) return "Ma";
+    if (key === dateKey(addDays(now, 1))) return "Holnap";
     var date = parseDate(key);
-    return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    return WEEK_SHORT[date.getDay()] + ", " + MONTHS_SHORT[date.getMonth()] + " " + date.getDate() + ".";
   }
 
   function appointmentTime(item) {
@@ -169,12 +171,12 @@
   function compareAppointments(a, b) {
     if (a.date !== b.date) return a.date < b.date ? -1 : 1;
     if (a.time !== b.time) return a.time < b.time ? -1 : 1;
-    return a.title.localeCompare(b.title, "en");
+    return a.title.localeCompare(b.title, "hu");
   }
 
   function compareVitamins(a, b) {
     if (a.time !== b.time) return a.time < b.time ? -1 : 1;
-    return a.name.localeCompare(b.name, "en");
+    return a.name.localeCompare(b.name, "hu");
   }
 
   function appointmentsOn(key) {
@@ -316,7 +318,7 @@
       storageBanner.hidden = true;
     } catch (err) {
       memoryOnly = true;
-      showBanner("This browser blocked saving, so changes last only until you leave the page.");
+      showBanner("A böngésző nem engedte a mentést, ezért a változások csak addig maradnak meg, amíg ezen az oldalon vagy.");
     }
   }
 
@@ -358,9 +360,9 @@
   }
 
   function countLabel(count) {
-    if (count === 0) return "No appointments";
-    if (count === 1) return "1 appointment";
-    return count + " appointments";
+    if (count === 0) return "Nincs időpont";
+    if (count === 1) return "1 időpont";
+    return count + " időpont";
   }
 
   function defaultTime(now) {
@@ -382,13 +384,13 @@
   function dayButtonLabel(day, items, isToday, isSelected) {
     var full = longDate(day);
     var count = items.length === 0
-      ? "no appointments"
+      ? "nincs időpont"
       : items.length === 1
-        ? "1 appointment"
-        : items.length + " appointments";
+        ? "1 időpont"
+        : items.length + " időpont";
     var flags = [];
-    if (isToday) flags.push("today");
-    if (isSelected) flags.push("selected");
+    if (isToday) flags.push("ma");
+    if (isSelected) flags.push("kijelölve");
     return flags.length ? full + ", " + count + ", " + flags.join(", ") : full + ", " + count;
   }
 
@@ -400,11 +402,11 @@
     var label = monthName(ui.cursor);
     monthLabel.textContent = label;
     grid.setAttribute("aria-label", label);
-    prevBtn.setAttribute("aria-label", "Previous month, " + monthName(addMonths(ui.cursor, -1)));
-    nextBtn.setAttribute("aria-label", "Next month, " + monthName(addMonths(ui.cursor, 1)));
+    prevBtn.setAttribute("aria-label", "Előző hónap, " + monthName(addMonths(ui.cursor, -1)));
+    nextBtn.setAttribute("aria-label", "Következő hónap, " + monthName(addMonths(ui.cursor, 1)));
     var today = dateKey(now);
     var first = startOfMonth(ui.cursor);
-    var start = addDays(first, -first.getDay());
+    var start = addDays(first, -((first.getDay() + 6) % 7));
     var buttons = [];
     for (var i = 0; i < 42; i += 1) {
       var day = addDays(start, i);
@@ -442,15 +444,15 @@
       ? h(
         "div",
         { class: "confirm" },
-        h("p", {}, "Delete this appointment?"),
-        h("button", { type: "button", class: "btn small danger", "data-action": "confirm-delete", "data-id": item.id }, "Delete"),
-        h("button", { type: "button", class: "btn small ghost", "data-action": "cancel-delete", "data-id": item.id }, "Keep")
+        h("p", {}, "Törlöd ezt az időpontot?"),
+        h("button", { type: "button", class: "btn small danger", "data-action": "confirm-delete", "data-id": item.id }, "Törlés"),
+        h("button", { type: "button", class: "btn small ghost", "data-action": "cancel-delete", "data-id": item.id }, "Megtartás")
       )
       : h(
         "div",
         { class: "appt-actions" },
-        h("button", { type: "button", class: "btn small ghost", "data-action": "edit", "data-id": item.id }, "Edit"),
-        h("button", { type: "button", class: "btn small danger", "data-action": "delete", "data-id": item.id }, "Delete")
+        h("button", { type: "button", class: "btn small ghost", "data-action": "edit", "data-id": item.id }, "Szerkesztés"),
+        h("button", { type: "button", class: "btn small danger", "data-action": "delete", "data-id": item.id }, "Törlés")
       );
     return h(
       "article",
@@ -474,7 +476,7 @@
     }
     dayCount.textContent = countLabel(items.length);
     if (!items.length) {
-      fill(dayList, h("p", { class: "empty" }, "Nothing scheduled this day."));
+      fill(dayList, h("p", { class: "empty" }, "Erre a napra nincs időpont."));
       return;
     }
     fill(dayList, h("div", { class: "day-list" }, items.map(renderAppointment)));
@@ -483,7 +485,7 @@
   function renderUpcoming(now) {
     var items = upcomingAppointments(now);
     if (!items.length) {
-      fill(upcomingList, h("p", { class: "empty" }, "Nothing coming up."));
+      fill(upcomingList, h("p", { class: "empty" }, "Nincs közelgő időpont."));
       return;
     }
     var visible = items.slice(0, UPCOMING_LIMIT);
@@ -509,7 +511,7 @@
     fill(
       upcomingList,
       list,
-      extra > 0 ? h("p", { class: "legend-note" }, "And " + extra + " more on the calendar.") : null
+      extra > 0 ? h("p", { class: "legend-note" }, "És még " + extra + " a naptárban.") : null
     );
   }
 
@@ -523,30 +525,56 @@
 
   function summaryText(groups) {
     var total = groups.missed.length + groups.due.length + groups.upcoming.length + groups.taken.length;
-    if (!total) return "Add a vitamin below and today's report will show up here.";
+    if (!total) return "Adj hozzá lent egy vitamint, és a mai jelentés itt fog megjelenni.";
     if (!groups.missed.length && !groups.due.length && !groups.upcoming.length) {
       return total === 1
-        ? "All caught up. Today's vitamin is checked off."
-        : "All caught up. All " + total + " vitamins are checked off.";
+        ? "Minden megvan. A mai vitamin be van véve."
+        : "Minden megvan. Mind a " + total + " vitamin be van véve.";
     }
     var parts = [];
-    if (groups.missed.length) parts.push("Missed " + groups.missed.length);
-    if (groups.due.length) parts.push("Due now " + groups.due.length);
-    if (groups.upcoming.length) parts.push("Still ahead " + groups.upcoming.length);
-    if (groups.taken.length) parts.push("Taken " + groups.taken.length);
-    return "Today: " + parts.join(" \u00b7 ") + ".";
+    if (groups.missed.length) parts.push("Kihagyva " + groups.missed.length);
+    if (groups.due.length) parts.push("Most esedékes " + groups.due.length);
+    if (groups.upcoming.length) parts.push("Még hátravan " + groups.upcoming.length);
+    if (groups.taken.length) parts.push("Bevéve " + groups.taken.length);
+    return "Ma: " + parts.join(" \u00b7 ") + ".";
+  }
+
+  function takeControls(vitamin) {
+    if (isTaken(vitamin.id, dateKey(new Date()))) {
+      return h(
+        "span",
+        { class: "take-slot" },
+        h("span", { class: "taken-flag" }, "Bevéve \u2713"),
+        h("button", {
+          type: "button",
+          class: "btn ghost undo",
+          "data-action": "undo-take",
+          "data-id": vitamin.id,
+          "aria-label": "Visszavonás: " + vitamin.name
+        }, "Visszavonás")
+      );
+    }
+    return h("button", {
+      type: "button",
+      class: "btn take",
+      "data-action": "take",
+      "data-id": vitamin.id,
+      "aria-label": "Bevettem: " + vitamin.name
+    }, "Bevettem");
   }
 
   function renderCheck(vitamin, status) {
-    var input = h("input", { type: "checkbox", "data-vitamin": vitamin.id });
-    input.checked = status === "taken";
     return h(
-      "label",
+      "div",
       { class: "vit-check " + status },
-      input,
-      h("span", { class: "name" }, vitamin.name),
-      h("span", { class: "time" }, formatTime(vitamin.time)),
-      h("span", { class: "status" }, STATUS_LABEL[status])
+      h(
+        "div",
+        { class: "vit-meta" },
+        h("span", { class: "name" }, vitamin.name),
+        h("span", { class: "time" }, formatTime(vitamin.time)),
+        status === "taken" ? null : h("span", { class: "status" }, STATUS_LABEL[status])
+      ),
+      h("div", { class: "vit-actions" }, takeControls(vitamin))
     );
   }
 
@@ -575,7 +603,7 @@
 
   function renderHistory(now) {
     if (!state.vitamins.length) {
-      fill(historyEl, h("p", { class: "empty" }, "A 7-day taken and missed history will show here."));
+      fill(historyEl, h("p", { class: "empty" }, "A 7 napos előzmény, bevéve és kihagyva, itt fog megjelenni."));
       historyEl.className = "";
       return;
     }
@@ -587,7 +615,7 @@
     var table = h(
       "table",
       {},
-      h("caption", {}, "Last 7 days"),
+      h("caption", {}, "Elmúlt 7 nap"),
       h(
         "thead",
         {},
@@ -597,12 +625,11 @@
           h("th", { scope: "col" }, "Vitamin"),
           days.map(function (day) {
             var key = dateKey(day);
-            var full = day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
             return h(
               "th",
               { scope: "col", class: key === today ? "is-today" : "" },
-              h("span", { class: "wd", "aria-hidden": "true" }, day.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2)),
-              h("span", { class: "sr-only" }, full),
+              h("span", { class: "wd", "aria-hidden": "true" }, WEEK_SHORT[day.getDay()]),
+              h("span", { class: "sr-only" }, longDate(day)),
               h("span", { class: "dn" }, String(day.getDate()))
             );
           })
@@ -641,14 +668,14 @@
     var groups = groupVitamins(now);
     reportSummary.textContent = summaryText(groups);
     if (!state.vitamins.length) {
-      fill(reportGroups, h("p", { class: "empty" }, "Vitamins you add below will be tracked here each day."));
+      fill(reportGroups, h("p", { class: "empty" }, "A lent felvett vitaminokat itt követjük minden nap."));
     } else {
       fill(
         reportGroups,
-        renderGroup("missed", "Missed", groups.missed),
-        renderGroup("due", "Due now", groups.due),
-        renderGroup("upcoming", "Still ahead", groups.upcoming),
-        renderGroup("taken", "Taken today", groups.taken)
+        renderGroup("missed", "Kihagyva", groups.missed),
+        renderGroup("due", "Most esedékes", groups.due),
+        renderGroup("upcoming", "Még hátravan", groups.upcoming),
+        renderGroup("taken", "Ma bevéve", groups.taken)
       );
     }
     renderHistory(now);
@@ -660,17 +687,20 @@
       ? h(
         "div",
         { class: "confirm" },
-        h("span", {}, "Delete this vitamin?"),
-        h("button", { type: "button", class: "btn small danger", "data-action": "confirm-delete-vitamin", "data-id": vitamin.id }, "Delete"),
-        h("button", { type: "button", class: "btn small ghost", "data-action": "cancel-delete-vitamin", "data-id": vitamin.id }, "Keep")
+        h("span", {}, "Törlöd ezt a vitamint?"),
+        h("button", { type: "button", class: "btn small danger", "data-action": "confirm-delete-vitamin", "data-id": vitamin.id }, "Törlés"),
+        h("button", { type: "button", class: "btn small ghost", "data-action": "cancel-delete-vitamin", "data-id": vitamin.id }, "Megtartás")
       )
-      : h("button", {
-        type: "button",
-        class: "btn small danger",
-        "data-action": "delete-vitamin",
-        "data-id": vitamin.id,
-        "aria-label": "Delete " + vitamin.name
-      }, "Delete");
+      : h("span", { class: "row-actions" },
+        takeControls(vitamin),
+        h("button", {
+          type: "button",
+          class: "btn small danger",
+          "data-action": "delete-vitamin",
+          "data-id": vitamin.id,
+          "aria-label": "Törlés: " + vitamin.name
+        }, "Törlés")
+      );
     return h(
       "li",
       { class: confirming ? "vit-row is-confirming" : "vit-row" },
@@ -683,7 +713,7 @@
   function renderVitaminList() {
     var sorted = state.vitamins.slice().sort(compareVitamins);
     if (!sorted.length) {
-      fill(vitaminRows, h("p", { class: "empty" }, "No vitamins yet. Use the plus button to add one."));
+      fill(vitaminRows, h("p", { class: "empty" }, "Még nincs vitamin. A plusz gombbal vehetsz fel egyet."));
       return;
     }
     fill(vitaminRows, h("ul", { class: "vitamin-rows" }, sorted.map(renderVitaminRow)));
@@ -723,7 +753,7 @@
 
   function openDialog(existing) {
     ui.editingId = existing ? existing.id : null;
-    dialogTitle.textContent = existing ? "Edit appointment" : "New appointment";
+    dialogTitle.textContent = existing ? "Időpont szerkesztése" : "Új időpont";
     titleInput.value = existing ? existing.title : "";
     dateInput.value = existing ? existing.date : ui.selected;
     timeInput.value = existing ? existing.time : defaultTime(new Date());
@@ -745,7 +775,7 @@
     addVitaminBtn.classList.toggle("is-open", open);
     addVitaminBtn.querySelector(".icon-plus").hidden = open;
     addVitaminBtn.querySelector(".icon-close").hidden = !open;
-    addVitaminBtn.querySelector(".sr-only").textContent = open ? "Close the new vitamin form" : "Add a vitamin";
+    addVitaminBtn.querySelector(".sr-only").textContent = open ? "Az új vitamin űrlap bezárása" : "Vitamin hozzáadása";
     if (open) vitaminName.focus();
   }
 
@@ -756,9 +786,9 @@
     var time = normalizeTime(timeInput.value);
     var checked = appointmentForm.querySelector('input[name="type"]:checked');
     var type = checked ? checked.value : "";
-    titleInput.setCustomValidity(title ? "" : "Add a title or a note");
-    dateInput.setCustomValidity(parseDate(date) ? "" : "Choose a valid date");
-    timeInput.setCustomValidity(time ? "" : "Choose a time");
+    titleInput.setCustomValidity(title ? "" : "Adj meg egy címet vagy jegyzetet");
+    dateInput.setCustomValidity(parseDate(date) ? "" : "Válassz érvényes dátumot");
+    timeInput.setCustomValidity(time ? "" : "Válassz időt");
     if (!title || !parseDate(date) || !time || !validType(type)) {
       appointmentForm.reportValidity();
       return;
@@ -768,17 +798,17 @@
       var existing = state.appointments.find(function (item) { return item.id === editingId; });
       if (!existing) {
         dialog.close();
-        toast("That appointment is no longer here.");
+        toast("Ez az időpont már nincs meg.");
         return;
       }
       existing.date = date;
       existing.time = time;
       existing.title = title;
       existing.type = type;
-      toast("Appointment updated");
+      toast("Időpont frissítve");
     } else {
       state.appointments.push({ id: uid(), date: date, time: time, title: title, type: type });
-      toast("Appointment added");
+      toast("Időpont hozzáadva");
     }
     save();
     dialog.close();
@@ -791,7 +821,7 @@
     ui.confirmDeleteAppt = null;
     if (ui.editingId === id && dialog.open) dialog.close();
     save();
-    toast("Appointment deleted");
+    toast("Időpont törölve");
     var now = new Date();
     renderCalendar(now);
     renderDay(now);
@@ -805,18 +835,25 @@
     });
     ui.confirmDeleteVit = null;
     save();
-    toast("Vitamin removed");
+    toast("Vitamin törölve");
     renderReport(new Date());
     renderVitaminList();
   }
 
-  function setTaken(id, checked) {
+  function setTaken(id, checked, origin) {
     var day = dateKey(new Date());
     if (!state.taken[day]) state.taken[day] = {};
     if (checked) state.taken[day][id] = true;
     else delete state.taken[day][id];
     save();
+    var root = origin && origin.closest ? origin.closest("#vitamin-rows, #report-groups") : null;
     renderReport(new Date());
+    renderVitaminList();
+    toast(checked ? "Bevéve" : "Visszavonva");
+    var action = checked ? "undo-take" : "take";
+    var scope = root || document;
+    var next = scope.querySelector('[data-action="' + action + '"][data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (next) next.focus();
   }
 
   function focusedInside(element) {
@@ -894,10 +931,13 @@
       if (!button) return;
       selectDate(button.dataset.date, { scroll: true });
     });
-    reportGroups.addEventListener("change", function (event) {
-      var input = event.target;
-      if (!(input instanceof HTMLInputElement) || !input.dataset.vitamin) return;
-      setTaken(input.dataset.vitamin, input.checked);
+    reportGroups.addEventListener("click", function (event) {
+      var target = eventTarget(event);
+      if (!target) return;
+      var button = target.closest("button[data-action]");
+      if (!button) return;
+      if (button.dataset.action === "take") setTaken(button.dataset.id, true, button);
+      else if (button.dataset.action === "undo-take") setTaken(button.dataset.id, false, button);
     });
     addVitaminBtn.addEventListener("click", function () {
       setVitaminForm(vitaminForm.hidden);
@@ -914,7 +954,7 @@
       event.preventDefault();
       var name = vitaminName.value.trim();
       var time = normalizeTime(vitaminTime.value);
-      vitaminName.setCustomValidity(name ? "" : "Enter a name");
+      vitaminName.setCustomValidity(name ? "" : "Adj meg egy nevet");
       if (!name || !time) {
         vitaminForm.reportValidity();
         return;
@@ -928,7 +968,7 @@
       save();
       vitaminForm.reset();
       setVitaminForm(false);
-      toast("Vitamin added");
+      toast("Vitamin hozzáadva");
       renderReport(new Date());
       renderVitaminList();
     });
@@ -939,7 +979,11 @@
       if (!button) return;
       var id = button.dataset.id;
       var action = button.dataset.action;
-      if (action === "delete-vitamin") {
+      if (action === "take") {
+        setTaken(id, true, button);
+      } else if (action === "undo-take") {
+        setTaken(id, false, button);
+      } else if (action === "delete-vitamin") {
         ui.confirmDeleteVit = id;
         renderVitaminList();
       } else if (action === "cancel-delete-vitamin") {
@@ -972,7 +1016,7 @@
   }
 
   state = load();
-  if (memoryOnly) showBanner("Saved data could not be read. You can still add new items for this visit.");
+  if (memoryOnly) showBanner("A mentett adatokat nem sikerült beolvasni. Erre a látogatásra így is felvehetsz új tételeket.");
   bind();
   renderAll(new Date());
 })();

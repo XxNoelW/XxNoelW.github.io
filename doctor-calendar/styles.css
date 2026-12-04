@@ -450,10 +450,9 @@ p {
 }
 
 .pill {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink-type);
   background: white;
   border-radius: 999px;
@@ -572,9 +571,8 @@ p {
 
 .group h3 {
   margin: 0 0 8px;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
 }
 
 .group + .group {
@@ -593,47 +591,69 @@ p {
 .group.taken h3 { color: var(--ok); }
 
 .vit-check {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "box name time"
-    "box status status";
-  column-gap: 10px;
-  row-gap: 2px;
-  align-items: center;
-  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  padding: 12px;
   border-radius: 14px;
   background: white;
   border: 1px solid var(--line);
   margin-bottom: 8px;
-  cursor: pointer;
 }
 
 .vit-check:last-child {
   margin-bottom: 0;
 }
 
-.vit-check input {
-  grid-area: box;
-  width: 1.2rem;
-  height: 1.2rem;
-  accent-color: var(--spruce);
+.vit-meta,
+.vit-actions,
+.take-slot,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.vit-check .name {
-  grid-area: name;
+.vit-meta .name {
+  flex: 1;
+  min-width: 6rem;
   font-weight: 750;
   overflow-wrap: anywhere;
 }
 
-.vit-check .time {
-  grid-area: time;
+.vit-check .time,
+.vit-row .time {
   color: var(--muted);
 }
 
-.vit-check .status {
-  grid-area: status;
-  justify-self: start;
+.vit-actions .btn.take {
+  width: 100%;
+}
+
+.taken-flag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #d3f0de;
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.btn.take {
+  background: #0d6b3c;
+  color: white;
+  min-height: 48px;
+  padding: 10px 18px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(13, 107, 60, 0.28);
+}
+
+.btn.take:hover {
+  background: #0a5730;
 }
 
 .vit-check.taken {
@@ -652,10 +672,9 @@ p {
 }
 
 .status {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   border-radius: 999px;
   padding: 3px 8px;
 }
@@ -708,8 +727,7 @@ p {
   display: block;
   color: var(--muted);
   font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .history .dn {
@@ -844,8 +862,9 @@ p {
 
 .vit-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 8px 4px;
   border-bottom: 1px solid var(--line);
   border-radius: 10px;
@@ -858,6 +877,17 @@ p {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 750;
+}
+
+@media (max-width: 640px) {
+  .row-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+
+  .row-actions .btn.take {
+    flex: 1;
+  }
 }
 
 .vit-row.is-confirming {
@@ -1114,6 +1144,24 @@ p {
 }
 
 @media (min-width: 720px) {
+  .vit-check {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .vit-meta {
+    flex: 1;
+  }
+
+  .vit-actions {
+    flex: none;
+  }
+
+  .vit-actions .btn.take {
+    width: auto;
+    min-width: 9.5rem;
+  }
+
   .panel {
     padding: 22px 24px 26px;
   }
