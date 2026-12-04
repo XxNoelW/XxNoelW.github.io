@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Calendar</title>
+  <meta name="description" content="Personal doctor calendar for appointments and daily vitamins. Everything is saved in this browser.">
+  <meta name="theme-color" content="#0c4a44">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://xxnoelw.github.io/doctor-calendar/">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#appointments">Skip to the calendar</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <path fill="currentColor" d="M13 3h6v10h10v6H19v10h-6V19H3v-6h10V3z"/>
+          </svg>
+        </span>
+        <div>
+          <p class="eyebrow">On this device</p>
+          <h1>Doctor Calendar</h1>
+          <p class="tagline">Appointments and vitamins</p>
+        </div>
+      </div>
+      <p class="today-line" id="today-line"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript>
+      <p class="banner">JavaScript is off, so the calendar cannot run. Turn it on to keep appointments and vitamins in this browser.</p>
+    </noscript>
+    <p id="storage-banner" class="banner" hidden></p>
+
+    <section id="appointments" class="panel" tabindex="-1" aria-labelledby="appointments-heading">
+      <div class="panel-head">
+        <h2 id="appointments-heading">Doctor calendar</h2>
+        <p class="lede">Choose a day to see its visits and add a new one.</p>
+      </div>
+      <div class="cal-layout">
+        <div class="calendar">
+          <div class="cal-toolbar">
+            <button type="button" class="icon-btn" id="prev-month" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M14.5 6.5 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h3 id="month-label"></h3>
+            <button type="button" class="icon-btn" id="next-month" aria-label="Next month">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M9.5 6.5 15.5 12l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button type="button" class="btn ghost small" id="jump-today">Today</button>
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div id="calendar-grid" class="grid"></div>
+          <ul class="legend">
+            <li><span class="swatch surgery" aria-hidden="true"></span> Surgery</li>
+            <li><span class="swatch examination" aria-hidden="true"></span> Examination</li>
+            <li><span class="swatch small-visit" aria-hidden="true"></span> Small visit</li>
+          </ul>
+          <p class="legend-note">Small visit is for little things at the doctor.</p>
+        </div>
+        <div id="day-card" class="day-card">
+          <div class="day-card-head">
+            <div>
+              <h3 id="selected-label" aria-live="polite"></h3>
+              <p id="day-count" class="count"></p>
+            </div>
+            <button type="button" class="btn" id="add-appointment">Add appointment</button>
+          </div>
+          <div id="day-list"></div>
+        </div>
+      </div>
+      <div class="upcoming">
+        <h3>Upcoming appointments</h3>
+        <div id="upcoming-list"></div>
+      </div>
+    </section>
+
+    <section id="vitamin-report" class="panel" tabindex="-1" aria-labelledby="report-heading">
+      <div class="panel-head">
+        <h2 id="report-heading">Vitamin report</h2>
+        <p class="lede">A dose is missed when its time has passed and the box is still empty. Later doses stay in their own group, and a check lasts for today only.</p>
+        <p id="report-summary" class="summary"></p>
+      </div>
+      <div class="report-layout">
+        <div id="report-groups"></div>
+        <div id="history"></div>
+      </div>
+    </section>
+
+    <section id="vitamin-list" class="panel" tabindex="-1" aria-labelledby="list-heading">
+      <div class="panel-head with-action">
+        <div>
+          <h2 id="list-heading">Vitamin list</h2>
+          <p class="lede">Name and time for each vitamin.</p>
+        </div>
+        <button type="button" class="plus" id="add-vitamin" aria-expanded="false" aria-controls="vitamin-form">
+          <svg class="icon-plus" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" hidden aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="sr-only">Add a vitamin</span>
+        </button>
+      </div>
+      <form id="vitamin-form" class="vitamin-form" hidden autocomplete="off">
+        <div class="fields">
+          <label class="field">
+            <span>Name <span class="req" aria-hidden="true">*</span></span>
+            <input id="vitamin-name" name="vitamin-name" type="text" maxlength="80" required autocomplete="off" spellcheck="false" placeholder="Vitamin D">
+          </label>
+          <label class="field">
+            <span>Time <span class="req" aria-hidden="true">*</span></span>
+            <input id="vitamin-time" name="vitamin-time" type="time" step="60" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="vitamin-cancel">Cancel</button>
+          <button type="submit" class="btn">Add vitamin</button>
+        </div>
+      </form>
+      <div id="vitamin-rows"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Stored in this browser, for you alone. It is here when you come back on this device.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="appointment-dialog" aria-labelledby="appointment-dialog-title">
+    <form id="appointment-form" autocomplete="off">
+      <div class="dialog-top">
+        <h3 id="appointment-dialog-title">New appointment</h3>
+        <button type="button" class="icon-btn" id="appointment-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <label class="field">
+        <span>Title / notes <span class="req" aria-hidden="true">*</span></span>
+        <textarea id="appt-title" name="title" maxlength="400" rows="3" required placeholder="Annual physical, blood test, stitch check"></textarea>
+      </label>
+      <div class="when-row">
+        <label class="field">
+          <span>Date <span class="req" aria-hidden="true">*</span></span>
+          <input id="appt-date" name="date" type="date" required>
+        </label>
+        <label class="field">
+          <span>Time <span class="req" aria-hidden="true">*</span></span>
+          <input id="appt-time" name="time" type="time" step="60" required>
+        </label>
+      </div>
+      <fieldset class="types">
+        <legend>Type <span class="req" aria-hidden="true">*</span></legend>
+        <div class="type-options">
+          <label class="type-option surgery">
+            <input type="radio" name="type" value="surgery" required>
+            <span class="type-pill"><span class="swatch surgery" aria-hidden="true"></span> Surgery</span>
+          </label>
+          <label class="type-option examination">
+            <input type="radio" name="type" value="examination" required>
+            <span class="type-pill"><span class="swatch examination" aria-hidden="true"></span> Examination</span>
+          </label>
+          <label class="type-option small-visit">
+            <input type="radio" name="type" value="small-visit" required aria-describedby="small-visit-hint">
+            <span class="type-pill"><span class="swatch small-visit" aria-hidden="true"></span> Small visit</span>
+          </label>
+        </div>
+        <p class="hint" id="small-visit-hint">Small visit is for little things at the doctor.</p>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="appointment-cancel">Cancel</button>
+        <button type="submit" class="btn">Save appointment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
