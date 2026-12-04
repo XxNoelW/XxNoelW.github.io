@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="hu" data-asset-version="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Horgászidő – időjárás és fogható halak</title>
+  <meta name="description" content="Helyzet, időjárás és becsült fogási esély magyarországi halfajokra. A fogásnapló csak ezen az eszközön tárolódik.">
+  <meta name="theme-color" content="#08343a">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+  <link rel="canonical" href="https://xxnoelw.github.io/fishing/">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#tartalom">Ugrás a tartalomhoz</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="32" height="32">
+            <path fill="currentColor" d="M6 25c6-7 13-8 20-4 3 2 6 2.2 9 1.2 2-.6 4-1.6 7-2.8-.6 1.6-3 3-6 4.2-3 1.2-5.6.8-8.4-.4-6-2.6-11-1.2-16.2 4.2-2 2.1-3.8 2.6-5.4 1.8.8-1.4 0-2.8 0-4.2z"/>
+            <circle cx="33" cy="22.2" r="1.2" fill="#08343a"/>
+          </svg>
+        </span>
+        <div>
+          <p class="eyebrow">Vízpart</p>
+          <h1>Horgászidő</h1>
+          <p class="tagline">Mai időjárás és becsült fogási esély</p>
+        </div>
+      </div>
+      <p class="today-line" id="today-line"></p>
+    </div>
+  </header>
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+      <path fill="#e7f3ef" d="M0 26c140 22 260 22 400 6s250-34 390-22 250 34 380 18 180-30 270-18v38H0z"/>
+    </svg>
+  </div>
+
+  <main id="tartalom" class="wrap">
+    <noscript>
+      <p class="banner error">A JavaScript ki van kapcsolva, ezért az időjárás, az esélyek és a napló nem működik.</p>
+    </noscript>
+    <p id="banner" class="banner" hidden role="status"></p>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card" id="helyszin" aria-labelledby="place-heading">
+          <h2 id="place-heading">Helyszín</h2>
+          <p class="lede">A saját helyzeteddel vagy egy helységnévvel. Megjegyezzük ezen az eszközön.</p>
+          <p class="place-name" id="place-name">Még nincs helyszín</p>
+          <p class="place-meta" id="place-meta">Keress egy települést, vagy kérd a helyzetedet.</p>
+          <button class="btn btn-primary geo" id="geo-btn" type="button">Saját helyzetem</button>
+          <div class="search">
+            <label for="place-search">Helység keresése
+              <input id="place-search" type="search" placeholder="pl. Tihany, Szeged, Győr" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+            </label>
+            <ul id="search-results" role="listbox" hidden></ul>
+          </div>
+          <div class="fields">
+            <fieldset class="segment">
+              <legend>Víztípus</legend>
+              <label><input type="radio" name="water" value="to" checked> <span>Tó / állóvíz</span></label>
+              <label><input type="radio" name="water" value="folyo"> <span>Folyó</span></label>
+              <label><input type="radio" name="water" value="patak"> <span>Patak</span></label>
+              <label><input type="radio" name="water" value="balaton"> <span>Nagy tó (Balaton-típus)</span></label>
+            </fieldset>
+            <label class="check">
+              <input type="checkbox" id="thermal">
+              <span>Termálvíz vagy fűtött tó<small>Csak fűtött víznél kapcsold be, például Hévízen. Ilyenkor a tilápia is megjelenik, és a számításhoz a vízhő legalább 23 °C.</small></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card" id="idojaras" aria-labelledby="weather-heading">
+          <div class="card-head">
+            <h2 id="weather-heading">Időjárás</h2>
+            <button id="refresh-btn" class="btn btn-ghost btn-small" type="button" disabled>Frissítés</button>
+          </div>
+          <div id="weather-mount">
+            <p class="muted">A helyszín után töltjük be a jelenlegi időt és a mai előrejelzést.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" id="halak" aria-labelledby="fish-heading">
+        <h2 id="fish-heading">Fogható halak</h2>
+        <p class="disclaimer">Minden százalék becslés: az időjárásból, a víztípusból és a szezonból számolt tájékoztató érték, nem ígéret és nem biztos fogás.</p>
+        <p id="foreign-note" class="foreign" hidden></p>
+        <p id="fish-context" class="lede" aria-live="polite">Válassz helyszínt a mai esélyekhez.</p>
+        <div id="fish-mount"></div>
+        <p class="fine-print muted">Országos tilalmi idők a 2026-os horgászév szerint. A helyi horgászrend szigorúbb lehet, és a méreten aluli halat is vissza kell engedni.</p>
+      </section>
+
+      <section class="card notes" id="naplo" aria-labelledby="log-heading">
+        <h2 id="log-heading">Fogásnapló</h2>
+        <p class="lede">A bejegyzések, a képekkel együtt, csak ebben a böngészőben maradnak.</p>
+        <div id="stats" class="stats" hidden></div>
+        <div class="notes-layout">
+          <form id="catch-form" novalidate>
+            <div class="form-head">
+              <h3 id="form-heading">Új fogás</h3>
+            </div>
+            <div class="fields">
+              <label>Halfaj
+                <select id="catch-species"></select>
+              </label>
+              <label id="custom-species-label" hidden>Saját halfaj
+                <input id="catch-custom" type="text" maxlength="80" placeholder="pl. kősüllő" autocomplete="off">
+              </label>
+              <fieldset class="when-set">
+                <legend>Időpont</legend>
+                <div id="when-fields" class="when"></div>
+              </fieldset>
+              <label>Hely
+                <input id="catch-place" type="text" maxlength="160" placeholder="pl. Tihany, keleti nádas" autocomplete="off">
+              </label>
+              <div class="pair">
+                <label>Súly (kg)
+                  <input id="catch-weight" type="text" inputmode="decimal" placeholder="pl. 2,4" autocomplete="off">
+                </label>
+                <label>Hossz (cm)
+                  <input id="catch-length" type="text" inputmode="decimal" placeholder="pl. 54" autocomplete="off">
+                </label>
+              </div>
+              <label>Csali
+                <input id="catch-bait" type="text" maxlength="120" placeholder="pl. kukorica, gumihal" autocomplete="off">
+              </label>
+              <label>Megjegyzés
+                <textarea id="catch-notes" maxlength="2000" rows="3" placeholder="Időjárás, szerelék, a kapás története"></textarea>
+              </label>
+              <div class="field">
+                <span>Fotó, ha van</span>
+                <label class="btn btn-ghost file-btn">Kép választása
+                  <input id="catch-photo" type="file" accept="image/*">
+                </label>
+              </div>
+              <p class="hint">A képet kicsinyítjük, és csak ezen az eszközön tároljuk.</p>
+              <div id="photo-preview" class="preview" hidden></div>
+              <p id="form-error" class="form-error" hidden role="alert"></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="save-catch" type="submit">Mentés</button>
+                <button class="btn btn-ghost" id="cancel-edit" type="button" hidden>Mégse</button>
+              </div>
+            </div>
+          </form>
+          <div>
+            <p id="catch-empty" class="empty-log muted">Még nincs bejegyzés. Az első fogás itt marad a böngészőben.</p>
+            <div id="catch-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Az időjárást az Open-Meteo szolgáltatja, regisztráció nélkül. A hely és a fogásnapló csak ezen az eszközön marad.</p>
+    </div>
+  </footer>
+
+  <div id="confirm-modal" class="overlay" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Törlöd ezt a fogást?</h3>
+      <p>A művelet nem vonható vissza.</p>
+      <p id="modal-text"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Mégse</button>
+        <button type="button" class="btn btn-danger" id="modal-ok">Törlés</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="overlay" hidden>
+    <div class="dialog lightbox-dialog" role="dialog" aria-modal="true" aria-label="Fénykép">
+      <img id="lightbox-img" alt="A fogás fényképe">
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="lightbox-close">Bezárás</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="fish-data.js?v=1" defer></script>
+  <script src="logic.js?v=1" defer></script>
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>
