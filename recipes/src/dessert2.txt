@@ -1,670 +1,233 @@
-@Classic Apple Pie|Pies & tarts|pie|90|8
-Pastry: 350 g flour, 225 g cold butter, 2 tbsp sugar, 5 tbsp cold water
-Filling: 1 kg apples, sliced, 120 g sugar, 2 tbsp flour, 1 tsp cinnamon, 1 tbsp lemon juice
-1 egg, beaten
-=
-Rub the butter into the flour and sugar, then add water to form a dough. Divide in two and chill 30 minutes.
-Heat the oven to 200°C. Mix the apples with sugar, flour, cinnamon and lemon.
-Roll out half the pastry into a 23 cm pie dish and fill with the apples.
-Cover with the other half, seal the edges and cut steam holes. Brush with egg.
-Bake 45 to 50 minutes until golden. Cool a little before serving.
-
-@Pumpkin Pie|Pies & tarts|pie|80|8
-1 shortcrust pastry case, 23 cm
-425 g pumpkin purée
-200 ml evaporated milk or cream
-2 eggs
-150 g brown sugar
-1 tsp cinnamon, ½ tsp ginger, pinch of nutmeg and clove
-=
-Heat the oven to 200°C.
-Whisk all the filling ingredients until smooth.
-Pour into the pastry case.
-Bake 15 minutes, then lower to 175°C and bake 35 to 40 minutes more until just set.
-Cool and serve with whipped cream.
-
-@Lemon Meringue Pie|Pies & tarts|pie|90|8
-1 baked shortcrust pastry case
-Filling: juice and zest of 3 lemons, 200 g sugar, 40 g cornflour, 300 ml water, 4 egg yolks, 50 g butter
-Meringue: 4 egg whites, 200 g sugar
-=
-Heat the oven to 180°C.
-Mix the cornflour, sugar, water, lemon juice and zest in a pan. Stir over heat until thick.
-Off the heat, beat in the yolks and butter. Pour into the pastry case.
-Whisk the whites stiff, adding the sugar a spoon at a time until glossy.
-Spread over the hot filling to the edges. Bake 15 to 20 minutes until golden.
-
-@Cherry Pie|Pies & tarts|pie|90|8
-Pastry for a double-crust 23 cm pie
-800 g pitted cherries
+@Pastéis-Style Crème Caramel Flan with Orange|Plated desserts|custard|240|8|Medium
+Caramel: 200 g sugar
+600 ml whole milk
+Zest of 1 orange and 1 cinnamon stick
+4 eggs and 4 yolks
 150 g sugar
-3 tbsp cornflour
-1 tbsp lemon juice
-1 egg, beaten
 =
-Heat the oven to 200°C.
-Toss the cherries with sugar, cornflour and lemon.
-Line the dish with pastry and add the filling.
-Cover with a lattice of pastry strips and brush with egg.
-Bake 45 to 50 minutes until bubbling. Cool before slicing.
+Melt the sugar to a dark amber caramel and pour into a 20 cm round dish, tilting to coat.
+Infuse the milk with the zest and cinnamon for 15 minutes off the heat.
+Whisk the eggs, yolks and sugar gently, add the milk and strain.
+Pour over the set caramel and bake in a water bath at 150°C for 50 to 60 minutes.
+Chill overnight. Run a knife around and turn out onto a plate with a rim.
 
-@Pecan Pie|Pies & tarts|pie|75|8
-1 shortcrust pastry case
-3 eggs
-200 g brown sugar
-150 ml golden syrup or maple syrup
-50 g melted butter
-1 tsp vanilla
-200 g pecans
+@Crêpes Gâteau (Mille Crêpes)|Grand cakes|cake|240|10|Hard
+20 thin crêpes, cooled
+Pastry cream: 600 ml crème pâtissière, folded with 200 ml whipped cream
+Powdered sugar or a brûléed sugar top
 =
-Heat the oven to 175°C.
-Whisk the eggs, sugar, syrup, butter and vanilla.
-Scatter the pecans in the pastry case and pour the filling over.
-Bake 45 to 50 minutes until set. Cool completely.
+Lay one crêpe on a plate, spread a very thin layer of cream and repeat with all the crêpes.
+Chill at least 4 hours.
+Dust the top with sugar and caramelise with a blowtorch. Cut with a hot knife to show all the layers.
 
-@French Apple Tart|Pies & tarts|tart|50|8
-1 sheet puff pastry
-4 apples, thinly sliced
-2 tbsp sugar
-30 g butter, melted
-3 tbsp apricot jam, warmed
+@Hazelnut Praline Dacquoise|Grand cakes|cake|240|10|Expert
+Dacquoise discs: 5 egg whites, 150 g sugar, 120 g ground hazelnuts, 30 g powdered sugar
+Praline buttercream: 200 g soft butter, 120 g praline paste (see Paris-Brest), 120 g Swiss meringue
+Toasted hazelnuts and chocolate shavings
 =
-Heat the oven to 200°C.
-Lay the pastry on a lined tray and score a border 1 cm from the edge.
-Arrange the apple slices overlapping inside the border.
-Brush with butter and sprinkle with sugar.
-Bake 25 to 30 minutes. Brush with the warm jam to glaze.
+Whisk the whites and sugar to stiff peaks. Fold in the hazelnuts and powdered sugar.
+Pipe three 20 cm spiral discs and bake at 150°C for 50 minutes until crisp. Cool in the oven.
+Beat the butter with the praline, then fold in the meringue.
+Layer the discs with buttercream and decorate with nuts and chocolate.
 
-@Strawberry Tart|Pies & tarts|tart|60|8
-1 baked sweet pastry case
-Custard: 400 ml milk, 4 egg yolks, 80 g sugar, 30 g cornflour, 1 tsp vanilla
-500 g strawberries, halved
-2 tbsp jam, to glaze
+@Pear Belle Hélène|Plated desserts|fruit|60|4|Medium
+4 pears, peeled with stems on
+Syrup: 750 ml water, 250 g sugar, 1 vanilla pod
+Chocolate sauce: 150 g dark chocolate, 150 ml cream
+Vanilla ice cream and toasted almonds
 =
-Heat the milk. Whisk the yolks, sugar, cornflour and vanilla.
-Pour in the hot milk, return to the pan and stir until thick. Cover and cool.
-Spread the custard in the pastry case.
-Arrange the strawberries on top and brush with warm jam.
+Poach the pears in the syrup for 20 to 25 minutes until a knife slides in easily. Cool in the syrup.
+Heat the cream and melt in the chocolate.
+Stand each pear in a bowl with a scoop of ice cream and pour the warm chocolate sauce over at the table.
 
-@Bakewell Tart|Pies & tarts|tart|70|8
-1 shortcrust pastry case
-4 tbsp raspberry jam
-125 g butter, soft
-125 g sugar
-2 eggs
-125 g ground almonds
-30 g flour
-Flaked almonds
+@Île Flottante with Praline|Plated desserts|custard|50|6|Hard
+Crème anglaise: 500 ml milk, 1 vanilla pod, 5 yolks, 80 g sugar
+Meringue: 4 whites, 120 g sugar
+Caramel: 100 g sugar
+Praline crumbs (see Paris-Brest)
 =
-Heat the oven to 180°C.
-Spread the jam over the pastry case.
-Beat the butter, sugar, eggs, almonds and flour together and spread over the jam.
-Scatter with flaked almonds and bake 35 to 40 minutes.
+Make the crème anglaise: heat the milk with vanilla, pour onto the whisked yolks and sugar, and stir over low heat to 82°C until it coats a spoon. Strain and chill.
+Whisk the whites with sugar to a firm meringue. Shape large quenelles and microwave each for 15 seconds, or poach in simmering milk.
+Float the meringues on the cold custard.
+Drizzle thin threads of amber caramel over the top and sprinkle with praline.
 
-@Treacle Tart|Pies & tarts|tart|60|8
-1 shortcrust pastry case
-400 g golden syrup
-100 g fresh breadcrumbs
-Zest and juice of 1 lemon
-1 egg
-=
-Heat the oven to 180°C.
-Warm the syrup, then stir in the breadcrumbs, lemon and egg.
-Pour into the pastry case.
-Bake 30 to 35 minutes until set.
-
-@Apple Crumble|Fruit desserts|crumble|50|6
-1 kg apples, peeled and chopped
-50 g sugar
-1 tsp cinnamon
-Crumble: 150 g flour, 100 g cold butter, 100 g sugar, 50 g oats
-=
-Heat the oven to 190°C.
-Mix the apples with sugar and cinnamon and put in a baking dish.
-Rub the butter into the flour, then stir in the sugar and oats.
-Scatter over the fruit.
-Bake 35 to 40 minutes until golden and bubbling. Serve with custard.
-
-@Rhubarb Crumble|Fruit desserts|crumble|50|6
-600 g rhubarb, cut into pieces
-100 g sugar
-Crumble: 150 g flour, 100 g butter, 100 g brown sugar
-=
-Heat the oven to 190°C.
-Mix the rhubarb and sugar in a dish.
-Rub together the crumble ingredients and scatter over.
-Bake 35 minutes.
-
-@Peach Cobbler|Fruit desserts|crumble|55|6
-6 peaches, sliced, or 2 tins drained
-80 g sugar
-1 tsp cinnamon
-Topping: 150 g flour, 2 tsp baking powder, 80 g sugar, 80 g butter, 120 ml milk
-=
-Heat the oven to 190°C.
-Mix the peaches with sugar and cinnamon in a dish.
-Rub the butter into the flour, baking powder and sugar, then stir in the milk.
-Drop spoonfuls over the fruit.
-Bake 35 minutes until golden.
-
-@Baked Apples|Fruit desserts|fruit|45|4
-4 large apples
-50 g raisins
-30 g walnuts, chopped
-2 tbsp honey
-1 tsp cinnamon
-20 g butter
-=
-Heat the oven to 180°C.
-Core the apples, keeping the bottoms closed.
-Mix the raisins, walnuts, honey and cinnamon and fill the apples.
-Top each with butter and add a little water to the dish.
-Bake 30 to 35 minutes until soft.
-
-@Poached Pears in Red Wine|Fruit desserts|fruit|50|4
-4 pears, peeled
-500 ml red wine or grape juice
-150 g sugar
-1 cinnamon stick
-2 cloves
-=
-Put the wine, sugar and spices in a pan and bring to a simmer.
-Add the pears and simmer 25 to 30 minutes, turning, until tender.
-Remove the pears and boil the liquid until syrupy.
-Serve the pears with the syrup.
-
-@Strawberries and Cream|Fruit desserts|fruit|10|4
-500 g strawberries
-300 ml cream
-2 tbsp sugar
-=
-Hull and halve the strawberries.
-Sprinkle with 1 tbsp sugar.
-Whip the cream with the remaining sugar until soft peaks form.
-Serve the strawberries with the cream.
-
-@Eton Mess|Fruit desserts|parfait|15|4
-400 g strawberries, chopped
-300 ml cream
-4 meringue nests, crushed
-1 tbsp sugar
-=
-Mix half the strawberries with the sugar and mash lightly.
-Whip the cream to soft peaks.
-Gently fold in the meringue and all the strawberries.
-Spoon into glasses and serve straight away.
-
-@Pavlova|Fruit desserts|pavlova|120|8
-4 egg whites
-220 g sugar
-1 tsp cornflour
-1 tsp vinegar
-300 ml cream, whipped
-Mixed fresh fruit
-=
-Heat the oven to 150°C and line a tray.
-Whisk the whites stiff, then add the sugar a spoon at a time until thick and glossy.
-Fold in the cornflour and vinegar.
-Spread into a 22 cm circle and bake 1 hour. Turn off the oven and leave it inside to cool.
-Top with whipped cream and fruit just before serving.
-
-@Fruit Trifle|Puddings & creams|trifle|30|8
-1 sponge cake or 200 g sponge fingers
-3 tbsp sherry or fruit juice
-400 g mixed berries
-500 ml ready custard
-300 ml cream, whipped
-=
-Break the sponge into a glass bowl and sprinkle with sherry or juice.
-Add the berries.
-Pour over the custard.
-Top with whipped cream and chill.
-
-@Chocolate Mousse|Puddings & creams|mousse|20|6
+@Chocolate Pots de Crème|Chocolate|custard|180|6|Medium
 200 g dark chocolate
-4 eggs, separated
-2 tbsp sugar
-200 ml cream
-=
-Melt the chocolate and cool slightly. Stir in the egg yolks.
-Whip the cream to soft peaks and fold in.
-Whisk the egg whites with the sugar until stiff and fold in gently.
-Spoon into glasses and chill for 3 hours.
-
-@Crème Brûlée|Puddings & creams|custard|60|6
-500 ml cream
-1 vanilla pod
-5 egg yolks
-80 g sugar, plus 6 tsp for the tops
-=
-Heat the oven to 150°C.
-Heat the cream with the vanilla.
-Whisk the yolks with sugar and pour in the hot cream.
-Pour into 6 ramekins in a roasting tin filled with hot water halfway up.
-Bake 35 minutes until just set. Chill.
-Sprinkle each with sugar and caramelise under a very hot grill or with a torch.
-
-@Crème Caramel|Puddings & creams|custard|75|6
-150 g sugar, for the caramel
-500 ml milk
-3 eggs and 2 yolks
-80 g sugar
-1 tsp vanilla
-=
-Melt 150 g sugar to a golden caramel and pour into 6 ramekins.
-Heat the milk. Whisk the eggs, yolks, sugar and vanilla, and pour in the milk.
-Pour over the caramel. Bake in a water bath at 150°C for 40 minutes.
-Chill, then turn out onto plates.
-
-@Rice Pudding Baked|Puddings & creams|custard|120|6
-100 g pudding rice
-1 litre milk
-60 g sugar
-20 g butter
-Nutmeg
-=
-Heat the oven to 150°C.
-Put the rice, milk and sugar in a buttered dish and stir.
-Dot with butter and grate nutmeg on top.
-Bake 2 hours, stirring after 30 minutes.
-
-@Bread and Butter Pudding|Puddings & creams|bake|60|6
-8 slices white bread, buttered
-50 g raisins
-3 eggs
-500 ml milk
-60 g sugar
-Nutmeg
-=
-Cut the bread into triangles and layer in a buttered dish with the raisins.
-Whisk the eggs, milk and sugar and pour over.
-Leave 20 minutes, grate nutmeg on top.
-Bake at 180°C for 35 to 40 minutes until puffed and golden.
-
-@Panna Cotta|Puddings & creams|custard|20|6
-500 ml cream
-100 ml milk
-80 g sugar
-1 tsp vanilla
-3 gelatine leaves, soaked in cold water
-Berry sauce
-=
-Heat the cream, milk, sugar and vanilla until just simmering.
-Squeeze the gelatine and stir it in until dissolved.
-Pour into 6 glasses or moulds and chill for 4 hours.
-Serve with berry sauce.
-
-@Tiramisu|Puddings & creams|trifle|30|8
-250 ml strong coffee, cooled
-2 tbsp rum or coffee liqueur, optional
-250 g mascarpone
-3 eggs, separated
-80 g sugar
-200 g sponge fingers
-Cocoa powder
-=
-Whisk the yolks and sugar until pale, then beat in the mascarpone.
-Whisk the egg whites stiff and fold in.
-Mix the coffee and rum. Dip each sponge finger quickly and layer in a dish.
-Spread half the cream on top, then another layer of fingers and the rest of the cream.
-Chill overnight and dust with cocoa.
-
-@Vanilla Pudding|Puddings & creams|custard|15|4
-500 ml milk
-60 g sugar
-30 g cornflour
-2 egg yolks
-1 tsp vanilla
-10 g butter
-=
-Whisk the sugar, cornflour, yolks and a little of the milk.
-Heat the rest of the milk, pour in, and stir over heat until thick.
-Stir in vanilla and butter.
-Pour into bowls and chill.
-
-@Chocolate Pudding|Puddings & creams|custard|15|4
-500 ml milk
-60 g sugar
-3 tbsp cocoa
-30 g cornflour
-50 g dark chocolate
-=
-Whisk the sugar, cocoa, cornflour and a little milk.
-Heat the rest of the milk, whisk in the paste and stir until thick.
-Stir in the chocolate until melted.
-Pour into bowls and chill.
-
-@Floating Islands (Madártej)|Hungarian sweets|custard|40|6
-1 litre milk
-6 eggs, separated
-150 g sugar
-1 tsp vanilla
-1 tbsp flour
-=
-Whisk the egg whites stiff with 2 tbsp sugar.
-Heat the milk with the vanilla to a gentle simmer. Poach spoonfuls of the meringue for 1 minute per side and lift out.
-Whisk the yolks with the remaining sugar and flour, pour in some of the hot milk, then return to the pan.
-Stir over low heat until it thickens slightly. Do not boil.
-Pour the custard into bowls, top with the meringue islands and chill.
-
-@Gerbeaud Slice (Zserbó)|Hungarian sweets|cakebar|90|16
-Dough: 350 g flour, 150 g butter, 50 g sugar, 1 egg yolk, 10 g yeast dissolved in 100 ml warm milk
-Filling: 300 g apricot jam, 200 g ground walnuts mixed with 100 g sugar
-Glaze: 150 g dark chocolate, 30 g butter
-=
-Make a dough with the flour, butter, sugar, yolk and yeast milk. Divide into 4 and rest 20 minutes.
-Roll each to fit a 20 x 30 cm tin.
-Layer: dough, jam, walnuts, dough, jam, walnuts, dough, jam, walnuts, dough.
-Prick the top and bake at 175°C for 40 minutes.
-Melt the chocolate and butter, spread on top and let set. Cut into squares.
-
-@Hungarian Chestnut Purée Dessert (Gesztenyepüré)|Hungarian sweets|mousse|15|4
-400 g sweetened chestnut purée
-2 tbsp rum, optional
-200 ml cream, whipped with 1 tbsp sugar
-=
-Mix the chestnut purée with the rum.
-Press it through a potato ricer into glasses to make 'noodles'.
-Top with whipped cream and serve cold.
-
-@Túró Rudi Style Cottage Cheese Bars|Hungarian sweets|cakebar|40|10
-400 g cottage cheese (túró), pressed through a sieve
-80 g powdered sugar
-1 tsp vanilla
-Zest of ½ lemon
-200 g dark chocolate
-1 tbsp coconut oil
-=
-Mix the cottage cheese, sugar, vanilla and zest.
-Shape into 10 small bars on baking paper and freeze 20 minutes.
-Melt the chocolate with the coconut oil.
-Dip each bar in the chocolate and lay on paper to set in the fridge.
-
-@Hungarian Doughnuts (Farsangi fánk)|Hungarian sweets|doughnut|120|20
-500 g flour
-20 g fresh yeast or 7 g dried
-250 ml warm milk
-50 g sugar
+250 ml cream and 150 ml milk
 4 egg yolks
-60 g butter, melted
-1 tbsp rum
+40 g sugar
 Pinch of salt
-Oil for frying
-Apricot jam and powdered sugar
 =
-Dissolve the yeast in warm milk with 1 tsp sugar and leave 10 minutes.
-Beat in the flour, yolks, remaining sugar, butter, rum and salt to a soft, shiny dough. Rise for 1 hour.
-Pat out 1.5 cm thick and cut circles. Rise 20 minutes more.
-Fry in oil at 160°C, covered for the first side, for about 2 minutes per side. A white ring should form around the middle.
-Drain and serve with apricot jam and powdered sugar.
+Heat the cream and milk. Whisk the yolks and sugar, pour in the hot cream and stir over low heat to 82°C.
+Pour over the chopped chocolate and stir until smooth.
+Pour into small pots and chill 4 hours. Serve with a spoon of crème fraîche.
 
-@Chimney Cake Style Cinnamon Twists (Kürtőskalács)|Hungarian sweets|roll|120|8
-500 g flour
-7 g dried yeast
-60 g sugar
-250 ml warm milk
-2 egg yolks
-60 g butter, melted
-Coating: melted butter, sugar mixed with cinnamon or ground walnuts
+@Hot Chocolate Soufflé Cake (Flourless)|Chocolate|cake|90|10|Medium
+250 g dark chocolate
+150 g butter
+6 eggs, separated
+180 g sugar
+2 tbsp cocoa
 =
-Make a soft dough with the flour, yeast, sugar, milk, yolks and butter. Rise 1 hour.
-Roll out 5 mm thick and cut into long 1.5 cm strips.
-Wrap the strips around foil-covered rolling pins or cans, overlapping slightly.
-Brush with butter and roll in the cinnamon sugar.
-Bake at 200°C for 15 to 20 minutes, turning, until caramelised. Slide off while warm.
+Melt the chocolate and butter. Whisk the yolks with half the sugar until pale and fold in.
+Whisk the whites with the rest of the sugar and fold in gently.
+Bake in a 23 cm springform at 175°C for 35 minutes. It will rise and then sink with a crackly top.
+Serve warm with whipped cream and berries.
 
-@Vanilla Crescents (Vaníliás kifli)|Hungarian sweets|cookie|60|40
-250 g flour
-200 g cold butter
-100 g ground walnuts or almonds
-70 g powdered sugar
-Coating: 100 g powdered sugar mixed with 2 tsp vanilla sugar
+@Raspberry Macaron Tart|Pâtisserie|tart|180|8|Expert
+1 large 20 cm macaron shell disc and 1 ring of small macarons (see French Macarons)
+300 g raspberries
+Pistachio mousseline cream: 300 ml crème pâtissière, 100 g butter, 40 g pistachio paste
 =
-Knead the flour, butter, nuts and sugar quickly into a dough. Chill 30 minutes.
-Roll small pieces into thin sausages and bend into crescents.
-Bake at 170°C for 10 to 12 minutes until just pale gold.
-Roll in the vanilla sugar while still warm.
+Pipe one large 20 cm macaron disc and bake at 150°C for 20 minutes.
+Beat the cold crème pâtissière into the soft butter and pistachio paste.
+Pipe cream onto the disc, then stand raspberries all over it, filling the gaps with more cream.
+Finish with small macarons and pistachios. This is a simplified version of Pierre Hermé's Ispahan.
 
-@Ice Cream Sundae|Frozen|icecream|10|2
-4 scoops vanilla ice cream
-4 tbsp chocolate sauce
-Whipped cream
-Chopped nuts
-2 cherries
-=
-Put two scoops in each glass.
-Pour over the chocolate sauce.
-Top with whipped cream, nuts and a cherry.
-
-@No-Churn Vanilla Ice Cream|Frozen|icecream|15|8
-600 ml cream
-1 tin (397 g) condensed milk
-2 tsp vanilla
-=
-Whip the cream until it holds soft peaks.
-Fold in the condensed milk and vanilla.
-Pour into a container and freeze for at least 6 hours.
-
-@Strawberry Sorbet|Frozen|icecream|20|6
-500 g strawberries
-150 g sugar
-150 ml water
-Juice of 1 lemon
-=
-Boil the sugar and water until dissolved. Cool.
-Blend the strawberries with the syrup and lemon juice.
-Freeze in a shallow tray, forking it every hour for 4 hours until icy and smooth.
-
-@Banana Split|Frozen|icecream|10|2
-2 bananas
-3 scoops ice cream (vanilla, chocolate, strawberry)
-Chocolate sauce
-Whipped cream and nuts
-=
-Split the bananas lengthways and put in long dishes.
-Place the scoops in between.
-Top with sauce, cream and nuts.
-
-@Frozen Yogurt Bark|Frozen|cakebar|10|8
-500 g Greek yogurt
-3 tbsp honey
-150 g berries
-30 g chopped nuts
-=
-Mix the yogurt and honey and spread on a lined tray 1 cm thick.
-Scatter with berries and nuts.
-Freeze 3 hours, then break into pieces.
-
-@Affogato|Frozen|icecream|5|1
-1 scoop vanilla ice cream
-1 shot hot espresso
-=
-Put the ice cream in a small glass.
-Pour over the hot espresso and eat straight away.
-
-@Chocolate Truffles|Cookies & bars|cookie|30|25
-200 g dark chocolate, chopped
-150 ml cream
-30 g butter
-Cocoa powder
-=
-Heat the cream until steaming and pour over the chocolate. Stir until smooth and stir in the butter.
-Chill 2 hours until firm.
-Roll into small balls and toss in cocoa powder.
-
-@Rice Krispie Treats|Cookies & bars|cakebar|15|16
-40 g butter
-250 g marshmallows
-150 g puffed rice cereal
-=
-Melt the butter and marshmallows over low heat.
-Stir in the cereal.
-Press into a buttered tin and cool before cutting.
-
-@Churros with Chocolate|Cookies & bars|doughnut|30|4
-250 ml water
-2 tbsp sugar
-50 g butter
-150 g flour
-1 egg
-Oil for frying
-Cinnamon sugar
-Sauce: 100 g chocolate, 100 ml cream
-=
-Bring the water, sugar and butter to the boil. Beat in the flour until it forms a ball.
-Cool 5 minutes, then beat in the egg.
-Pipe 10 cm lengths into hot oil and fry until golden.
-Roll in cinnamon sugar.
-Melt the chocolate with the cream for dipping.
-
-@Profiteroles|Puddings & creams|puff|60|6
-Choux: 60 g butter, 150 ml water, 75 g flour, 2 eggs
-Filling: 300 ml cream, whipped with 1 tbsp sugar
-Sauce: 100 g dark chocolate, 100 ml cream
-=
-Heat the oven to 200°C. Boil the butter and water, tip in the flour and beat until it leaves the pan.
-Cool slightly and beat in the eggs a little at a time.
-Pipe small balls on a lined tray and bake 20 to 25 minutes until crisp.
-Make a small hole in each and fill with cream.
-Melt the chocolate with the cream and pour over.
-
-@Hungarian Cream Puffs (Képviselőfánk)|Hungarian sweets|puff|90|10
-Choux: 100 g butter, 250 ml water, 150 g flour, 4 eggs
-Filling: 500 ml milk, 4 yolks, 100 g sugar, 40 g flour, vanilla, 200 ml cream whipped
+@Mont Blanc|Pâtisserie|mousse|120|6|Hard
+6 small meringue bases (5 cm)
+200 ml cream, whipped with 1 tbsp sugar
+Chestnut cream: 300 g sweetened chestnut purée, 50 g soft butter, 2 tbsp rum
 Powdered sugar
 =
-Make choux pastry as for profiteroles and pipe 10 large balls. Bake at 200°C for 30 minutes.
-Cook the milk, yolks, sugar, flour and vanilla into a thick custard. Cool, then fold in half the whipped cream.
-Cut each puff in half. Fill with custard and top with the rest of the whipped cream.
-Put the lids on and dust with powdered sugar.
+Put a dome of whipped cream on each meringue base.
+Beat the chestnut purée, butter and rum until smooth and pipeable.
+Using a fine "vermicelli" nozzle, pipe the chestnut cream in tangled threads all over the cream until covered like a mountain.
+Dust with powdered sugar "snow".
 
-@Chocolate Lava Cakes|Cakes|cupcake|25|4
-100 g dark chocolate
-100 g butter
-2 eggs and 2 yolks
-60 g sugar
-2 tbsp flour
+@Clafoutis with Black Cherries|Plated desserts|crumble|60|6|Medium
+500 g black cherries, unpitted
+3 eggs
+80 g sugar
+60 g flour
+300 ml milk and 100 ml cream
+1 tbsp kirsch and 1 tsp vanilla
+Butter and powdered sugar
 =
-Heat the oven to 220°C. Butter 4 ramekins and dust with cocoa.
-Melt the chocolate and butter.
-Whisk the eggs, yolks and sugar until thick, then fold in the chocolate and flour.
-Divide between the ramekins and bake 10 to 12 minutes. The middle should still be runny.
-Turn out and serve straight away.
+Butter a baking dish and scatter in the cherries. Traditionally they are left with their stones for extra almond flavour.
+Whisk the eggs and sugar, add the flour, then the milk, cream, kirsch and vanilla into a smooth batter.
+Pour over the cherries and bake at 180°C for 35 to 40 minutes until puffed and golden.
+Dust with powdered sugar and serve warm.
 
-@Apple Cake (Almás süti)|Cakes|cakebar|60|12
-4 eggs
-200 g sugar
-150 ml oil
-250 g flour
-2 tsp baking powder
-4 apples, peeled and cubed
-1 tsp cinnamon
+@Crème Anglaise and Fruit Gratin|Plated desserts|crumble|30|4|Medium
+400 g mixed berries and sliced stone fruit
+4 egg yolks and 50 g sugar
+100 ml cream, lightly whipped
+2 tbsp Grand Marnier
 =
-Heat the oven to 180°C and line a 20 x 30 cm tin.
-Whisk the eggs and sugar until pale. Whisk in the oil.
-Fold in the flour and baking powder, then the apples and cinnamon.
-Bake 40 minutes. Dust with powdered sugar.
+Arrange the fruit in shallow gratin dishes.
+Whisk the yolks, sugar and liqueur over simmering water until thick and foamy. Fold in the cream.
+Spoon over the fruit and grill or blowtorch until golden in patches.
 
-@Plum Cake (Szilvás pite)|Cakes|cakebar|60|12
-200 g butter, soft
-200 g sugar
-4 eggs
-250 g flour
-2 tsp baking powder
-700 g plums, halved and stoned
-Cinnamon sugar
+@Kunafa with Cheese and Syrup|World sweets|bake|60|8|Hard
+400 g kataifi pastry (shredded filo)
+150 g butter, melted
+400 g mozzarella and 100 g ricotta
+Syrup: 250 g sugar, 150 ml water, lemon juice, orange blossom water
+Crushed pistachios
 =
-Heat the oven to 180°C and line a tray.
-Beat the butter and sugar, add the eggs, then fold in the flour and baking powder.
-Spread in the tray and press the plum halves in, cut side up.
-Sprinkle with cinnamon sugar and bake 40 minutes.
+Boil the syrup ingredients 8 minutes. Cool.
+Pull the kataifi apart and toss with the butter. Press half firmly into a 25 cm tin.
+Spread the cheeses on top, then cover with the remaining pastry and press.
+Bake at 190°C for 40 minutes until golden. Pour over the cold syrup and turn out.
+Sprinkle with pistachios and serve warm while the cheese is stretchy.
 
-@Sour Cherry Sponge (Meggyes piskóta)|Cakes|cakebar|50|12
-5 eggs
-150 g sugar
+@Churros with Dulce de Leche|World sweets|doughnut|40|6|Medium
+250 ml water, 60 g butter, 1 tbsp sugar, pinch of salt
 150 g flour
-1 tsp baking powder
-50 g melted butter
-400 g sour cherries, pitted
+2 eggs
+Oil for frying
+Cinnamon sugar
+1 tin dulce de leche, warmed
 =
-Heat the oven to 180°C and line a 20 x 30 cm tin.
-Whisk the eggs and sugar until very thick.
-Fold in the flour, baking powder and butter.
-Pour into the tin and scatter the cherries on top.
-Bake 30 minutes. Dust with powdered sugar.
+Boil the water, butter, sugar and salt. Add the flour and beat until a ball forms.
+Cool slightly and beat in the eggs.
+Pipe through a large star nozzle into 180°C oil, cutting 12 cm lengths with scissors.
+Fry until golden, drain and roll in cinnamon sugar. Serve with dulce de leche for dipping.
 
-@Honey Layer Cake (Mézes krémes)|Hungarian sweets|cakebar|120|16
-Dough: 500 g flour, 150 g honey, 100 g sugar, 50 g butter, 2 eggs, 1 tsp baking soda
-Cream: 500 ml milk, 60 g semolina, 200 g soft butter, 150 g powdered sugar, 1 tsp vanilla
-Apricot jam
+@Gulab Jamun|World sweets|dumpling|60|20|Hard
+100 g milk powder
+30 g flour
+¼ tsp baking soda
+2 tbsp ghee
+4 tbsp milk
+Syrup: 300 g sugar, 300 ml water, 4 cardamom pods, 1 tsp rose water, pinch saffron
+Oil or ghee for frying
 =
-Warm the honey, sugar and butter, cool, then beat in the eggs. Mix in the flour and soda. Divide into 4.
-Roll each piece to a 25 x 35 cm sheet and bake on the back of a tray at 180°C for 6 minutes.
-Cook the semolina in the milk until thick. Cool completely.
-Beat the butter, sugar and vanilla until fluffy, then beat in the semolina.
-Layer: sheet, jam, cream, sheet, cream, sheet, jam, cream, sheet. Chill overnight so it softens.
+Simmer the syrup ingredients 5 minutes. Keep warm.
+Mix the milk powder, flour and soda, rub in the ghee and add milk to make a soft, smooth dough. Rest 10 minutes.
+Roll into 20 smooth, crack-free balls.
+Fry in oil at low heat (140°C), stirring gently, for 8 minutes until deep brown all over.
+Drop straight into the warm syrup and soak at least 2 hours. They swell to twice their size.
 
-@Hungarian Walnut Cake (Diótorta)|Hungarian sweets|cake|80|12
-6 eggs, separated
-150 g sugar
-150 g ground walnuts
-2 tbsp breadcrumbs
-Cream: 250 ml milk, 2 tbsp flour, 150 g butter, 120 g powdered sugar, 100 g ground walnuts
+@Japanese Cheesecake (Jiggly Cotton Cake)|World sweets|cheesecake|120|8|Expert
+250 g cream cheese
+50 g butter and 100 ml milk
+6 egg yolks
+60 g cake flour and 20 g cornflour
+1 tbsp lemon juice
+6 egg whites and 140 g sugar
 =
-Heat the oven to 180°C and line a 24 cm tin.
-Beat the yolks and half the sugar until pale. Whisk the whites stiff with the rest.
-Fold the whites, walnuts and breadcrumbs into the yolks. Bake 35 minutes. Cool and halve.
-Cook the milk and flour into a thick paste and cool. Beat with the butter, sugar and walnuts.
-Fill and cover the cake with cream.
+Melt the cream cheese, butter and milk over warm water until smooth. Cool, then whisk in the yolks, flour, cornflour and lemon.
+Whisk the whites with sugar only to soft peaks (if they are too stiff, the cake cracks).
+Fold into the cheese mixture.
+Pour into a lined 20 cm tin wrapped in foil, set in a water bath and bake at 160°C for 18 minutes, then 140°C for 50 minutes.
+Turn off the oven and leave 10 minutes with the door ajar. It should wobble like cotton.
 
-@Caramel Popcorn|Cookies & bars|bowl|20|6
-100 g popcorn kernels
-1 tbsp oil
-100 g butter
-150 g brown sugar
-3 tbsp golden syrup
-½ tsp baking soda
+@Saffron and Cardamom Kulfi|World sweets|icecream|240|8|Medium
+1 litre whole milk
+1 tin condensed milk
+Pinch of saffron and 1 tsp ground cardamom
+50 g pistachios, chopped
 =
-Pop the corn in the oil in a covered pan.
-Melt the butter, sugar and syrup and boil 3 minutes. Stir in the baking soda.
-Pour over the popcorn and stir to coat.
-Spread on a tray and bake at 120°C for 20 minutes, stirring once.
+Simmer the milk, stirring often, until reduced by half, about 45 minutes.
+Stir in the condensed milk, saffron and cardamom and cook 10 minutes.
+Cool, add the pistachios and pour into moulds or small cups.
+Freeze 6 hours. Dip in hot water to unmould.
 
-@Crêpes Suzette|Fruit desserts|crepe|30|4
-8 thin crêpes
-60 g butter
-60 g sugar
-Juice and zest of 2 oranges
-2 tbsp orange liqueur, optional
+@Pistachio and Rose Financiers|Pâtisserie|cakebar|45|16|Medium
+100 g butter, browned
+60 g ground pistachios and 40 g ground almonds
+40 g flour
+150 g powdered sugar
+4 egg whites
+1 tsp rose water
+Dried rose petals and chopped pistachios
 =
-Melt the butter and sugar in a large pan until golden.
-Add the orange juice and zest and simmer until syrupy.
-Fold the crêpes into quarters and warm them in the sauce.
-Add the liqueur if using, and serve.
+Mix all the dry ingredients and stir in the egg whites, then the brown butter and rose water.
+Fill buttered moulds and sprinkle with pistachios.
+Bake at 200°C for 12 minutes. Decorate with rose petals.
 
-@Gundel Pancakes (Gundel palacsinta)|Hungarian sweets|crepe|40|4
-8 thin crêpes (see Hungarian crêpes)
-150 g ground walnuts
-100 g sugar
-50 g raisins
-100 ml milk
-2 tbsp rum
-Chocolate sauce: 100 g dark chocolate, 150 ml cream, 1 tbsp cocoa
+@Viennese Apple Strudel with Hand-Stretched Dough|Hungarian pâtisserie|strudel|150|10|Expert
+Dough: 250 g strong flour, 1 egg, 2 tbsp oil, 120 ml lukewarm water, pinch salt, 1 tsp vinegar
+Filling: 1.2 kg sour apples sliced thin, 100 g sugar, cinnamon, 80 g raisins soaked in rum, 80 g breadcrumbs fried in 80 g butter
+100 g melted butter
 =
-Heat the milk and sugar, add the walnuts, raisins and rum and stir to a thick paste.
-Spread on the crêpes and fold into triangles.
-Warm the folded crêpes in a low oven.
-Melt the chocolate with the cream and cocoa.
-Pour the warm chocolate sauce over the crêpes.
+Knead the dough 10 minutes until very smooth and elastic. Brush with oil, cover with a warm bowl and rest 1 hour.
+Cover a big table with a floured cloth. Roll out the dough, then stretch it over the backs of your hands, working outwards, until it covers the table and is thin enough to read a newspaper through.
+Trim the thick edges. Brush with butter and scatter breadcrumbs over two-thirds.
+Spread the apple filling along one edge. Lift the cloth to roll the strudel up.
+Slide onto a tray, brush with butter and bake at 190°C for 35 to 40 minutes, brushing with butter twice.
+! This is the true art of Hungarian and Austrian grandmothers. Patience and warm hands; never pull, only stretch from underneath.
 
-@Mug Cake|Cakes|mug|5|1
-4 tbsp flour
-4 tbsp sugar
-2 tbsp cocoa
-1 egg
-3 tbsp milk
-3 tbsp oil
+@Gerbeaud Cake with Chocolate Mirror Glaze|Hungarian pâtisserie|cakebar|240|16|Expert
+Zserbó layers (see Gerbeaud Slice)
+Mirror glaze: 150 g sugar, 75 ml water, 150 g glucose syrup, 100 g condensed milk, 8 g gelatine, 150 g dark chocolate
 =
-Mix everything in a large mug until smooth.
-Microwave for 1½ minutes.
-Let it cool 1 minute before eating.
+Make and bake the zserbó as usual and chill it until cold.
+Bloom the gelatine. Boil the sugar, water and glucose to 103°C. Add the condensed milk and gelatine, then pour over the chocolate.
+Blend with a stick blender (keep it under the surface so no bubbles form) and cool to 32°C.
+Pour over the cold slice in one go. It sets in minutes into a mirror shine.
+
+@Sour Cherry Kirsch Torte (Schwarzwälder style)|Grand cakes|cake|240|12|Expert
+Chocolate genoise: 6 eggs, 180 g sugar, 140 g flour, 40 g cocoa, 50 g melted butter
+Kirsch syrup: 100 ml cherry juice, 50 g sugar, 4 tbsp kirsch
+500 g sour cherries in syrup, drained, thickened with 2 tbsp cornflour
+700 ml cream whipped with 3 tbsp sugar and 3 gelatine leaves (for stability)
+Chocolate curls
+=
+Bake the genoise in a 24 cm tin at 175°C for 35 minutes. Cool and cut into 3 layers.
+Soak each layer generously with kirsch syrup.
+Pipe rings of cream on the first layer and fill the gaps with cherries. Repeat with the second layer.
+Top with the last layer, cover completely with cream and pipe 12 rosettes.
+Press chocolate curls on the sides and put a cherry on each rosette.

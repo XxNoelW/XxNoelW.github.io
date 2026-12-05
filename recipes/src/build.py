@@ -6,9 +6,10 @@ def parse(path,tab):
         line=line.rstrip('\n').strip()
         if line.startswith('@'):
             f=[x.strip() for x in line[1:].split('|')]
-            assert len(f)==5,(path,line)
-            cur={'name':f[0],'group':f[1],'kind':f[2],'time':int(f[3]),'serves':int(f[4]),'tab':tab,'ing':[],'steps':[]};out.append(cur);mode='ing'
+            assert len(f)==6 and f[5] in ('Medium','Hard','Expert'),(path,line)
+            cur={'name':f[0],'group':f[1],'kind':f[2],'time':int(f[3]),'serves':int(f[4]),'level':f[5],'tab':tab,'ing':[],'steps':[],'tips':[]};out.append(cur);mode='ing'
         elif line=='=':mode='steps'
+        elif line.startswith('!') and cur:cur['tips'].append(line[1:].strip())
         elif line and cur:cur[mode].append(line)
     return out
 R=[]
@@ -20,7 +21,7 @@ for i,r in enumerate(R):r['id']='b%d'%i
 if __name__=='__main__' and '--stats' in sys.argv:
     from collections import Counter
     print('total',len(R),Counter(r['tab'] for r in R));print('dups',dup);print('bad',bad)
-    print(Counter(r['kind'] for r in R))
+    print(Counter(r['kind'] for r in R));print(Counter(r['level'] for r in R));print('tips',sum(len(r['tips']) for r in R))
     for t in ['breakfast','lunch','dessert']:print(t,Counter(r['group'] for r in R if r['tab']==t))
     sys.exit()
 tpl=open(os.path.join(here,'template.html'),encoding='utf-8').read().replace('/*APP*/',open(os.path.join(here,'art.js'),encoding='utf-8').read()+open(os.path.join(here,'app.js'),encoding='utf-8').read())

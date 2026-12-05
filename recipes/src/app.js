@@ -1,9 +1,5 @@
 {
 const BUILTIN=__RECIPES__;
-const MDB='https://www.themealdb.com/api/json/v1/1/';
-const LUNCH_CATS=['Chicken','Beef','Pasta','Seafood','Vegetarian','Vegan','Pork','Lamb','Goat','Starter','Side','Miscellaneous'];
-const GROUP_MAP={Seafood:'Fish',Lamb:'Beef',Goat:'Beef',Vegan:'Vegetarian',Starter:'Starters & sides',Side:'Starters & sides',Miscellaneous:'More lunches'};
-const BREAKFAST_WORDS=['pancake','omelette','porridge','french toast','waffle','granola','frittata','shakshuka','crepe','muesli'];
 const TABS={breakfast:'Breakfast',lunch:'Lunch',dessert:'Dessert',favourites:'Favourites','my-recipes':'My recipes'};
 const PAGE=60;
 const $=s=>document.querySelector(s);
@@ -11,33 +7,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const QTY=/^((?:about\s)?[\d½¼¾⅓.,\/–-]+(?:\s?(?:x\s?\d+\s?cm|kg|g|ml|litres?|l|tbsp|tsp|cm|cups?|tins?|jars?|packs?|pots?|sheets?|slices?|cloves?|rashers?|scoops?|shots?|heads?|handfuls?|pinch|thumb|large|medium|small|whole))*\b)\s*/i;
 const full={},byTab={breakfast:[],lunch:[],dessert:[]};
-for(const r of BUILTIN){const x={...r,ing:r.ing.map(t=>{const m=t.match(QTY);return m&&m[1].trim()?{a:m[1].trim(),n:t.slice(m[0].length)}:{a:'',n:t}}),built:true};full[x.id]=x;byTab[r.tab].push({id:x.id,name:x.name,group:x.group,kind:x.kind,time:x.time})}
-let online={breakfast:[],lunch:[],dessert:[]},favs=new Set(store.get('rb-favs',[])),mine=store.get('rb-mine',[]);
-let tab='breakfast',q='',chip='All',shown=PAGE;
-const nameSet=new Set(BUILTIN.map(r=>r.name.toLowerCase()));
+for(const r of BUILTIN){const x={...r,ing:r.ing.map(t=>{const m=t.match(QTY);return m&&m[1].trim()?{a:m[1].trim(),n:t.slice(m[0].length)}:{a:'',n:t}}),built:true};full[x.id]=x;byTab[r.tab].push({id:x.id,name:x.name,group:x.group,kind:x.kind,time:x.time,level:x.level})}
+const online={breakfast:[],lunch:[],dessert:[]};let favs=new Set(store.get('rb-favs',[])),mine=store.get('rb-mine',[]);
+let tab='breakfast',q='',chip='All',lvl='Any',shown=PAGE;
+const LV={Medium:1,Hard:2,Expert:3};
 
 /* text size */
 let fs=store.get('rb-fs',18);const setFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');setFs();
 $('#bigger').onclick=()=>{fs=Math.min(26,fs+2);store.set('rb-fs',fs);setFs()};
 $('#smaller').onclick=()=>{fs=Math.max(14,fs-2);store.set('rb-fs',fs);setFs()};
-
-/* extra photo recipes from TheMealDB (only when online) */
-const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
-const fromMdbFull=m=>{const ing=[];for(let i=1;i<=20;i++){const n=(m['strIngredient'+i]||'').trim();if(n)ing.push({n,a:(m['strMeasure'+i]||'').trim()})}
- let st=(m.strInstructions||'').split(/\r?\n/).map(s=>s.replace(/^\s*(step\s*\d+[:.)]?|\d+[.)])\s*/i,'').trim()).filter(s=>s.length>2);
- if(st.length<2)st=(m.strInstructions||'').split(/(?<=\.)\s+(?=[A-Z])/).map(s=>s.trim()).filter(Boolean);
- return{id:'m'+m.idMeal,name:m.strMeal,img:m.strMealThumb,group:m.strCategory,area:m.strArea,ing,steps:st,video:m.strYoutube,source:m.strSource}};
-async function loadOnline(){
- const cached=store.get('rb-online',null);
- if(cached&&cached.v===3&&Date.now()-cached.t<864e5){online=cached.online;return render()}
- const add=(t,g,list)=>{for(const m of list||[])online[t].push({id:'m'+m.idMeal,name:m.strMeal,img:m.strMealThumb,group:g})};
- const jobs=[getJSON(MDB+'filter.php?c=Breakfast').then(d=>add('breakfast','More with photos',d.meals)),getJSON(MDB+'filter.php?c=Dessert').then(d=>add('dessert','More with photos',d.meals))];
- for(const c of LUNCH_CATS)jobs.push(getJSON(MDB+'filter.php?c='+c).then(d=>add('lunch',GROUP_MAP[c]||c,d.meals)));
- for(const w of BREAKFAST_WORDS)jobs.push(getJSON(MDB+'search.php?s='+encodeURIComponent(w)).then(d=>{for(const m of d.meals||[])if(m.strCategory!=='Dessert'||/pancake|crepe|waffle|french toast/i.test(m.strMeal))add('breakfast','More with photos',[m])}));
- const res=await Promise.allSettled(jobs);if(res.every(r=>r.status==='rejected'))return;
- for(const t in online){const seen=new Set();online[t]=online[t].filter(r=>{const k=r.name.toLowerCase();return !nameSet.has(k)&&!seen.has(r.id)&&seen.add(r.id)})}
- store.set('rb-online',{v:3,t:Date.now(),online});render();
-}
 
 const pic=(r,cls='')=>r.img?`<img loading="lazy" alt="" src="${esc(r.img)}"${cls}>`:art(r.kind||'bowl',r.name);
 const counts=()=>{const n={breakfast:byTab.breakfast.length+online.breakfast.length,lunch:byTab.lunch.length+online.lunch.length,dessert:byTab.dessert.length+online.dessert.length,favourites:favs.size,'my-recipes':mine.length};
@@ -56,18 +34,21 @@ function render(){
  const groups=['All',...new Set(B.map(r=>r.group))];
  if(!groups.includes(chip))chip='All';
  let L=chip==='All'?B:B.filter(r=>r.group===chip);
+ if(lvl!=='Any')L=L.filter(r=>r.level===lvl);
  if(q){const w=q.toLowerCase().trim();L=L.filter(r=>r.name.toLowerCase().includes(w)||(r.group||'').toLowerCase().includes(w)||(full[r.id]&&full[r.id].ing.some(i=>i.n.toLowerCase().includes(w))))}
  let h=`<div class="bar"><input id="q" type="search" placeholder="Search ${esc(TABS[tab].toLowerCase())} by name or ingredient…" value="${esc(q)}" aria-label="Search recipes"><button class="add" id="addBtn">+ Add my own recipe</button></div>`;
  if(groups.length>2)h+=`<div class="chips" role="group" aria-label="Kind of dish">${groups.map(g=>`<button aria-pressed="${g===chip}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
+ if(tab!=='my-recipes')h+=`<div class="chips lv" role="group" aria-label="Difficulty"><span>Difficulty:</span>${['Any','Medium','Hard','Expert'].map(v=>`<button aria-pressed="${v===lvl}" data-lv="${v}">${v}</button>`).join('')}</div>`;
  h+=`<p class="count">${L.length} recipe${L.length===1?'':'s'}</p>`;
  if(!L.length)h+=`<p class="msg">${tab==='favourites'&&!q?'No favourites yet. Open a recipe and tap “♡ Save”.':tab==='my-recipes'&&!q?'You have not added any recipes yet. Tap “+ Add my own recipe”.':'Nothing matches that search.'}</p>`;
- else h+=`<div class="grid">${L.slice(0,shown).map(r=>`<button class="card" data-id="${esc(r.id)}">${pic(r)}<div><h3>${favs.has(r.id)?'<span class="heart" aria-label="favourite">♥</span> ':''}${esc(r.name)}</h3><p>${esc(r.group||'')}${r.time?` · ${r.time} min`:''}</p></div></button>`).join('')}</div>`+(L.length>shown?`<button class="more" id="more">Show more (${L.length-shown} left)</button>`:'');
+ else h+=`<div class="grid">${L.slice(0,shown).map(r=>`<button class="card" data-id="${esc(r.id)}">${pic(r)}<div><h3>${favs.has(r.id)?'<span class="heart" aria-label="favourite">♥</span> ':''}${esc(r.name)}</h3><p>${r.level?`<span class="lvl l${LV[r.level]}">${r.level}</span> `:''}${esc(r.group||'')}${r.time?` · ${r.time>=120?Math.round(r.time/60)+' h':r.time+' min'}`:''}</p></div></button>`).join('')}</div>`+(L.length>shown?`<button class="more" id="more">Show more (${L.length-shown} left)</button>`:'');
  $('#view').innerHTML=h;
  for(const img of document.querySelectorAll('.card img'))img.onerror=()=>{img.outerHTML=art('bowl',img.closest('.card').querySelector('h3').textContent)};
 }
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;shown=PAGE;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
 $('#view').addEventListener('click',e=>{
  const c=e.target.closest('.card');if(c)return openRecipe(c.dataset.id);
+ const v=e.target.closest('[data-lv]');if(v){lvl=v.dataset.lv;shown=PAGE;return render()}
  const g=e.target.closest('[data-g]');if(g){chip=g.dataset.g;shown=PAGE;return render()}
  if(e.target.id==='more'){shown+=PAGE;return render()}
  if(e.target.id==='addBtn')return openForm();
@@ -83,11 +64,10 @@ async function openRecipe(id){
  openSheet();
  if(location.hash!=='#r-'+id){history.pushState(null,'','#r-'+id);pushed=true}
  let r=full[id]||mine.find(m=>m.id===id);
- if(!r&&id[0]==='m'){try{const d=await getJSON(MDB+'lookup.php?i='+encodeURIComponent(id.slice(1)));if(d.meals&&d.meals[0])r=full[id]=fromMdbFull(d.meals[0])}catch{}}
  if(current!==id)return;
- if(!r){sheet.querySelector('.msg').textContent='Sorry, this recipe could not be opened. It needs the internet. Please check the connection.';return}
+ if(!r){sheet.querySelector('.msg').textContent='Sorry, this recipe could not be found.';return}
  const isMine=id[0]==='u',fav=favs.has(id);
- const meta=[r.group,r.area&&r.area!=='Unknown'&&r.area!==r.group?r.area:'',r.time?(r.time>=60?`${Math.floor(r.time/60)} h ${r.time%60?r.time%60+' min':''}`:r.time+' min'):'',r.serves?'Serves '+r.serves:''].filter(Boolean);
+ const meta=[r.level?r.level+' level':'',r.group,r.area&&r.area!=='Unknown'&&r.area!==r.group?r.area:'',r.time?(r.time>=1440?`${Math.round(r.time/1440)} day${r.time>=2880?'s':''} (mostly waiting)`:r.time>=60?`${Math.floor(r.time/60)} h${r.time%60?' '+r.time%60+' min':''}`:r.time+' min'):'',r.serves?(r.serves>=12?'Makes ':'Serves ')+r.serves:''].filter(Boolean);
  const vid=r.video&&/^https:\/\/(www\.)?youtube\.com\//.test(r.video)?r.video:'';
  const src=r.source&&/^https?:\/\//.test(r.source)?r.source:'';
  sheet.innerHTML=`<div class="head"><div class="wrap"><button class="back">← Back</button><button id="fav" aria-pressed="${fav}">${fav?'♥ Saved':'♡ Save'}</button><button id="print">Print</button>${isMine?'<button id="edit">Edit</button>':''}</div></div>
@@ -97,7 +77,7 @@ async function openRecipe(id){
  ${vid?`<p class="src"><a href="${esc(vid)}" target="_blank" rel="noopener">▶ Watch a video of how it's made</a></p>`:''}
  ${src?`<p class="src">Original recipe: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(new URL(src).hostname.replace(/^www\./,''))}</a></p>`:''}</div></div>
  <div class="cols"><section><h3>Ingredients</h3><p class="hint">Tick each one as you get it out.</p><ul class="ing">${r.ing.map(i=>`<li><label><input type="checkbox"><span>${i.a?`<b>${esc(i.a)}</b> `:''}${esc(i.n)}</span></label></li>`).join('')||'<li>No ingredients listed.</li>'}</ul></section>
- <section><h3>How to cook it</h3><p class="hint">Tap a step when it is done.</p><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>No steps listed.</li>'}</ol></section></div></div>`;
+ <section><h3>How to cook it</h3><p class="hint">Tap a step when it is done.</p><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>No steps listed.</li>'}</ol>${r.tips&&r.tips.length?`<aside class="tips"><h3>Chef's tips</h3>${r.tips.map(t=>`<p>${esc(t)}</p>`).join('')}</aside>`:''}</section></div></div>`;
  const im=sheet.querySelector('.pic img');if(im)im.onerror=()=>{im.outerHTML=art(r.kind||'bowl',r.name)};
  sheet.querySelector('.back').focus();
 }
@@ -140,5 +120,5 @@ function route(){const h=location.hash.slice(1);
  const t=TABS[h]?h:store.get('rb-tab','breakfast');if(t!==tab){tab=t;chip='All';q='';shown=PAGE}store.set('rb-tab',tab);render()}
 window.addEventListener('hashchange',route);
 tab=TABS[location.hash.slice(1)]?location.hash.slice(1):store.get('rb-tab','breakfast');
-render();route();loadOnline().then(()=>{const h=location.hash;if(h.startsWith('#r-m')&&!full[h.slice(3)])openRecipe(h.slice(3))});
+render();route();
 }

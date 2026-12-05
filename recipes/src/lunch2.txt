@@ -1,683 +1,573 @@
-@Spaghetti Bolognese|Pasta|pasta|60|4
-400 g spaghetti
-500 g minced beef
-1 onion, 1 carrot and 1 celery stick, finely chopped
-2 garlic cloves
-2 tbsp olive oil
-1 tbsp tomato purée
+@Risotto alla Milanese|Italian|rice|40|4|Hard
+320 g Carnaroli or Arborio rice
+1.2 litres hot chicken stock
+1 shallot, finely chopped
+60 g butter, half of it cold
+100 ml dry white wine
+Large pinch of saffron threads, soaked in 2 tbsp hot stock
+60 g Parmesan, finely grated
+=
+Soften the shallot in half the butter without colouring.
+Add the rice and toast 2 minutes until the grains turn translucent at the edges.
+Add the wine and stir until absorbed.
+Add hot stock a ladle at a time, stirring, waiting until each is almost absorbed. After 10 minutes, add the saffron.
+After 16 to 18 minutes the rice should be creamy but with a slight bite in the middle.
+Take off the heat. Beat in the cold butter and Parmesan vigorously (this is the "mantecatura"). Cover 2 minutes and serve.
+! A perfect risotto flows slowly across the plate like a wave ("all'onda"). If it stands in a mound, it is too thick.
+
+@Osso Buco with Gremolata|Italian|stew|150|4|Hard
+4 thick slices veal shin, with bone and marrow
+Flour for dusting
+1 onion, 1 carrot, 1 celery stick, finely diced
+200 ml white wine
 1 tin chopped tomatoes
-150 ml stock
-1 tsp dried oregano
-Parmesan
+300 ml veal or chicken stock
+Gremolata: zest of 1 lemon, 1 garlic clove, a handful of parsley, all chopped together
 =
-Fry the onion, carrot and celery in oil for 10 minutes.
-Add the garlic and mince and cook until browned.
-Stir in the tomato purée, tomatoes, stock and oregano. Simmer for 30 minutes.
-Cook the spaghetti and drain.
-Serve the sauce over the pasta with grated Parmesan.
+Snip the membrane around each shank in 2 places so it doesn't curl. Tie with string around the outside.
+Dust in flour and brown well on both sides in oil and butter.
+Soften the vegetables in the same pot, add the wine and reduce by half.
+Add the tomatoes and stock, return the veal, cover and simmer gently 1½ to 2 hours until falling-off-the-bone tender.
+Sprinkle with gremolata just before serving with risotto alla Milanese.
+! Give everyone a small spoon for the marrow. In Milan it is called "the treasure".
 
-@Spaghetti Carbonara|Pasta|pasta|20|4
-400 g spaghetti
-150 g bacon or pancetta, diced
-3 eggs plus 1 yolk
-60 g Parmesan, grated
-Black pepper
+@Handmade Ricotta and Spinach Ravioli|Italian|pasta|120|4|Expert
+Pasta: 300 g "00" flour, 3 eggs
+Filling: 250 g ricotta, 200 g spinach wilted and squeezed dry, 50 g Parmesan, nutmeg, 1 egg yolk
+Sage butter: 80 g butter, 12 sage leaves
 =
-Cook the spaghetti in salted water.
-Fry the bacon until crisp. Turn off the heat.
-Whisk the eggs, yolk, Parmesan and lots of pepper.
-Drain the pasta, keeping a cup of the water. Toss the hot pasta with the bacon off the heat.
-Pour in the egg mix and toss quickly, adding splashes of pasta water until creamy. Serve at once.
+Make a well in the flour, crack in the eggs and mix with a fork, then knead 10 minutes until smooth and silky. Wrap and rest 30 minutes.
+Mix the filling ingredients and season well.
+Roll the pasta through a machine to the second-thinnest setting, or by hand until you can see your hand through it.
+Put teaspoons of filling 4 cm apart on one sheet, brush around them with water, cover with a second sheet and press out all the air.
+Cut into squares and seal the edges with a fork.
+Boil in salted water for 3 minutes. Meanwhile, cook the butter and sage until the butter foams and the leaves crisp.
+Toss the ravioli in the sage butter and serve with Parmesan.
+! Air trapped inside makes ravioli burst. Press from the filling outwards to push it out.
 
-@Macaroni and Cheese|Pasta|bake|40|4
-300 g macaroni
-40 g butter
-40 g flour
-600 ml milk
-200 g cheddar, grated
-1 tsp mustard
-30 g breadcrumbs
-=
-Cook the macaroni and drain. Heat the oven to 200°C.
-Melt the butter, stir in the flour, then whisk in the milk and cook until thick.
-Stir in most of the cheese and the mustard.
-Mix with the pasta and pour into a dish. Top with breadcrumbs and the rest of the cheese.
-Bake 20 minutes until golden.
-
-@Lasagne|Pasta|bake|100|6
-1 batch Bolognese sauce (see Spaghetti Bolognese)
-12 lasagne sheets
-White sauce: 50 g butter, 50 g flour, 700 ml milk, nutmeg
-100 g mozzarella
-50 g Parmesan
-=
-Heat the oven to 180°C.
-Make the white sauce: melt the butter, stir in the flour, whisk in the milk and cook until thick. Season with nutmeg.
-In a dish, layer meat sauce, lasagne sheets and white sauce. Repeat 3 times, ending with white sauce.
-Top with mozzarella and Parmesan.
-Bake 45 minutes until bubbling and golden. Rest 10 minutes.
-
-@Penne Arrabbiata|Pasta|pasta|25|4
-400 g penne
-3 tbsp olive oil
-3 garlic cloves, sliced
-1 tsp chilli flakes
-1 tin chopped tomatoes
-Parsley
-=
-Cook the penne.
-Gently fry the garlic and chilli in the oil for 2 minutes.
-Add the tomatoes and simmer 15 minutes. Season.
-Toss with the drained pasta and parsley.
-
-@Pasta with Pesto and Green Beans|Pasta|pasta|20|4
-400 g pasta
-150 g green beans, cut short
-4 tbsp basil pesto
-Parmesan
-=
-Cook the pasta, adding the beans for the last 5 minutes.
-Drain, keeping a little water.
-Toss with pesto and a splash of the water.
-Serve with Parmesan.
-
-@Creamy Mushroom Pasta|Pasta|pasta|25|4
-400 g tagliatelle
-300 g mushrooms, sliced
-2 tbsp butter
-2 garlic cloves
-200 ml cream
-40 g Parmesan
-Parsley
-=
-Cook the pasta.
-Fry the mushrooms in butter until golden. Add the garlic.
-Pour in the cream and simmer 3 minutes. Stir in the Parmesan.
-Toss with the pasta and parsley.
-
-@Tuna Pasta Bake|Pasta|bake|45|4
-300 g pasta
-2 tins tuna, drained
-1 tin sweetcorn, drained
-1 tin chopped tomatoes
-100 ml cream
-100 g cheddar, grated
-=
-Cook the pasta. Heat the oven to 200°C.
-Mix the pasta with the tuna, sweetcorn, tomatoes and cream.
-Put in a baking dish and cover with cheese.
-Bake 20 minutes until bubbling.
-
-@Cottage Cheese Pasta with Dill (Túrós csusza)|Hungarian classics|pasta|25|4
-400 g wide pasta pieces
-150 g bacon, diced
-400 g cottage cheese (túró)
-250 g sour cream
-Dill, optional
-Salt
-=
-Cook the pasta in salted water and drain.
-Fry the bacon until crispy.
-Toss the pasta with the bacon fat and half the cottage cheese.
-Top with the rest of the cottage cheese, sour cream and the bacon. Put in a hot oven for 5 minutes if you like.
-
-@Shepherd's Pie|Beef|pie|80|6
-500 g minced lamb or beef
-1 onion and 2 carrots, chopped
-1 tbsp flour
-1 tbsp tomato purée
-300 ml stock
-1 tbsp Worcestershire sauce
-1 kg potatoes
-50 g butter and 100 ml milk
-=
-Brown the mince with the onion and carrots.
-Stir in the flour and tomato purée, then the stock and Worcestershire sauce. Simmer 20 minutes.
-Boil the potatoes and mash with butter and milk.
-Put the meat in a dish, cover with mash and fork the top.
-Bake at 200°C for 25 minutes until golden.
-
-@Beef Stew with Vegetables|Beef|stew|150|6
-1 kg stewing beef, cubed
-2 tbsp flour
-3 tbsp oil
-2 onions, chopped
-3 carrots, chunky slices
-2 celery sticks
-2 tbsp tomato purée
-800 ml beef stock
-2 bay leaves
-500 g potatoes, in chunks
-=
-Toss the beef in seasoned flour and brown in batches in the oil.
-Fry the onions, carrots and celery for 5 minutes.
-Return the beef, add tomato purée, stock and bay leaves. Cover and simmer 1½ hours.
-Add the potatoes and cook 30 minutes more until tender.
-
-@Hamburgers|Beef|burger|25|4
-500 g minced beef
-1 small onion, grated
+@Potato Gnocchi with Brown Butter|Italian|dumpling|60|4|Hard
+1 kg floury potatoes, baked in their skins
+200 g "00" flour
+1 egg yolk
 1 tsp salt
-½ tsp pepper
-4 burger buns
-Lettuce, tomato, cheese slices and pickles
-Ketchup and mustard
+Brown butter, sage and Parmesan, to serve
 =
-Mix the beef, onion, salt and pepper and shape into 4 patties.
-Fry or grill for 4 minutes per side.
-Add a cheese slice for the last minute.
-Toast the buns and fill with the burgers and toppings.
+Bake the potatoes at 200°C for 1 hour. Scoop out while hot and press through a ricer onto the counter.
+Let the steam escape for 5 minutes, then sprinkle with flour, yolk and salt.
+Bring together lightly with a scraper and your hands. Knead only 30 seconds until just smooth.
+Roll into long ropes and cut into 2 cm pieces. Roll each over a fork for ridges.
+Boil in batches. When they float, wait 30 seconds and lift out.
+Toss in brown butter with sage and Parmesan.
+! Bake the potatoes, never boil them: water-logged potatoes need more flour and make heavy gnocchi.
 
-@Meatballs in Tomato Sauce|Beef|stew|50|4
-500 g minced beef
-1 egg
-40 g breadcrumbs
-1 garlic clove
-Parsley, salt and pepper
-2 tbsp oil
-700 ml tomato passata
-Basil
+@Saltimbocca alla Romana|Italian|schnitzel|20|4|Medium
+8 thin veal escalopes, flattened
+8 slices prosciutto
+8 sage leaves
+Flour
+30 g butter and 1 tbsp oil
+150 ml dry white wine
 =
-Mix the beef, egg, breadcrumbs, garlic, parsley, salt and pepper. Roll into 20 small balls.
-Brown the meatballs in the oil.
-Pour in the passata, add basil and simmer for 20 minutes.
-Serve with spaghetti or bread.
+Lay a sage leaf on each escalope, cover with prosciutto and secure with a cocktail stick.
+Dust lightly with flour on the underside only.
+Fry ham-side down in butter and oil for 1 minute, then flip for 1 more minute.
+Remove the veal. Add the wine to the pan and reduce for 1 minute, scraping the bottom. Swirl in a knob of butter.
+Pour over the veal. The name means "jumps in the mouth".
 
-@Chili con Carne|Beef|stew|60|6
-500 g minced beef
-1 onion and 1 red pepper, chopped
-2 garlic cloves
-2 tsp chilli powder
-1 tsp cumin
-1 tin chopped tomatoes
-1 tin kidney beans, drained
-200 ml stock
-Rice, sour cream and cheese, to serve
+@Vitello Tonnato|Italian|slices|150|6|Hard
+800 g veal topside or pork loin
+1 carrot, 1 celery, 1 onion, bay leaf and 250 ml white wine
+Sauce: 200 g tuna in oil, 3 anchovy fillets, 2 tbsp capers, 2 egg yolks, juice of 1 lemon, 150 ml olive oil
+Capers and lemon to garnish
 =
-Brown the beef with the onion and pepper.
-Add the garlic, chilli and cumin for 1 minute.
-Add the tomatoes, beans and stock and simmer 40 minutes.
-Serve with rice, sour cream and grated cheese.
+Poach the veal gently in water with the wine and vegetables for 1 hour (to 60°C inside). Cool in the liquid.
+Blend the yolks and lemon, then add the oil slowly to make mayonnaise. Blend in the tuna, anchovies, capers and a few spoons of the cooking liquid until like thick cream.
+Slice the veal paper-thin and arrange on a platter.
+Cover with the sauce, chill 2 hours, and decorate with capers and lemon.
 
-@Beef Stroganoff|Beef|stew|30|4
-500 g beef steak, cut into thin strips
-1 onion, sliced
-250 g mushrooms, sliced
-2 tbsp butter
-1 tsp paprika
-200 ml beef stock
-200 g sour cream
-1 tsp mustard
+@Cacio e Pepe|Italian|pasta|20|2|Hard
+200 g spaghetti or tonnarelli
+80 g Pecorino Romano, very finely grated
+2 tsp black peppercorns, freshly crushed
 =
-Fry the beef quickly in half the butter over high heat. Remove.
-Fry the onion and mushrooms in the remaining butter until soft.
-Add the paprika and stock and simmer 5 minutes.
-Stir in the sour cream and mustard, return the beef and heat gently. Serve with rice or noodles.
+Cook the pasta in less water than usual (it makes the water starchier), with only a little salt.
+Toast the crushed pepper in a dry pan for 1 minute, then add a ladle of pasta water.
+Mix the Pecorino with a few spoons of the pasta water in a bowl into a smooth paste.
+Drain the pasta 1 minute early, add to the pepper pan and toss with more pasta water.
+Off the heat, add the cheese paste and toss quickly until a creamy sauce forms.
+! The pan must be off the heat when the cheese goes in, or it clumps into strings.
 
-@Cottage Pie Potatoes Hungarian Style (Rakott krumpli)|Hungarian classics|bake|75|6
-1.5 kg potatoes
-6 eggs
-250 g smoked sausage, sliced
-400 g sour cream
-50 g butter
-Salt and paprika
-=
-Boil the potatoes in their skins until just tender. Hard-boil the eggs. Peel and slice both.
-Heat the oven to 180°C and butter a deep dish.
-Layer potatoes, egg, sausage and sour cream, sprinkling with salt. Repeat, finishing with potatoes and sour cream.
-Dot with butter and bake for 40 minutes until golden.
-
-@Roast Beef with Gravy|Beef|roast|100|6
-1.5 kg beef roasting joint
-2 tbsp oil
-2 onions, quartered
-2 carrots
-1 tbsp flour
-400 ml beef stock
-=
-Heat the oven to 220°C. Rub the beef with oil, salt and pepper.
-Put on the onions and carrots in a roasting tin. Roast 20 minutes, then lower to 180°C.
-Roast for 15 minutes per 500 g for medium. Rest under foil for 20 minutes.
-Put the tin on the hob, stir the flour into the juices, add the stock and simmer until thick. Strain and serve.
-
-@Pork Schnitzel (Bécsi szelet)|Pork|schnitzel|30|4
-4 pork loin steaks, flattened thin
-Salt
-100 g flour
-2 eggs, beaten
-150 g breadcrumbs
-Oil for frying
-Lemon and potato salad, to serve
-=
-Season the pork with salt.
-Dip in flour, then egg, then breadcrumbs.
-Fry in hot oil for 3 minutes per side until golden.
-Serve with lemon and potato salad.
-
-@Pork Chops with Apples|Pork|roast|35|4
-4 pork chops
-1 tbsp oil
-2 apples, sliced
-1 onion, sliced
-150 ml apple juice or cider
-1 tsp mustard
-=
-Season the chops and fry in oil for 4 to 5 minutes per side. Remove.
-Fry the apples and onion in the same pan for 5 minutes.
-Add the apple juice and mustard and simmer 3 minutes.
-Return the chops and heat through.
-
-@Pulled Pork Sandwiches|Pork|burger|300|8
-1.5 kg pork shoulder
-2 tbsp brown sugar
-1 tbsp paprika
-1 tsp garlic powder
-250 ml barbecue sauce
-8 soft buns
-Coleslaw
-=
-Rub the pork with sugar, paprika, garlic powder and salt.
-Put in a covered pot with 200 ml water and cook at 150°C for 4½ hours until very tender.
-Shred with two forks and mix with the barbecue sauce.
-Pile into buns and top with coleslaw.
-
-@Roast Pork with Cabbage and Dumplings|Pork|roast|120|6
-1.2 kg pork shoulder
-1 tsp caraway seeds
-3 garlic cloves
-1 onion, sliced
-Braised red cabbage and potato dumplings, to serve
-=
-Heat the oven to 180°C.
-Rub the pork with crushed garlic, caraway and salt.
-Lay on the onion in a tin, add a cup of water and cover with foil.
-Roast for 1½ hours, then uncover and roast 30 minutes more to brown.
-Slice and serve with red cabbage and dumplings.
-
-@Sweet and Sour Pork|Pork|stirfry|30|4
-500 g pork, cubed
-2 tbsp cornflour
-3 tbsp oil
-1 pepper and 1 onion, chopped
-200 g pineapple chunks
-Sauce: 3 tbsp ketchup, 2 tbsp vinegar, 2 tbsp sugar, 2 tbsp soy sauce, 100 ml water
-=
-Toss the pork in cornflour and fry in oil until crisp and cooked. Remove.
-Stir-fry the pepper and onion for 3 minutes.
-Add the sauce ingredients and pineapple and bring to a boil.
-Return the pork and toss. Serve with rice.
-
-@Sausages with Mash and Onion Gravy|Pork|fullplate|40|4
-8 pork sausages
-1 kg potatoes
-50 g butter and 100 ml milk
-2 onions, sliced
-1 tbsp flour
-400 ml beef stock
-=
-Bake or fry the sausages for 20 minutes.
-Boil and mash the potatoes with butter and milk.
-Fry the onions slowly in a little butter for 15 minutes until brown.
-Stir in the flour, then the stock, and simmer until thick.
-Serve sausages on mash with plenty of gravy.
-
-@Baked Salmon with Lemon|Fish|fish|25|4
-4 salmon fillets
-1 lemon, sliced
-2 tbsp olive oil
-Dill, salt and pepper
-=
-Heat the oven to 200°C.
-Put the salmon on a lined tray, drizzle with oil and season.
-Top with lemon slices and dill.
-Bake for 12 to 15 minutes until it flakes easily.
-
-@Fish and Chips|Fish|fish|45|4
-4 white fish fillets (cod or haddock)
-200 g flour, plus extra for dusting
-1 tsp baking powder
-300 ml cold sparkling water or beer
-1 kg potatoes, cut into chips
-Oil for frying
-Lemon and tartare sauce
-=
-Toss the chips in a little oil and bake at 220°C for 35 minutes, turning once.
-Whisk the flour, baking powder, salt and cold sparkling water into a smooth batter.
-Pat the fish dry and dust in flour, then dip in the batter.
-Fry in 3 cm of hot oil for 5 to 6 minutes, turning, until golden.
-Serve with chips, lemon and tartare sauce.
-
-@Fish Cakes|Fish|pancake|40|4
-400 g cooked white fish or salmon, flaked
-400 g mashed potato
-2 spring onions
-1 egg
-Breadcrumbs
-Oil for frying
-=
-Mix the fish, potato, spring onions, salt and pepper.
-Shape into 8 cakes.
-Dip in beaten egg and breadcrumbs.
-Fry for 3 to 4 minutes per side until golden.
-
-@Garlic Butter Prawns|Fish|stirfry|15|2
-300 g peeled prawns
-40 g butter
-3 garlic cloves, sliced
-Pinch chilli flakes
-Lemon and parsley
-=
-Melt the butter and gently fry the garlic and chilli for 1 minute.
-Add the prawns and cook 2 to 3 minutes until pink.
-Squeeze over lemon, add parsley and serve with bread or rice.
-
-@Breaded Carp (Rántott ponty)|Hungarian classics|fish|30|4
-800 g carp fillet, cut into pieces
-Salt
-100 g flour
-2 eggs
-150 g breadcrumbs
-Oil for frying
-Potato salad, to serve
-=
-Make shallow cuts across the fish to soften small bones. Salt and leave 15 minutes.
-Coat in flour, egg and breadcrumbs.
-Fry in hot oil for 4 to 5 minutes per side.
-Serve with potato salad and lemon.
-
-@Tuna Rice Bowl|Fish|rice|15|2
-250 g cooked rice
-1 tin tuna, drained
-½ cucumber, diced
-1 avocado, sliced
-1 carrot, grated
-2 tbsp soy sauce
-1 tsp sesame seeds
-=
-Divide the rice between bowls.
-Top with tuna, cucumber, avocado and carrot.
-Drizzle with soy sauce and sprinkle with sesame seeds.
-
-@Vegetable Stir-Fry with Noodles|Vegetarian|stirfry|20|2
-200 g egg noodles
-1 tbsp oil
-1 pepper, 1 carrot and 100 g mushrooms, sliced
-100 g sugar snap peas
-2 garlic cloves
-3 tbsp soy sauce
-1 tbsp honey
-=
-Cook the noodles and drain.
-Stir-fry the vegetables and garlic in hot oil for 4 minutes.
-Add the noodles, soy sauce and honey and toss well.
-
-@Vegetable Curry|Vegetarian|curry|40|4
-2 tbsp oil
-1 onion, chopped
-2 garlic cloves
-2 tbsp curry paste
-1 small cauliflower, in florets
-2 potatoes, diced
-1 tin chickpeas
-1 tin coconut milk
-1 handful spinach
-=
-Fry the onion until soft, then add garlic and curry paste for 1 minute.
-Add the cauliflower, potatoes, chickpeas and coconut milk.
-Simmer 25 minutes until the potatoes are soft.
-Stir in the spinach and serve with rice.
-
-@Mushroom Risotto|Rice & grains|rice|40|4
-300 g risotto rice
-1 onion, chopped
-2 tbsp butter
-300 g mushrooms, sliced
-1.2 litres hot vegetable stock
-50 g Parmesan
-=
-Fry the mushrooms in 1 tbsp butter and set aside.
-Soften the onion in the rest of the butter, add the rice and stir 1 minute.
-Add stock a ladle at a time, stirring until it is absorbed before adding more. This takes about 20 minutes.
-Stir in the mushrooms and Parmesan, season and rest 2 minutes.
-
-@Vegetable Fried Rice|Rice & grains|rice|15|2
-300 g cooked cold rice
-1 carrot, diced
-100 g peas
-2 eggs
-2 spring onions
-2 tbsp soy sauce
-1 tbsp oil
-=
-Stir-fry the carrot and peas in oil for 3 minutes.
-Add the rice and fry until hot.
-Push aside, scramble the eggs, then mix together.
-Add soy sauce and spring onions.
-
-@Stuffed Baked Potatoes|Vegetarian|fullplate|75|4
-4 large potatoes
-50 g butter
-100 g cheddar, grated
-100 g sour cream
-2 spring onions
-=
-Bake the potatoes at 200°C for 1 hour.
-Cut in half, scoop out the insides and mash with butter, sour cream and half the cheese.
-Pile back into the skins, top with the rest of the cheese and bake 15 minutes.
-Sprinkle with spring onions.
-
-@Cheese and Onion Quiche|Vegetarian|tart|60|6
-1 ready-made shortcrust pastry case
-2 onions, sliced and fried until soft
-150 g cheddar, grated
-3 eggs
-300 ml milk or cream
-=
-Heat the oven to 180°C.
-Spread the onions and cheese in the pastry case.
-Whisk the eggs and milk with salt and pepper and pour in.
-Bake 35 minutes until set and golden.
-
-@Ratatouille|Vegetarian|stew|60|4
-1 aubergine, 2 zucchini, 2 peppers, cubed
-1 onion, chopped
-3 garlic cloves
+@Linguine alle Vongole|Italian|pasta|25|2|Medium
+200 g linguine
+500 g live clams, soaked in salted water 1 hour
 4 tbsp olive oil
-1 tin chopped tomatoes
-Thyme and basil
+3 garlic cloves, sliced
+Pinch of chilli flakes
+100 ml white wine
+Parsley
 =
-Fry the onion in oil for 5 minutes.
-Add the aubergine, zucchini and peppers and cook 10 minutes.
-Add the garlic, tomatoes and thyme and simmer 30 minutes.
-Season and finish with basil.
+Cook the linguine 2 minutes less than the packet says.
+Warm the garlic and chilli in the oil. Add the clams and wine, cover and steam 3 minutes until they open. Throw away any that stay shut.
+Add the pasta and a little pasta water and toss over high heat for 2 minutes so the sauce clings.
+Finish with parsley and a little more oil.
 
-@Vegetable Lasagne|Vegetarian|bake|90|6
-2 zucchini, 1 aubergine and 2 peppers, diced
-2 tbsp oil
-700 ml tomato passata
-12 lasagne sheets
-White sauce: 50 g butter, 50 g flour, 700 ml milk
-150 g mozzarella
+@Lasagne alla Bolognese with Fresh Pasta|Italian|bake|300|8|Expert
+Ragù: 300 g beef mince, 200 g pork mince, 100 g pancetta, 1 onion, 1 carrot, 1 celery, 200 ml milk, 200 ml white wine, 2 tbsp tomato purée, 300 ml stock
+Fresh pasta: 300 g "00" flour, 3 eggs, 100 g spinach purée (optional, for green pasta)
+Béchamel: 70 g butter, 70 g flour, 1 litre milk, nutmeg
+100 g Parmigiano Reggiano
 =
-Roast the vegetables with oil at 200°C for 25 minutes. Mix with the passata.
-Make the white sauce: melt the butter, stir in the flour and whisk in the milk until thick.
-Layer vegetables, pasta and white sauce three times.
-Top with mozzarella and bake at 180°C for 40 minutes.
+Soften the vegetables and pancetta, add the meat and brown. Add the milk and simmer until absorbed, then the wine.
+Add the tomato and stock and simmer very gently, partly covered, for 3 hours.
+Make the pasta dough, rest it, roll thin and cut into sheets. Blanch 30 seconds and lay on cloths.
+Make a smooth béchamel and season with nutmeg.
+Layer in a buttered dish: béchamel, pasta, ragù, béchamel, Parmesan. Repeat 6 times.
+Bake at 180°C for 40 minutes. Rest 15 minutes before cutting.
+! The real Bolognese ragù has milk and very little tomato. That is why it tastes rich and mellow.
 
-@Pea and Potato Vegetable Stew (Zöldborsó főzelék)|Hungarian classics|soup|30|4
-600 g frozen peas
-1 tbsp butter
-1 tbsp flour
-1 tsp sugar
-300 ml milk
-Parsley and salt
+@Chicken Tikka Masala|Middle East & India|curry|90|4|Medium
+700 g chicken thighs, in chunks
+Marinade: 150 g yogurt, 1 tbsp ginger-garlic paste, 1 tsp each garam masala, cumin, Kashmiri chilli, turmeric, salt
+Sauce: 40 g butter, 1 onion, 1 tbsp ginger-garlic paste, 2 tsp garam masala, 1 tsp Kashmiri chilli, 1 tsp cumin, 400 g tomato passata, 150 ml cream, 1 tsp sugar, 1 tsp dried fenugreek leaves
 =
-Cook the peas in a little salted water for 5 minutes.
-Melt the butter, stir in the flour and cook 1 minute.
-Whisk in the milk and add to the peas with the sugar.
-Simmer until thick and creamy. Stir in parsley.
-Serve with a fried egg or meatballs.
+Marinate the chicken for at least 2 hours.
+Thread onto skewers and grill under a very hot grill until charred at the edges, about 10 minutes.
+Fry the onion in butter until golden. Add the ginger-garlic paste and spices for 1 minute.
+Add the passata and simmer 15 minutes. Blend smooth.
+Add the cream, sugar and the charred chicken and simmer 10 minutes.
+Crush the fenugreek leaves between your palms over the curry. Serve with rice and naan.
+! The charring is what gives the smoky tandoor flavour. Do not skip it.
 
-@Potato Vegetable Stew (Krumplifőzelék)|Hungarian classics|soup|35|4
-1 kg potatoes, diced
-1 onion, chopped
-2 tbsp oil
-1 tbsp flour
-1 tsp sweet paprika
-1 bay leaf
-150 ml sour cream
-1 tbsp vinegar
+@Hyderabadi Chicken Biryani|Middle East & India|rice|150|6|Expert
+1 kg chicken pieces, bone-in
+Marinade: 250 g yogurt, 2 tbsp ginger-garlic paste, 2 tsp chilli, 1 tsp turmeric, 2 tsp garam masala, mint and coriander, juice of 1 lemon
+3 onions, thinly sliced and fried until deep brown (birista)
+500 g aged basmati rice, soaked 30 minutes
+Whole spices: 4 cardamom, 4 cloves, 1 cinnamon stick, 2 bay leaves
+Pinch of saffron in 4 tbsp warm milk
+4 tbsp ghee
 =
-Boil the potatoes with the bay leaf in salted water until soft.
-Fry the onion in oil, stir in the flour and paprika and add to the potatoes.
-Stir in the sour cream and vinegar and simmer 5 minutes.
-Serve with sausage or fried meatballs.
+Marinate the chicken with half the fried onions for at least 4 hours.
+Boil the rice with the whole spices and plenty of salt until 70% cooked, about 5 minutes. Drain.
+Spread the chicken in a heavy pot. Layer the rice on top. Sprinkle with saffron milk, ghee, remaining onions, mint and coriander.
+Seal the lid with dough or foil. Cook on high heat 5 minutes, then on the lowest heat for 45 minutes ("dum").
+Rest 10 minutes and serve from the side, scooping up all the layers.
 
-@Squash Stew with Dill (Tökfőzelék)|Hungarian classics|soup|35|4
-1 kg summer squash or zucchini, grated
-1 tsp salt
-1 tbsp butter
-1 tbsp flour
-1 tbsp vinegar
-1 tsp sugar
-Fresh dill
-150 ml sour cream
+@Lamb Tagine with Apricots and Almonds|Middle East & India|stew|180|6|Hard
+1 kg lamb shoulder, in chunks
+2 onions, grated
+3 garlic cloves
+Spices: 2 tsp ras el hanout, 1 tsp cinnamon, 1 tsp ginger, pinch saffron
+400 ml stock
+1 tin chickpeas
+150 g dried apricots
+2 tbsp honey
+Toasted almonds and coriander
 =
-Salt the squash and leave 15 minutes, then squeeze dry.
-Cook the squash in a little water for 10 minutes.
-Make a roux with the butter and flour and stir in.
-Add vinegar, sugar, plenty of dill and sour cream. Simmer 5 minutes.
+Rub the lamb with the spices and leave 1 hour.
+Brown the lamb in oil in a tagine or heavy pot. Add the onion and garlic and cook 5 minutes.
+Add the stock, cover and cook on low for 1½ hours.
+Add the chickpeas, apricots and honey and cook 30 minutes more.
+Scatter with almonds and coriander and serve with couscous.
 
-@Bean and Rice Burrito Bowl|Rice & grains|rice|25|4
-250 g rice
-1 tin black beans
-1 tin sweetcorn
-2 tomatoes, diced
-1 avocado
-Lime, coriander and sour cream
+@Lamb Shawarma with Toum|Middle East & India|kebab|720|6|Hard
+1 kg boneless lamb shoulder, in thin slices
+Marinade: 150 g yogurt, juice of 1 lemon, 4 garlic cloves, 2 tsp cumin, 2 tsp paprika, 1 tsp cinnamon, ½ tsp cardamom, 3 tbsp olive oil
+Toum: 1 head garlic, 1 tsp salt, 250 ml neutral oil, juice of 1 lemon, 2 tbsp ice water
+Flatbreads, pickles, tomato, parsley
 =
-Cook the rice and stir in lime juice and coriander.
-Warm the beans and corn.
-Fill bowls with rice, beans, corn, tomatoes and avocado.
-Top with sour cream.
+Marinate the lamb overnight.
+For the toum, blend the garlic and salt to a paste. With the blender running, add the oil in a very thin stream, alternating with the lemon and ice water, until white and fluffy.
+Stack the lamb on two skewers (or pack tightly in a loaf tin) and roast at 220°C for 40 minutes.
+Slice thin shavings off the edges and crisp them in a hot pan.
+Wrap in flatbreads with toum, pickles and salad.
 
-@Couscous with Roasted Vegetables|Rice & grains|salad|35|4
-250 g couscous
-300 ml hot stock
-1 pepper, 1 zucchini and 1 red onion, chopped
-2 tbsp olive oil
-Lemon, mint and feta
-=
-Roast the vegetables with oil at 200°C for 25 minutes.
-Pour the stock over the couscous, cover for 5 minutes, then fluff with a fork.
-Mix in the vegetables, lemon juice and mint. Top with feta.
-
-@Spanish Paella|Rice & grains|rice|50|6
-2 tbsp olive oil
-1 onion and 1 red pepper, chopped
-2 chicken breasts, diced
-100 g chorizo, sliced
-300 g paella rice
-1 tsp paprika
-Pinch of saffron
-900 ml chicken stock
-200 g prawns
-100 g peas
-Lemon wedges
-=
-Fry the chicken and chorizo in oil. Add the onion and pepper and soften.
-Stir in the rice, paprika and saffron.
-Pour in the stock and simmer 15 minutes without stirring.
-Press in the prawns and peas and cook 5 to 8 minutes until the rice is tender.
-Rest 5 minutes and serve with lemon.
-
-@Chicken Noodle Soup Ramen Style|Soups|soup|30|2
-800 ml chicken stock
-2 tbsp soy sauce
-1 thumb ginger, sliced
-150 g ramen noodles
-1 cooked chicken breast, sliced
-2 soft-boiled eggs
-2 spring onions
-1 handful spinach
-=
-Simmer the stock with soy sauce and ginger for 10 minutes.
-Cook the noodles separately and divide between bowls.
-Add spinach to the hot broth for 1 minute, then ladle over the noodles.
-Top with chicken, halved eggs and spring onions.
-
-@Hungarian Lentil Stew (Lencsefőzelék)|Hungarian classics|soup|60|4
-300 g brown lentils
-1 bay leaf
-1 onion, chopped
-2 tbsp oil
-1 tbsp flour
-1 tbsp vinegar
-1 tsp mustard
-150 ml sour cream
-=
-Simmer the lentils with the bay leaf in water for 35 minutes until soft.
-Fry the onion in oil, add the flour and cook 1 minute.
-Stir into the lentils with the vinegar and mustard and simmer until thick.
-Stir in sour cream and serve with sausage.
-
-@Chicken Drumsticks with Paprika|Chicken|roast|50|4
-8 chicken drumsticks
-2 tbsp oil
-2 tsp sweet paprika
-1 tsp garlic powder
-Salt
-=
-Heat the oven to 200°C.
-Mix the oil, paprika, garlic and salt and rub over the chicken.
-Roast for 40 to 45 minutes, turning once, until crisp.
-
-@Beef Tacos|Beef|wrap|25|4
-500 g minced beef
-1 onion, chopped
-2 tsp taco seasoning or chilli with cumin
-8 taco shells
-Lettuce, tomato, cheese and sour cream
-=
-Brown the beef and onion.
-Add the seasoning and 100 ml water and simmer 5 minutes.
-Warm the taco shells.
-Fill with beef and toppings.
-
-@Lamb Kebabs with Yogurt Sauce|Beef|kebab|30|4
-500 g lamb, cubed
-2 tbsp olive oil
-1 tsp cumin
-1 tsp paprika
-1 onion and 1 pepper, in chunks
-200 g yogurt with garlic and mint
-Pitta breads
-=
-Toss the lamb with oil, cumin, paprika and salt.
-Thread onto skewers with the onion and pepper.
-Grill for 8 to 10 minutes, turning.
-Serve with pitta and the yogurt sauce.
-
-@Chicken Gyros Plate|Chicken|kebab|30|4
-600 g chicken thighs, sliced
-1 tsp oregano, 1 tsp paprika, 2 garlic cloves
-2 tbsp olive oil
-Juice of ½ lemon
-Pitta, tomato, onion and tzatziki
-=
-Marinate the chicken in the oil, lemon, garlic and spices for 15 minutes.
-Fry in a hot pan until browned and cooked.
-Serve in warm pitta with tomato, onion and tzatziki.
-
-@Baked Cod with Tomatoes and Olives|Fish|fish|30|4
-4 cod fillets
-300 g cherry tomatoes
-80 g black olives
+@Lamb Kofta with Tahini Sauce|Middle East & India|kebab|40|4|Medium
+600 g lamb mince
+1 onion, grated and squeezed
 2 garlic cloves
-3 tbsp olive oil
-Basil
+1 tsp cumin, 1 tsp coriander, ½ tsp cinnamon, pinch of chilli
+Parsley and mint
+Tahini sauce: 4 tbsp tahini, juice of 1 lemon, 1 garlic clove, water
 =
-Heat the oven to 200°C.
-Put the tomatoes, olives and garlic in a dish with the oil and roast 10 minutes.
-Nestle the cod in, season and roast 12 more minutes.
-Scatter with basil.
+Knead the mince with the onion, garlic, spices and herbs for 3 minutes until sticky.
+Shape into long sausages around flat skewers. Chill 20 minutes.
+Grill over high heat, 8 to 10 minutes, turning.
+Whisk the tahini with lemon, garlic and enough water to make it pourable.
+
+@Shakshuka-Style Baked Fish (Chraime)|Middle East & India|fish|40|4|Medium
+4 thick white fish fillets
+4 tbsp oil
+6 garlic cloves
+1 red pepper, sliced
+2 tsp paprika, 1 tsp cumin, 1 tsp caraway, chilli to taste
+1 tin chopped tomatoes
+Coriander and lemon
+=
+Fry the garlic and pepper in oil, add the spices and cook 1 minute.
+Add the tomatoes and 100 ml water and simmer 10 minutes.
+Lay the fish in the sauce, spoon sauce over, cover and simmer 8 minutes.
+Scatter with coriander and serve with bread.
+
+@Persian Jewelled Rice|Middle East & India|rice|90|6|Hard
+400 g basmati rice, soaked
+Pinch of saffron in 3 tbsp hot water
+60 g butter
+Jewels: zest of 1 orange (blanched), 60 g barberries or cranberries, 50 g pistachios, 50 g almonds, 2 carrots in thin strips, 2 tbsp sugar
+1 tsp cardamom and ½ tsp cinnamon
+=
+Parboil the rice 5 minutes in salted water and drain.
+Gently fry the carrots and orange zest in butter with the sugar, then the barberries and nuts.
+Melt butter in a non-stick pot with 2 tbsp saffron water. Layer rice with the jewels and spices in a pyramid.
+Poke holes with a spoon handle, add a little water, cover with a cloth-wrapped lid and steam 45 minutes on low.
+Turn out onto a plate so the golden crust (tahdig) is on top.
+! The crust is the prize. Persian families compete for it.
+
+@Butter Chicken (Murgh Makhani)|Middle East & India|curry|90|4|Medium
+700 g chicken thighs, marinated in yogurt, ginger, garlic, chilli and garam masala
+60 g butter
+1 onion, 1 tbsp ginger-garlic paste
+400 g passata
+1 tsp Kashmiri chilli, 1 tsp garam masala
+50 g cashews, soaked
+150 ml cream
+1 tsp honey and 1 tsp dried fenugreek leaves
+=
+Grill the marinated chicken until charred.
+Cook the onion in half the butter until soft, add the ginger-garlic, spices and passata and simmer 15 minutes.
+Blend with the cashews until silky.
+Return to the pan, add the cream, honey, chicken and remaining butter.
+Simmer 10 minutes and finish with crushed fenugreek leaves.
+
+@Paneer Saag|Middle East & India|curry|40|4|Medium
+400 g paneer, in cubes
+500 g spinach, blanched
+1 onion, 3 garlic cloves, 1 thumb ginger, 1 green chilli
+2 tbsp ghee
+1 tsp cumin seeds, 1 tsp garam masala, ½ tsp turmeric
+3 tbsp cream
+=
+Fry the paneer in ghee until golden and set aside.
+Blend the spinach with a little water to a coarse purée.
+Fry the cumin seeds in ghee, then the onion, garlic, ginger and chilli until soft. Add the spices.
+Add the spinach and simmer 5 minutes. Stir in the cream and paneer.
+
+@Peruvian Ceviche|Spain & Latin America|tartare|30|4|Hard
+500 g very fresh sea bass or sole, skinless
+Juice of 10 limes
+1 red onion, very thinly sliced
+1 aji amarillo or red chilli, finely chopped
+1 garlic clove, grated
+Coriander
+Sweet potato and corn, boiled, to serve
+=
+Cut the fish into 2 cm cubes. Keep everything very cold.
+Put the fish in a bowl with salt, garlic and chilli and mix.
+Pour over the lime juice and toss. Leave only 3 to 5 minutes, until the outside turns white and the inside is still translucent.
+Add the onion and coriander. Serve immediately with sweet potato and corn.
+! The citrus marinade left in the bowl is called "leche de tigre" (tiger's milk). Peruvians drink it as a cure.
+
+@Beef Empanadas|Spain & Latin America|gyoza|120|12|Hard
+Dough: 400 g flour, 120 g cold butter, 1 egg, 120 ml cold water, 1 tsp salt
+Filling: 400 g beef mince, 1 onion, 1 red pepper, 1 tsp cumin, 1 tsp paprika, 2 hard-boiled eggs chopped, 50 g green olives
+1 egg for glazing
+=
+Rub the butter into the flour, add the egg, water and salt, and press into a dough. Chill 30 minutes.
+Fry the onion and pepper, add the beef and spices and cook until browned. Cool and stir in the eggs and olives.
+Roll out the dough and cut 12 cm circles.
+Fill each, fold into a half-moon, and twist the edge into a rope pattern ("repulgue").
+Brush with egg and bake at 200°C for 20 to 25 minutes.
+
+@Chicken Mole Poblano|Spain & Latin America|stew|180|6|Expert
+1.5 kg chicken pieces, poached
+Chillies: 4 ancho, 3 mulato, 2 pasilla, seeded and toasted, soaked in hot water
+2 tomatoes and 1 onion, charred
+50 g almonds, 30 g sesame, 30 g raisins, 1 corn tortilla, 1 slice bread, all fried
+Spices: ½ tsp each cinnamon, clove, black pepper, anise
+50 g Mexican chocolate or dark chocolate
+500 ml chicken stock
+=
+Toast the dried chillies briefly in a dry pan (they burn in seconds) and soak 20 minutes.
+Blend the chillies, tomatoes, onion, nuts, seeds, raisins, tortilla, bread and spices with stock into a very smooth paste.
+Fry the paste in hot lard or oil, stirring, for 10 minutes until dark and thick.
+Add the stock and chocolate and simmer 30 minutes until velvety.
+Add the poached chicken and simmer 15 minutes. Sprinkle with sesame and serve with rice and tortillas.
+
+@Cochinita Pibil|Spain & Latin America|stew|300|8|Hard
+1.5 kg pork shoulder, in large chunks
+Marinade: 100 g achiote paste, juice of 2 oranges and 3 limes, 4 garlic cloves, 1 tsp cumin, 1 tsp oregano, salt
+Banana leaves, optional
+Pickled red onions: 2 red onions sliced, juice of 4 limes, pinch of salt
+Corn tortillas
+=
+Blend the marinade and coat the pork. Leave overnight.
+Line a roasting dish with banana leaves, add the pork and marinade, fold over and cover tightly with foil.
+Cook at 160°C for 4 hours until it falls apart.
+Mix the onions with lime and salt and leave 1 hour until bright pink.
+Shred the pork in its juices and serve in tortillas with the onions.
+
+@Brazilian Moqueca (Fish Stew)|Spain & Latin America|stew|45|4|Medium
+600 g firm white fish and 200 g prawns
+Juice of 2 limes and 2 garlic cloves
+1 onion, 1 red and 1 yellow pepper, sliced
+3 tomatoes, sliced
+400 ml coconut milk
+2 tbsp dendê (palm) oil or olive oil with 1 tsp paprika
+Coriander
+=
+Marinate the fish and prawns in lime, garlic and salt for 20 minutes.
+In a wide pot, layer onion, peppers, tomatoes, fish and prawns, then repeat.
+Pour over the coconut milk and palm oil.
+Cover and simmer gently 15 to 20 minutes without stirring. Finish with coriander and serve with rice.
+
+@Gambas al Ajillo|Spain & Latin America|stirfry|15|4|Medium
+500 g raw prawns, peeled
+150 ml Spanish olive oil
+8 garlic cloves, sliced
+2 dried chillies
+1 tsp smoked paprika
+Splash of sherry
+Parsley and crusty bread
+=
+Warm the oil and garlic slowly in a terracotta dish or small pan until the garlic is just golden.
+Add the chillies and paprika, then the prawns.
+Cook 2 minutes, turning, until pink. Add the sherry and parsley.
+Serve sizzling with bread to soak up the oil.
+
+@Black Rice with Squid (Arroz Negro)|Spain & Latin America|rice|60|4|Hard
+400 g squid, cleaned and cut in rings
+1 onion, 1 green pepper, 3 garlic cloves
+2 tomatoes, grated
+300 g Bomba rice
+2 sachets squid ink (8 g)
+1 litre fish stock
+Aioli to serve
+=
+Fry the squid quickly in a wide paella pan and set aside.
+Make a sofrito: cook the onion, pepper and garlic slowly for 15 minutes, add the tomato and cook until jammy.
+Add the rice and toast 1 minute. Dissolve the ink in the hot stock and pour in.
+Simmer 18 minutes without stirring, returning the squid halfway.
+Rest 5 minutes and serve with aioli.
+
+@Wiener Schnitzel with Lingonberries|Classic European|schnitzel|30|4|Medium
+4 veal escalopes, 5 mm thick
+Flour, 2 eggs beaten with 2 tbsp cream, fine dry breadcrumbs
+200 g clarified butter or lard
+Lemon, parsley, lingonberry jam, potato salad
+=
+Flatten the veal to 4 mm between cling film. Season.
+Dip in flour, egg and breadcrumbs, but do not press the crumbs on.
+Fry in 1.5 cm of hot fat, constantly shaking the pan so the fat washes over the top. The crumb will puff up and "soufflé" away from the meat.
+Cook 2 minutes per side until golden. Drain and serve with lemon, lingonberries and potato salad.
+! The loose, wavy crust is the sign of a true Viennese schnitzel. Pressing the crumbs stops it puffing.
+
+@Chicken Kiev|Classic European|schnitzel|60|4|Hard
+4 chicken breasts
+Garlic butter: 120 g soft butter, 3 garlic cloves, parsley, lemon zest, frozen into a log
+Flour, 2 eggs and 150 g panko
+Oil for frying
+=
+Cut a deep pocket in the side of each breast without piercing the other side.
+Push a piece of frozen garlic butter inside and press closed.
+Coat in flour, egg, panko, then egg and panko again. Chill 30 minutes.
+Fry in 2 cm of oil until golden, then bake at 200°C for 15 minutes.
+! Double breadcrumbing seals the butter inside so it doesn't leak out.
+
+@Moussaka|Classic European|bake|150|8|Hard
+3 large aubergines, sliced 1 cm thick
+Meat sauce: 700 g lamb mince, 1 onion, 2 garlic cloves, 150 ml red wine, 1 tin tomatoes, 1 tsp cinnamon, ½ tsp allspice, oregano
+600 g potatoes, sliced and par-boiled
+Béchamel: 80 g butter, 80 g flour, 800 ml milk, 2 egg yolks, 80 g kefalotyri or Parmesan, nutmeg
+=
+Salt the aubergine 30 minutes, pat dry, brush with oil and roast at 200°C until golden.
+Brown the lamb with onion and garlic, add the wine, tomatoes and spices and simmer 40 minutes until thick.
+Make the béchamel, then beat in the yolks and half the cheese.
+Layer potatoes, aubergine, meat, aubergine, then pour over the béchamel. Sprinkle with cheese.
+Bake at 180°C for 50 minutes until deep golden. Rest 30 minutes before slicing.
+
+@Swedish Meatballs with Cream Sauce|Classic European|stew|60|4|Medium
+500 g mixed beef and pork mince
+1 onion, finely chopped and softened
+50 g breadcrumbs soaked in 100 ml milk
+1 egg, pinch of allspice and nutmeg
+Sauce: 2 tbsp butter, 2 tbsp flour, 400 ml beef stock, 150 ml cream, 1 tsp soy sauce, 1 tsp redcurrant jelly
+=
+Mix all the meatball ingredients and roll into small 3 cm balls.
+Brown in butter, shaking the pan so they stay round. Set aside.
+Stir the flour into the pan fat, add the stock and cream, soy and jelly, and simmer until smooth.
+Return the meatballs and simmer 8 minutes. Serve with mashed potato, lingonberries and pickled cucumber.
+
+@Fondue Savoyarde|Classic European|bowl|30|4|Medium
+1 garlic clove, halved
+300 ml dry white wine
+1 tbsp lemon juice
+400 g Gruyère and 400 g Emmental or Comté, grated
+2 tsp cornflour mixed with 2 tbsp kirsch
+Nutmeg and pepper
+Cubes of day-old bread, boiled potatoes, gherkins
+=
+Rub the inside of the fondue pot with garlic.
+Heat the wine and lemon until simmering, then add the cheese a handful at a time, stirring in a figure-of-eight.
+When smooth, stir in the cornflour mix and cook until creamy. Season with nutmeg and pepper.
+Keep warm on the burner and dip in bread and potatoes on long forks.
+! Tradition: whoever drops their bread in the pot buys the next bottle of wine.
+
+@Beef Rouladen|Classic European|roll|150|6|Hard
+6 thin slices beef topside
+Mustard
+6 slices smoked bacon
+2 onions, finely sliced
+6 gherkins, in strips
+500 ml beef stock and 150 ml red wine
+=
+Spread each beef slice with mustard and lay on bacon, onion and gherkin.
+Roll up tightly and tie with string.
+Brown well in a heavy pot. Add the stock and wine, cover and braise 1½ hours.
+Thicken the sauce with a little flour and water. Remove the strings and serve with red cabbage and dumplings.
+
+@Seared Tuna Niçoise|Fine dining|fish|40|4|Medium
+4 thick tuna steaks
+New potatoes, fine green beans, cherry tomatoes, black olives
+4 eggs, boiled 6½ minutes
+Anchovy dressing: 4 anchovies, 1 garlic clove, 1 tsp Dijon, 2 tbsp red wine vinegar, 6 tbsp olive oil
+=
+Boil the potatoes, adding the beans for the last 3 minutes. Cool the eggs in iced water and peel.
+Mash the anchovies and garlic and whisk with the mustard, vinegar and oil.
+Season the tuna and sear in a smoking pan for 60 seconds per side. It should be raw in the middle.
+Slice the tuna and arrange over the salad with halved jammy eggs and dressing.
+
+@Miso-Glazed Black Cod|Asian|fish|2900|4|Hard
+4 black cod (sablefish) or salmon fillets
+Marinade: 100 g white miso, 4 tbsp mirin, 3 tbsp sake, 2 tbsp sugar
+Pickled ginger and spring onions
+=
+Warm the mirin and sake, stir in the sugar and miso until smooth. Cool.
+Coat the fish and marinate in the fridge for 2 days.
+Wipe off the excess marinade.
+Bake at 200°C for 10 minutes, then grill for 2 to 3 minutes until caramelised at the edges.
+
+@Salmon Nigiri and Maki Rolls|Asian|sushi|90|4|Expert
+300 g sushi rice
+Sushi vinegar: 4 tbsp rice vinegar, 2 tbsp sugar, 1 tsp salt
+300 g sushi-grade salmon and tuna
+4 sheets nori
+Cucumber and avocado
+Wasabi, pickled ginger, soy sauce
+=
+Rinse the rice until the water runs clear, then cook it with equal water. Rest 10 minutes.
+Fold in the warm sushi vinegar with a cutting motion while fanning to cool it.
+For maki: put nori on a bamboo mat, spread a thin layer of rice with wet hands, leaving 2 cm at the top. Lay fish and cucumber across, and roll tightly.
+For nigiri: shape 20 g of rice into an oval, dab with wasabi and press on a thin slice of fish.
+Cut rolls with a wet sharp knife into 6 pieces.
+! Keep a bowl of water with a splash of vinegar nearby. Wet hands stop the rice sticking.
+
+@Peking-Style Duck Pancakes|Asian|wrap|1560|4|Hard
+1 whole duck (about 2 kg)
+2 tbsp honey, 1 tbsp soy sauce, 1 tbsp vinegar, 1 tsp Chinese five-spice
+Mandarin pancakes, hoisin sauce, cucumber and spring onion strips
+=
+Pour boiling water over the duck skin to tighten it. Pat dry.
+Brush with honey, soy and vinegar, rub the cavity with five-spice. Leave uncovered in the fridge for 24 hours to dry the skin.
+Roast on a rack at 180°C for 1½ hours, then 220°C for 15 minutes until lacquered and crisp.
+Rest 15 minutes, then slice the skin and meat.
+Spread pancakes with hoisin, add duck, cucumber and spring onion and roll up.
+
+@Thai Green Curry from Scratch|Asian|curry|60|4|Hard
+Paste: 6 green chillies, 3 shallots, 4 garlic cloves, 2 lemongrass stalks, thumb galangal, 4 lime leaves, coriander roots and stems, 1 tsp each toasted cumin and coriander seeds, 1 tsp shrimp paste
+800 ml coconut milk
+500 g chicken thighs, sliced
+200 g Thai aubergines or green beans
+2 tbsp fish sauce and 1 tbsp palm sugar
+Thai basil
+=
+Pound or blend all the paste ingredients until fine.
+Simmer 200 ml of the thickest coconut cream until the oil separates ("cracking" the cream).
+Fry 4 tbsp of the paste in it for 3 minutes until fragrant.
+Add the chicken and stir to coat, then the rest of the coconut milk and the vegetables.
+Simmer 10 minutes. Season with fish sauce and sugar and finish with basil.
+
+@Malaysian Laksa|Asian|ramen|60|4|Hard
+Laksa paste: 6 dried chillies, 4 shallots, 3 garlic cloves, 2 lemongrass, thumb ginger, 1 tsp turmeric, 2 tbsp dried shrimp, 1 tsp shrimp paste
+800 ml chicken stock and 400 ml coconut milk
+300 g prawns and 200 g fried tofu puffs
+300 g rice vermicelli and egg noodles
+Bean sprouts, boiled eggs, mint, lime, sambal
+=
+Blend the paste and fry it in oil for 8 minutes until dark and fragrant.
+Add the stock and coconut milk and simmer 15 minutes.
+Add the tofu and prawns and cook 3 minutes. Season with fish sauce and sugar.
+Put the noodles in bowls, pour over the soup and top with sprouts, egg, mint and lime.
+
+@Xiaolongbao Soup Dumplings|Asian|gyoza|1440|4|Expert
+Jelly stock: 500 g pork skin and wings simmered 3 hours in 1.5 litres water with ginger, strained and set overnight
+Filling: 300 g pork mince, 1 tbsp soy, 1 tbsp Shaoxing wine, 1 tsp sugar, 1 tsp sesame oil, ginger, spring onion, 200 g chopped jelly
+Dough: 250 g flour and 130 ml warm water
+Black vinegar and ginger strips
+=
+Mix the filling well, then fold in the chopped jelly. Chill.
+Knead the dough 10 minutes until smooth. Rest 30 minutes.
+Roll into a rope, cut into 10 g pieces and roll each into a thin 8 cm circle, thinner at the edge.
+Put a spoon of filling in the middle and pleat the edge around it, about 18 pleats, twisting closed at the top.
+Steam on paper-lined baskets over high heat for 8 minutes.
+! The jelly melts into soup inside the dumpling. Bite a small hole, sip the soup, then eat.
+
+@Pork Tonkatsu with Shredded Cabbage|Asian|schnitzel|40|4|Medium
+4 thick pork loin chops, 2 cm
+Flour, 2 eggs and 150 g panko
+Oil for frying
+Tonkatsu sauce: 4 tbsp ketchup, 2 tbsp Worcestershire, 1 tbsp soy, 1 tbsp sugar
+Very finely shredded cabbage and lemon
+=
+Cut small slits in the fat edge so the chop stays flat. Season.
+Coat in flour, egg and panko, pressing gently.
+Fry at 170°C for 5 to 6 minutes until golden. Rest on a rack 3 minutes.
+Mix the sauce. Slice the pork into strips and serve with cabbage, sauce and rice.
+
+@Sea Bass with Beurre Blanc|Fine dining|fish|30|4|Hard
+4 sea bass fillets, skin on
+Beurre blanc: 2 shallots, 100 ml white wine, 50 ml white wine vinegar, 2 tbsp cream, 200 g very cold butter in cubes
+Chives
+=
+Reduce the shallots, wine and vinegar until only 2 tbsp of liquid remain. Add the cream.
+On very low heat, whisk in the cold butter one cube at a time. Never let it boil. Strain and add chives.
+Score the fish skin and dry it well. Fry skin-side down in a hot oiled pan, pressing for 20 seconds, for 3 minutes until crisp.
+Flip for 30 seconds. Serve on the sauce, skin up.
+! Beurre blanc breaks if it gets too hot or too cold. Keep it lukewarm in a thermos until serving.
+
+@Lamb Shanks in Red Wine|Fine dining|roast|210|4|Medium
+4 lamb shanks
+2 onions, 2 carrots, 2 celery sticks
+4 garlic cloves and rosemary
+2 tbsp tomato purée
+500 ml red wine and 500 ml stock
+=
+Season and brown the shanks all over. Set aside.
+Brown the vegetables, add the garlic and tomato purée.
+Add the wine and reduce by half, then the stock and rosemary.
+Return the shanks, cover and cook at 160°C for 3 hours.
+Reduce the sauce until glossy. Serve on creamy mashed potato or polenta.
+
+@Chateaubriand with Red Wine Jus|Fine dining|steak|45|2|Hard
+500 g centre-cut beef fillet (chateaubriand)
+2 tbsp oil and 40 g butter, thyme, garlic
+Jus: 1 shallot, 200 ml red wine, 300 ml beef stock, 20 g cold butter
+Pommes purée and green beans
+=
+Tie the fillet so it keeps its shape. Salt well 1 hour before.
+Sear in oil on all sides, add butter, thyme and garlic and baste for 2 minutes.
+Roast at 200°C for 12 to 15 minutes to 50°C inside. Rest 10 minutes.
+In the same pan, soften the shallot, add the wine and reduce by two-thirds. Add stock and reduce by half. Swirl in cold butter.
+Slice the beef thickly and serve with the jus.
+
+@Halibut with Saffron Mussel Sauce|Fine dining|fish|40|4|Hard
+4 halibut or cod fillets
+500 g mussels
+1 shallot and 100 ml white wine
+Pinch of saffron
+150 ml cream
+Samphire or asparagus
+=
+Steam the mussels with the shallot and wine until they open. Strain and keep the liquid. Remove most mussels from their shells.
+Reduce the liquid with the saffron by half, add the cream and simmer until it coats a spoon.
+Pan-roast the fish in butter until golden and just cooked.
+Add the mussels to the sauce. Serve the fish on the sauce with blanched samphire.

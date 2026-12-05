@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grandma's Recipe Box</title>
-<meta name="description" content="Hundreds of breakfast, lunch and dessert recipes with pictures, ingredients and step-by-step cooking instructions.">
+<title>Grandma's Fancy Recipe Box</title>
+<meta name="description" content="Fancy breakfast, lunch and dessert recipes with chef's techniques, ingredients and step-by-step instructions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -47,6 +47,11 @@ main{padding:24px 0 60px}
 .chips button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--chip);font-weight:600}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{color:var(--soft);margin:0 0 14px}
+.chips.lv{align-items:center}.chips.lv span{font-weight:800;margin-right:4px}
+.lvl{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:800;font-size:.78rem;color:#fff;white-space:nowrap}
+.l1{background:#3f8a4e}.l2{background:#d07a1c}.l3{background:#b3261e}
+.tips{margin-top:10px;padding:18px 20px;border-radius:16px;background:var(--chip);border:2px solid var(--band)}
+.tips h3{font-size:1.3rem;margin-bottom:8px}.tips p{margin:8px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
 .card{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;transition:transform .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--red)}
@@ -105,10 +110,10 @@ footer a{color:var(--red)}
 <header>
  <div class="wrap">
   <div class="top">
-   <h1>Grandma's Recipe Box</h1>
+   <h1>Grandma's Fancy Recipe Box</h1>
    <div class="tools"><button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Bigger text">A+</button></div>
   </div>
-  <p class="lead"><span id="total">286</span> recipes. Pick a meal, tap a picture, and cook it step by step.</p>
+  <p class="lead"><span id="total">246</span> restaurant-style recipes with chef's tips, from medium to expert.</p>
   <nav id="tabs" aria-label="Meals">
    <a href="#breakfast" data-t="breakfast">Breakfast<small></small></a>
    <a href="#lunch" data-t="lunch">Lunch<small></small></a>
@@ -120,7 +125,7 @@ footer a{color:var(--red)}
 </header>
 <main><div class="wrap" id="view"></div></main>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Recipe"></section>
-<footer><div class="wrap">The recipes with drawings are built into this page and work without internet. When the internet is on, extra recipes with photos are added from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>. Recipes you add yourself are kept only in this browser on this device.</div></footer>
+<footer><div class="wrap">All recipes are built into this page and work without internet. Recipes you add yourself are kept only in this browser on this device.</div></footer>
 <script>
 /*APP*/
 </script>
