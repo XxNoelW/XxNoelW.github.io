@@ -24,8 +24,32 @@ if __name__=='__main__' and '--stats' in sys.argv:
     print(Counter(r['kind'] for r in R));print(Counter(r['level'] for r in R));print('tips',sum(len(r['tips']) for r in R))
     for t in ['breakfast','lunch','dessert']:print(t,Counter(r['group'] for r in R if r['tab']==t))
     sys.exit()
-tpl=open(os.path.join(here,'template.html'),encoding='utf-8').read().replace('/*APP*/',open(os.path.join(here,'art.js'),encoding='utf-8').read()+open(os.path.join(here,'app.js'),encoding='utf-8').read())
+VER='4'
+photos=json.load(open(os.path.join(here,'photos.json'),encoding='utf-8'))
+by={p['name']:p for p in photos}
+missing=[r['name'] for r in R if r['name'] not in by]
+assert not missing, missing
+for r in R:
+    p=by[r['name']]
+    r['img']='img/%s.jpg'%p['slug']
+    r['webp']='img/%s.webp'%p['slug']
+    r['alt']=p.get('alt') or r['name']
+    photo={'author':p['author'],'license':p['license'],'licenseUrl':p.get('licenseUrl') or '','source':p['source']}
+    if p.get('authorUrl'):photo['authorUrl']=p['authorUrl']
+    r['photo']=photo
+def hesc(s):
+    return (s or '').replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('"','&quot;')
+credits=[]
+for p in photos:
+    licurl=p.get('licenseUrl') or p['source']
+    credits.append('<li>%s: %s / <a href="%s">Wikimedia Commons</a>, <a href="%s">%s</a> (webre méretezve)</li>'%(hesc(p['name']),hesc(p['author']),hesc(p['source']),hesc(licurl),hesc(p['license'])))
 data=json.dumps(R,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-assert '__RECIPES__' in tpl
-open(os.path.join(here,'..','index.html'),'w',encoding='utf-8').write(tpl.replace('__RECIPES__',data))
+js=open(os.path.join(here,'art.js'),encoding='utf-8').read()+open(os.path.join(here,'app.js'),encoding='utf-8').read()
+assert '__RECIPES__' in js and '__VER__' in js
+open(os.path.join(here,'..','app.js'),'w',encoding='utf-8').write(js.replace('__RECIPES__',data).replace('__VER__',VER))
+css=open(os.path.join(here,'styles.css'),encoding='utf-8').read()
+open(os.path.join(here,'..','styles.css'),'w',encoding='utf-8').write(css)
+tpl=open(os.path.join(here,'template.html'),encoding='utf-8').read()
+assert '__VER__' in tpl and '__CREDITS__' in tpl
+open(os.path.join(here,'..','index.html'),'w',encoding='utf-8').write(tpl.replace('__VER__',VER).replace('__CREDITS__','\n'.join(credits)))
 print('built',len(R),'recipes')

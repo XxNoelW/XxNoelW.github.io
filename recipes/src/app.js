@@ -9,7 +9,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const QTY=/^((?:kb\.\s)?[\d½¼¾⅓.,\/–-]+(?:\s?(?:[x×]\s?\d+\s?cm|kg|dkg|g|ml|dl|cl|l|ek|tk|kk|cm|mm|csipet|gerezd|szelet|szál|csokor|marék|doboz|üveg|csomag|tasak|lap|fej|db|gombóc|adag|rúd|kocka|nagy|közepes|kis|egész))*)(?=[\s,]|$)\s*/i;
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const full={},byTab={breakfast:[],lunch:[],dessert:[]};
-for(const r of BUILTIN){const x={...r,ing:r.ing.map(t=>{const m=t.match(QTY);return m&&m[1].trim()?{a:m[1].trim(),n:t.slice(m[0].length)}:{a:'',n:t}}),built:true};full[x.id]=x;byTab[r.tab].push({id:x.id,name:x.name,group:x.group,kind:x.kind,time:x.time,level:x.level,wiki:x.wiki})}
+for(const r of BUILTIN){const x={...r,ing:r.ing.map(t=>{const m=t.match(QTY);return m&&m[1].trim()?{a:m[1].trim(),n:t.slice(m[0].length)}:{a:'',n:t}}),built:true};full[x.id]=x;byTab[r.tab].push({id:x.id,name:x.name,group:x.group,kind:x.kind,time:x.time,level:x.level,img:x.img,webp:x.webp,alt:x.alt})}
 const online={breakfast:[],lunch:[],dessert:[]};let favs=new Set(store.get('rb-favs',[])),mine=store.get('rb-mine',[]);
 const ALL='Mind',ANY='Bármilyen';
 let tab='breakfast',q='',chip=ALL,lvl=ANY,shown=PAGE;
@@ -21,34 +21,25 @@ let fs=store.get('rb-fs',18);const setFs=()=>document.documentElement.style.setP
 $('#bigger').onclick=()=>{fs=Math.min(26,fs+2);store.set('rb-fs',fs);setFs()};
 $('#smaller').onclick=()=>{fs=Math.max(14,fs-2);store.set('rb-fs',fs);setFs()};
 
-/* real food photos from Wikipedia (loaded by the visitor's browser, cached; the drawing stays if there is no photo) */
-const PH_KEY='rb-ph1',phCache=store.get(PH_KEY,{});let phSave=0;
-const phStore=()=>{clearTimeout(phSave);phSave=setTimeout(()=>store.set(PH_KEY,phCache),400)};
-const phWant=new Map();let phBusy=0;const phQueue=[];
-function phFetch(title){
- if(title in phCache)return Promise.resolve(phCache[title]);
- if(phWant.has(title))return phWant.get(title);
- const p=new Promise(res=>{phQueue.push(()=>fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{headers:{Accept:'application/json'}})
-  .then(r=>r.ok?r.json():r.status===404?{}:Promise.reject(r.status))
-  .then(j=>{let v=0;const o=j.originalimage,t=j.thumbnail;
-    if(j.type==='standard'&&t&&/^https:\/\/upload\.wikimedia\.org\//.test(t.source)){
-     const big=o&&o.width>900&&/\/\d+px-/.test(t.source)?t.source.replace(/\/\d+px-/,'/900px-'):(o&&o.width<=900&&/^https:\/\/upload\.wikimedia\.org\//.test(o.source)?o.source:t.source);
-     v={s:t.source.replace(/\/\d+px-/,'/480px-'),b:big,u:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||'https://en.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),t:j.title||title};
-     if(t.width&&t.width<480)v.s=t.source}
-    phCache[title]=v;phStore();res(v)})
-  .catch(()=>res(0))
-  .finally(()=>{phBusy--;phNext()}));phNext()});
- phWant.set(title,p);p.then(()=>phWant.delete(title));return p}
-function phNext(){while(phBusy<4&&phQueue.length){phBusy++;phQueue.shift()()}}
-function phShow(box,v,big){if(!v||!box.isConnected||box.querySelector('img'))return;const im=new Image();im.alt=box.dataset.alt||'';im.decoding='async';
- im.onload=()=>{box.classList.add('has-photo')};im.onerror=()=>{im.remove();if(big&&v.s!==v.b){phShow(box,{...v,b:v.s},true)}};
- im.src=big?v.b:v.s;box.appendChild(im);
- if(big){const c=box.parentElement.querySelector('.credit');if(c)c.innerHTML=`Fotó: <a href="${esc(v.u)}" target="_blank" rel="noopener">Wikipédia – ${esc(v.t)}</a>`}}
-const phIO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){phIO.unobserve(e.target);phLoad(e.target)}},{rootMargin:'300px'}):null;
-function phLoad(box){const t=box.dataset.wiki;if(!t)return;const big=box.classList.contains('big');
- if(t in phCache)return phShow(box,phCache[t],big);phFetch(t).then(v=>phShow(box,v,big))}
-function phWatch(root){for(const b of root.querySelectorAll('.photo[data-wiki]'))phIO?phIO.observe(b):phLoad(b)}
-const pic=(r,big)=>r.img?`<img loading="lazy" alt="" src="${esc(r.img)}">`:`<div class="photo${big?' big':''}"${r.wiki?` data-wiki="${esc(r.wiki)}"`:''} data-alt="${esc(r.name)}">${art(r.kind||'bowl',r.name)}</div>`;
+/* Local food photographs. VER is replaced at build time so Safari refetches images. */
+const VER='__VER__';
+const asset=src=>{if(!src||/^(data:|blob:)/.test(src))return src;return src+(String(src).includes('?')?'':'?v='+VER)};
+function pic(r,big){
+ if(r.img){
+  const label=r.alt||r.name||'Étel';
+  const alt=esc(String(label).startsWith('Ételfotó')?label:'Ételfotó: '+label);
+  const webp=r.webp?`<source type="image/webp" srcset="${esc(asset(r.webp))}">`:'';
+  return `<picture>${webp}<img ${big?'fetchpriority="high"':'loading="lazy"'} decoding="async" alt="${alt}" src="${esc(asset(r.img))}" width="1200" height="900"></picture>`;
+ }
+ return `<div class="photo" data-alt="${esc(r.name)}">${art(r.kind||'bowl',r.name)}</div>`;
+}
+function creditLine(r){
+ const c=r.photo;if(!c||!c.author)return '';
+ const who=c.authorUrl?`<a href="${esc(c.authorUrl)}" target="_blank" rel="noopener">${esc(c.author)}</a>`:(c.source?`<a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.author)}</a>`:esc(c.author));
+ const src=c.source?`<a href="${esc(c.source)}" target="_blank" rel="noopener">Wikimedia Commons</a>`:'Wikimedia Commons';
+ const lic=c.license?(c.licenseUrl?`<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>`:esc(c.license)):'';
+ return `<p class="credit">Fotó: ${who} / ${src}${lic?', '+lic:''} (webre méretezve)</p>`;
+}
 const counts=()=>{const n={breakfast:byTab.breakfast.length+online.breakfast.length,lunch:byTab.lunch.length+online.lunch.length,dessert:byTab.dessert.length+online.dessert.length,favourites:favs.size,'my-recipes':mine.length};
  for(const a of document.querySelectorAll('#tabs a')){a.querySelector('small').textContent=n[a.dataset.t];a.setAttribute('aria-current',a.dataset.t===tab?'page':'false')}
  $('#total').textContent=n.breakfast+n.lunch+n.dessert};
@@ -73,8 +64,8 @@ function render(){
  h+=`<p class="count">${L.length} recept</p>`;
  if(!L.length)h+=`<p class="msg">${tab==='favourites'&&!q?'Még nincs kedvenc. Nyiss meg egy receptet, és koppints a „♡ Mentés” gombra.':tab==='my-recipes'&&!q?'Még nem adtál hozzá saját receptet. Koppints a „+ Saját recept hozzáadása” gombra.':'Erre a keresésre nincs találat.'}</p>`;
  else h+=`<div class="grid">${L.slice(0,shown).map(r=>`<button class="card" data-id="${esc(r.id)}">${pic(r)}<div><h3>${favs.has(r.id)?'<span class="heart" aria-label="kedvenc">♥</span> ':''}${esc(r.name)}</h3><p>${r.level?`<span class="lvl l${LV[r.level]}">${r.level}</span> `:''}${esc(r.group||'')}${r.time?` · ${r.time>=1440?Math.round(r.time/1440)+' nap':r.time>=120?Math.round(r.time/60)+' óra':r.time+' perc'}`:''}</p></div></button>`).join('')}</div>`+(L.length>shown?`<button class="more" id="more">Továbbiak mutatása (még ${L.length-shown})</button>`:'');
- $('#view').innerHTML=h;phWatch($('#view'));
- for(const img of document.querySelectorAll('.card img'))img.onerror=()=>{img.outerHTML=art('bowl',img.closest('.card').querySelector('h3').textContent)};
+ $('#view').innerHTML=h;
+ for(const img of document.querySelectorAll('.card img'))img.onerror=()=>{const host=img.closest('picture')||img;host.outerHTML=art('bowl',img.closest('.card').querySelector('h3').textContent)};
 }
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;shown=PAGE;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
 $('#view').addEventListener('click',e=>{
@@ -102,14 +93,14 @@ async function openRecipe(id){
  const vid=r.video&&/^https:\/\/(www\.)?youtube\.com\//.test(r.video)?r.video:'';
  const src=r.source&&/^https?:\/\//.test(r.source)?r.source:'';
  sheet.innerHTML=`<div class="head"><div class="wrap"><button class="back">← Vissza</button><button id="fav" aria-pressed="${fav}">${fav?'♥ Elmentve':'♡ Mentés'}</button><button id="print">Nyomtatás</button>${isMine?'<button id="edit">Szerkesztés</button>':''}</div></div>
- <div class="wrap"><div class="hero"><div class="pic">${pic(r,true)}<p class="credit"></p></div>
+ <div class="wrap"><div class="hero"><div class="pic">${pic(r,true)}${creditLine(r)}</div>
  <div><h2>${esc(r.name)}</h2>${meta.length?`<div class="meta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}
  <p class="src">${r.ing.length} hozzávaló · ${r.steps.length} lépés</p>
  ${vid?`<p class="src"><a href="${esc(vid)}" target="_blank" rel="noopener">▶ Videó az elkészítésről</a></p>`:''}
  ${src?`<p class="src">Eredeti recept: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(new URL(src).hostname.replace(/^www\./,''))}</a></p>`:''}</div></div>
  <div class="cols"><section><h3>Hozzávalók</h3><p class="hint">Pipáld ki, amit már előkészítettél.</p><ul class="ing">${r.ing.map(i=>`<li><label><input type="checkbox"><span>${i.a?`<b>${esc(i.a)}</b> `:''}${esc(i.n)}</span></label></li>`).join('')||'<li>Nincsenek hozzávalók megadva.</li>'}</ul></section>
  <section><h3>Elkészítés</h3><p class="hint">Koppints a lépésre, ha elkészült.</p><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>Nincsenek lépések megadva.</li>'}</ol>${r.tips&&r.tips.length?`<aside class="tips"><h3>A séf tanácsai</h3>${r.tips.map(t=>`<p>${esc(t)}</p>`).join('')}</aside>`:''}</section></div></div>`;
- const im=sheet.querySelector('.pic > img');if(im)im.onerror=()=>{im.outerHTML=art(r.kind||'bowl',r.name)};phWatch(sheet);
+ const im=sheet.querySelector('.pic img');if(im)im.onerror=()=>{(im.closest('picture')||im).outerHTML=art(r.kind||'bowl',r.name)};
  sheet.querySelector('.back').focus();
 }
 sheet.addEventListener('click',e=>{
