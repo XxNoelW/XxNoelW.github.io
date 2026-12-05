@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grandma's Fancy Recipe Box</title>
-<meta name="description" content="Fancy breakfast, lunch and dessert recipes with chef's techniques, ingredients and step-by-step instructions.">
+<title>Nagyi ínyenc receptdoboza</title>
+<meta name="description" content="Ínyenc reggeli-, ebéd- és desszertreceptek séftechnikákkal, hozzávalókkal és lépésről lépésre leírással.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -56,6 +56,13 @@ main{padding:24px 0 60px}
 .card{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;transition:transform .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--red)}
 .card img,.card svg,.ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--chip)}
+.photo{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--chip)}
+.photo svg{width:100%;height:100%;display:block}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.photo.has-photo img{opacity:1}
+.hero .photo{border-radius:20px}
+.credit{margin:8px 0 0;font-size:.8rem;color:var(--soft)}.credit a{color:var(--soft)}
+@media print{.photo img{opacity:1}}
 .ph{display:grid;place-items:center;font-family:"Young Serif",serif;font-size:3rem;color:var(--soft)}
 .card div{padding:14px 16px 16px}
 .card h3{font-size:1.2rem}
@@ -110,22 +117,22 @@ footer a{color:var(--red)}
 <header>
  <div class="wrap">
   <div class="top">
-   <h1>Grandma's Fancy Recipe Box</h1>
-   <div class="tools"><button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Bigger text">A+</button></div>
+   <h1>Nagyi ínyenc receptdoboza</h1>
+   <div class="tools"><button id="smaller" aria-label="Kisebb betű">A−</button><button id="bigger" aria-label="Nagyobb betű">A+</button></div>
   </div>
-  <p class="lead"><span id="total">246</span> restaurant-style recipes with chef's tips, from medium to expert.</p>
-  <nav id="tabs" aria-label="Meals">
-   <a href="#breakfast" data-t="breakfast">Breakfast<small></small></a>
-   <a href="#lunch" data-t="lunch">Lunch<small></small></a>
-   <a href="#dessert" data-t="dessert">Dessert<small></small></a>
-   <a href="#favourites" data-t="favourites">♥ Favourites<small></small></a>
-   <a href="#my-recipes" data-t="my-recipes">My recipes<small></small></a>
+  <p class="lead"><span id="total">246</span> éttermi színvonalú recept a séf tanácsaival, a közepestől a mesterszintig.</p>
+  <nav id="tabs" aria-label="Étkezések">
+   <a href="#breakfast" data-t="breakfast">Reggeli<small></small></a>
+   <a href="#lunch" data-t="lunch">Ebéd<small></small></a>
+   <a href="#dessert" data-t="dessert">Desszert<small></small></a>
+   <a href="#favourites" data-t="favourites">♥ Kedvencek<small></small></a>
+   <a href="#my-recipes" data-t="my-recipes">Saját receptek<small></small></a>
   </nav>
  </div>
 </header>
 <main><div class="wrap" id="view"></div></main>
-<section class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Recipe"></section>
-<footer><div class="wrap">All recipes are built into this page and work without internet. Recipes you add yourself are kept only in this browser on this device.</div></footer>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Recept"></section>
+<footer><div class="wrap">Minden recept bele van építve az oldalba, és internet nélkül is működik. Az ételfotók a Wikipédiáról (Wikimedia Commons) töltődnek be, ha van internet; ha nincs, rajz látszik helyettük. A saját receptjeid csak ebben a böngészőben, ezen az eszközön tárolódnak.</div></footer>
 <script>
 /*APP*/
 </script>
