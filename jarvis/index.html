@@ -426,6 +426,7 @@
       <a href="#features">Features</a>
       <a href="#safety">Safety</a>
       <a href="#setup">Setup</a>
+      <a href="#remote">Phone</a>
       <a href="#examples">Examples</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -447,6 +448,7 @@
           <li>No API key</li>
           <li>Optional confirm before a click or keystroke</li>
           <li>Corner of the screen aborts</li>
+          <li>Send it commands from your phone</li>
         </ul>
       </div>
       <figure class="terminal">
@@ -642,6 +644,60 @@ python jarvis.py open Notepad and type hello</pre>
     </div>
   </section>
 
+  <section id="remote">
+    <div class="wrap">
+      <p class="section-kicker">Browser remote</p>
+      <h2>Tell it what to do from your phone.</h2>
+      <p class="intro">Start Jarvis with <code>--remote</code> and it serves a small chat page from your PC. Type a command there, such as “open claude.ai and type hello in the chat”, and Jarvis does it on the PC while you watch the steps come in. The page works in any browser on the PC, and with <code>--lan</code>, on a phone or tablet on the same Wi-Fi.</p>
+      <ol class="timeline">
+        <li>
+          <span class="n">1</span>
+          <div>
+            <h3>Start the remote</h3>
+            <p>Finish the setup above first. Then run this on the PC. <code>--lan</code> lets other devices on your network open the page. On the first run Windows asks whether Python may use the network: allow it on <strong>private</strong> networks only.</p>
+            <div class="codeblock">
+              <pre id="cmd-remote">python jarvis.py --remote --lan</pre>
+              <button type="button" data-copy="cmd-remote">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <div>
+            <h3>Open the link it prints</h3>
+            <p>Jarvis opens the chat page on the PC and prints two links. Open the one labeled <code>phone/tablet</code> on your phone, and bookmark it or add it to the home screen. The link ends in <code>#token=…</code>, a secret that stays the same between runs, so the bookmark keeps working.</p>
+            <div class="codeblock">
+              <pre id="cmd-remote-out">this PC:      http://127.0.0.1:8765/#token=…
+phone/tablet: http://192.168.1.20:8765/#token=…   (same Wi-Fi)</pre>
+              <button type="button" data-copy="cmd-remote-out">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <div>
+            <h3>Chat with Jarvis</h3>
+            <p>Type what you want and press Send. Each step shows up as Jarvis works. <strong>Stop</strong> ends the goal after the current step, and <strong>Screen</strong> shows a live picture of the PC every few seconds. With <code>--safe</code>, every click, keystroke and website asks for Yes or No in the browser instead of the terminal.</p>
+            <div class="codeblock">
+              <pre id="cmd-remote-safe">python jarvis.py --remote --lan --safe</pre>
+              <button type="button" data-copy="cmd-remote-safe">Copy</button>
+            </div>
+          </div>
+        </li>
+      </ol>
+      <div class="safety-band" style="margin-top:1.5rem">
+        <article>
+          <h3>The link is the key</h3>
+          <p>Anyone who has the link can control the PC, so do not post it or share it. Run <code>python jarvis.py --remote --lan --new-token</code> to make a new link. Old links stop working at once. Without <code>--lan</code>, only this PC can open the page.</p>
+        </article>
+        <article>
+          <h3>Away from home</h3>
+          <p>Do not forward the port on your router. To reach the PC from outside your Wi-Fi, put both devices on a private network such as Tailscale and put the PC's Tailscale address in place of the Wi-Fi address in the link. Jarvis controls only the PC it runs on, not the phone you send the commands from.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="examples">
     <div class="wrap">
       <p class="section-kicker">Examples</p>
@@ -714,6 +770,11 @@ python jarvis.py open Notepad and type hello</pre>
             <tr><td>JARVIS_JSON_RETRIES</td><td>Extra tries after a bad reply. Default 2. They do not use a step.</td></tr>
             <tr><td>JARVIS_IMG_WIDTH</td><td>Width of the screenshot sent to the model. Default 1024.</td></tr>
             <tr><td>OLLAMA_URL</td><td>Model server. Default <code>http://localhost:11434</code>.</td></tr>
+            <tr><td>--remote</td><td>Serve the chat page and take commands from a browser.</td></tr>
+            <tr><td>--lan</td><td>Let a phone or tablet on the same network open the chat page. Includes <code>--remote</code>.</td></tr>
+            <tr><td>--port / JARVIS_PORT</td><td>Port for the chat page. Default 8765.</td></tr>
+            <tr><td>--new-token</td><td>Make a new secret link. Old links stop working.</td></tr>
+            <tr><td>--no-browser</td><td>Do not open the chat page on the PC at start.</td></tr>
           </tbody>
         </table>
       </div>
@@ -732,6 +793,10 @@ python jarvis.py open Notepad and type hello</pre>
         <details>
           <summary>Can’t reach the model server</summary>
           <p>Open the Ollama app and leave it running, then check <code>ollama --version</code> in a terminal. Jarvis talks to <code>http://localhost:11434</code>. Another port is <code>OLLAMA_URL</code>.</p>
+        </details>
+        <details>
+          <summary>My phone can’t open the remote page</summary>
+          <p>Start Jarvis with <code>--lan</code>, and make sure the phone uses the same Wi-Fi as the PC, not mobile data or a guest network. Open the <code>phone/tablet</code> link exactly as printed, starting with <code>http://</code>. If it still times out, Windows Firewall is blocking Python: allow Python on private networks, or set the Wi-Fi network to Private. If the page says the link did not work, Jarvis made a new link with <code>--new-token</code>, so open the new one.</p>
         </details>
         <details>
           <summary>The model tag is missing, or pull says the tag is unknown</summary>
