@@ -1,0 +1,683 @@
+@Spaghetti Bolognese|Pasta|pasta|60|4
+400 g spaghetti
+500 g minced beef
+1 onion, 1 carrot and 1 celery stick, finely chopped
+2 garlic cloves
+2 tbsp olive oil
+1 tbsp tomato purée
+1 tin chopped tomatoes
+150 ml stock
+1 tsp dried oregano
+Parmesan
+=
+Fry the onion, carrot and celery in oil for 10 minutes.
+Add the garlic and mince and cook until browned.
+Stir in the tomato purée, tomatoes, stock and oregano. Simmer for 30 minutes.
+Cook the spaghetti and drain.
+Serve the sauce over the pasta with grated Parmesan.
+
+@Spaghetti Carbonara|Pasta|pasta|20|4
+400 g spaghetti
+150 g bacon or pancetta, diced
+3 eggs plus 1 yolk
+60 g Parmesan, grated
+Black pepper
+=
+Cook the spaghetti in salted water.
+Fry the bacon until crisp. Turn off the heat.
+Whisk the eggs, yolk, Parmesan and lots of pepper.
+Drain the pasta, keeping a cup of the water. Toss the hot pasta with the bacon off the heat.
+Pour in the egg mix and toss quickly, adding splashes of pasta water until creamy. Serve at once.
+
+@Macaroni and Cheese|Pasta|bake|40|4
+300 g macaroni
+40 g butter
+40 g flour
+600 ml milk
+200 g cheddar, grated
+1 tsp mustard
+30 g breadcrumbs
+=
+Cook the macaroni and drain. Heat the oven to 200°C.
+Melt the butter, stir in the flour, then whisk in the milk and cook until thick.
+Stir in most of the cheese and the mustard.
+Mix with the pasta and pour into a dish. Top with breadcrumbs and the rest of the cheese.
+Bake 20 minutes until golden.
+
+@Lasagne|Pasta|bake|100|6
+1 batch Bolognese sauce (see Spaghetti Bolognese)
+12 lasagne sheets
+White sauce: 50 g butter, 50 g flour, 700 ml milk, nutmeg
+100 g mozzarella
+50 g Parmesan
+=
+Heat the oven to 180°C.
+Make the white sauce: melt the butter, stir in the flour, whisk in the milk and cook until thick. Season with nutmeg.
+In a dish, layer meat sauce, lasagne sheets and white sauce. Repeat 3 times, ending with white sauce.
+Top with mozzarella and Parmesan.
+Bake 45 minutes until bubbling and golden. Rest 10 minutes.
+
+@Penne Arrabbiata|Pasta|pasta|25|4
+400 g penne
+3 tbsp olive oil
+3 garlic cloves, sliced
+1 tsp chilli flakes
+1 tin chopped tomatoes
+Parsley
+=
+Cook the penne.
+Gently fry the garlic and chilli in the oil for 2 minutes.
+Add the tomatoes and simmer 15 minutes. Season.
+Toss with the drained pasta and parsley.
+
+@Pasta with Pesto and Green Beans|Pasta|pasta|20|4
+400 g pasta
+150 g green beans, cut short
+4 tbsp basil pesto
+Parmesan
+=
+Cook the pasta, adding the beans for the last 5 minutes.
+Drain, keeping a little water.
+Toss with pesto and a splash of the water.
+Serve with Parmesan.
+
+@Creamy Mushroom Pasta|Pasta|pasta|25|4
+400 g tagliatelle
+300 g mushrooms, sliced
+2 tbsp butter
+2 garlic cloves
+200 ml cream
+40 g Parmesan
+Parsley
+=
+Cook the pasta.
+Fry the mushrooms in butter until golden. Add the garlic.
+Pour in the cream and simmer 3 minutes. Stir in the Parmesan.
+Toss with the pasta and parsley.
+
+@Tuna Pasta Bake|Pasta|bake|45|4
+300 g pasta
+2 tins tuna, drained
+1 tin sweetcorn, drained
+1 tin chopped tomatoes
+100 ml cream
+100 g cheddar, grated
+=
+Cook the pasta. Heat the oven to 200°C.
+Mix the pasta with the tuna, sweetcorn, tomatoes and cream.
+Put in a baking dish and cover with cheese.
+Bake 20 minutes until bubbling.
+
+@Cottage Cheese Pasta with Dill (Túrós csusza)|Hungarian classics|pasta|25|4
+400 g wide pasta pieces
+150 g bacon, diced
+400 g cottage cheese (túró)
+250 g sour cream
+Dill, optional
+Salt
+=
+Cook the pasta in salted water and drain.
+Fry the bacon until crispy.
+Toss the pasta with the bacon fat and half the cottage cheese.
+Top with the rest of the cottage cheese, sour cream and the bacon. Put in a hot oven for 5 minutes if you like.
+
+@Shepherd's Pie|Beef|pie|80|6
+500 g minced lamb or beef
+1 onion and 2 carrots, chopped
+1 tbsp flour
+1 tbsp tomato purée
+300 ml stock
+1 tbsp Worcestershire sauce
+1 kg potatoes
+50 g butter and 100 ml milk
+=
+Brown the mince with the onion and carrots.
+Stir in the flour and tomato purée, then the stock and Worcestershire sauce. Simmer 20 minutes.
+Boil the potatoes and mash with butter and milk.
+Put the meat in a dish, cover with mash and fork the top.
+Bake at 200°C for 25 minutes until golden.
+
+@Beef Stew with Vegetables|Beef|stew|150|6
+1 kg stewing beef, cubed
+2 tbsp flour
+3 tbsp oil
+2 onions, chopped
+3 carrots, chunky slices
+2 celery sticks
+2 tbsp tomato purée
+800 ml beef stock
+2 bay leaves
+500 g potatoes, in chunks
+=
+Toss the beef in seasoned flour and brown in batches in the oil.
+Fry the onions, carrots and celery for 5 minutes.
+Return the beef, add tomato purée, stock and bay leaves. Cover and simmer 1½ hours.
+Add the potatoes and cook 30 minutes more until tender.
+
+@Hamburgers|Beef|burger|25|4
+500 g minced beef
+1 small onion, grated
+1 tsp salt
+½ tsp pepper
+4 burger buns
+Lettuce, tomato, cheese slices and pickles
+Ketchup and mustard
+=
+Mix the beef, onion, salt and pepper and shape into 4 patties.
+Fry or grill for 4 minutes per side.
+Add a cheese slice for the last minute.
+Toast the buns and fill with the burgers and toppings.
+
+@Meatballs in Tomato Sauce|Beef|stew|50|4
+500 g minced beef
+1 egg
+40 g breadcrumbs
+1 garlic clove
+Parsley, salt and pepper
+2 tbsp oil
+700 ml tomato passata
+Basil
+=
+Mix the beef, egg, breadcrumbs, garlic, parsley, salt and pepper. Roll into 20 small balls.
+Brown the meatballs in the oil.
+Pour in the passata, add basil and simmer for 20 minutes.
+Serve with spaghetti or bread.
+
+@Chili con Carne|Beef|stew|60|6
+500 g minced beef
+1 onion and 1 red pepper, chopped
+2 garlic cloves
+2 tsp chilli powder
+1 tsp cumin
+1 tin chopped tomatoes
+1 tin kidney beans, drained
+200 ml stock
+Rice, sour cream and cheese, to serve
+=
+Brown the beef with the onion and pepper.
+Add the garlic, chilli and cumin for 1 minute.
+Add the tomatoes, beans and stock and simmer 40 minutes.
+Serve with rice, sour cream and grated cheese.
+
+@Beef Stroganoff|Beef|stew|30|4
+500 g beef steak, cut into thin strips
+1 onion, sliced
+250 g mushrooms, sliced
+2 tbsp butter
+1 tsp paprika
+200 ml beef stock
+200 g sour cream
+1 tsp mustard
+=
+Fry the beef quickly in half the butter over high heat. Remove.
+Fry the onion and mushrooms in the remaining butter until soft.
+Add the paprika and stock and simmer 5 minutes.
+Stir in the sour cream and mustard, return the beef and heat gently. Serve with rice or noodles.
+
+@Cottage Pie Potatoes Hungarian Style (Rakott krumpli)|Hungarian classics|bake|75|6
+1.5 kg potatoes
+6 eggs
+250 g smoked sausage, sliced
+400 g sour cream
+50 g butter
+Salt and paprika
+=
+Boil the potatoes in their skins until just tender. Hard-boil the eggs. Peel and slice both.
+Heat the oven to 180°C and butter a deep dish.
+Layer potatoes, egg, sausage and sour cream, sprinkling with salt. Repeat, finishing with potatoes and sour cream.
+Dot with butter and bake for 40 minutes until golden.
+
+@Roast Beef with Gravy|Beef|roast|100|6
+1.5 kg beef roasting joint
+2 tbsp oil
+2 onions, quartered
+2 carrots
+1 tbsp flour
+400 ml beef stock
+=
+Heat the oven to 220°C. Rub the beef with oil, salt and pepper.
+Put on the onions and carrots in a roasting tin. Roast 20 minutes, then lower to 180°C.
+Roast for 15 minutes per 500 g for medium. Rest under foil for 20 minutes.
+Put the tin on the hob, stir the flour into the juices, add the stock and simmer until thick. Strain and serve.
+
+@Pork Schnitzel (Bécsi szelet)|Pork|schnitzel|30|4
+4 pork loin steaks, flattened thin
+Salt
+100 g flour
+2 eggs, beaten
+150 g breadcrumbs
+Oil for frying
+Lemon and potato salad, to serve
+=
+Season the pork with salt.
+Dip in flour, then egg, then breadcrumbs.
+Fry in hot oil for 3 minutes per side until golden.
+Serve with lemon and potato salad.
+
+@Pork Chops with Apples|Pork|roast|35|4
+4 pork chops
+1 tbsp oil
+2 apples, sliced
+1 onion, sliced
+150 ml apple juice or cider
+1 tsp mustard
+=
+Season the chops and fry in oil for 4 to 5 minutes per side. Remove.
+Fry the apples and onion in the same pan for 5 minutes.
+Add the apple juice and mustard and simmer 3 minutes.
+Return the chops and heat through.
+
+@Pulled Pork Sandwiches|Pork|burger|300|8
+1.5 kg pork shoulder
+2 tbsp brown sugar
+1 tbsp paprika
+1 tsp garlic powder
+250 ml barbecue sauce
+8 soft buns
+Coleslaw
+=
+Rub the pork with sugar, paprika, garlic powder and salt.
+Put in a covered pot with 200 ml water and cook at 150°C for 4½ hours until very tender.
+Shred with two forks and mix with the barbecue sauce.
+Pile into buns and top with coleslaw.
+
+@Roast Pork with Cabbage and Dumplings|Pork|roast|120|6
+1.2 kg pork shoulder
+1 tsp caraway seeds
+3 garlic cloves
+1 onion, sliced
+Braised red cabbage and potato dumplings, to serve
+=
+Heat the oven to 180°C.
+Rub the pork with crushed garlic, caraway and salt.
+Lay on the onion in a tin, add a cup of water and cover with foil.
+Roast for 1½ hours, then uncover and roast 30 minutes more to brown.
+Slice and serve with red cabbage and dumplings.
+
+@Sweet and Sour Pork|Pork|stirfry|30|4
+500 g pork, cubed
+2 tbsp cornflour
+3 tbsp oil
+1 pepper and 1 onion, chopped
+200 g pineapple chunks
+Sauce: 3 tbsp ketchup, 2 tbsp vinegar, 2 tbsp sugar, 2 tbsp soy sauce, 100 ml water
+=
+Toss the pork in cornflour and fry in oil until crisp and cooked. Remove.
+Stir-fry the pepper and onion for 3 minutes.
+Add the sauce ingredients and pineapple and bring to a boil.
+Return the pork and toss. Serve with rice.
+
+@Sausages with Mash and Onion Gravy|Pork|fullplate|40|4
+8 pork sausages
+1 kg potatoes
+50 g butter and 100 ml milk
+2 onions, sliced
+1 tbsp flour
+400 ml beef stock
+=
+Bake or fry the sausages for 20 minutes.
+Boil and mash the potatoes with butter and milk.
+Fry the onions slowly in a little butter for 15 minutes until brown.
+Stir in the flour, then the stock, and simmer until thick.
+Serve sausages on mash with plenty of gravy.
+
+@Baked Salmon with Lemon|Fish|fish|25|4
+4 salmon fillets
+1 lemon, sliced
+2 tbsp olive oil
+Dill, salt and pepper
+=
+Heat the oven to 200°C.
+Put the salmon on a lined tray, drizzle with oil and season.
+Top with lemon slices and dill.
+Bake for 12 to 15 minutes until it flakes easily.
+
+@Fish and Chips|Fish|fish|45|4
+4 white fish fillets (cod or haddock)
+200 g flour, plus extra for dusting
+1 tsp baking powder
+300 ml cold sparkling water or beer
+1 kg potatoes, cut into chips
+Oil for frying
+Lemon and tartare sauce
+=
+Toss the chips in a little oil and bake at 220°C for 35 minutes, turning once.
+Whisk the flour, baking powder, salt and cold sparkling water into a smooth batter.
+Pat the fish dry and dust in flour, then dip in the batter.
+Fry in 3 cm of hot oil for 5 to 6 minutes, turning, until golden.
+Serve with chips, lemon and tartare sauce.
+
+@Fish Cakes|Fish|pancake|40|4
+400 g cooked white fish or salmon, flaked
+400 g mashed potato
+2 spring onions
+1 egg
+Breadcrumbs
+Oil for frying
+=
+Mix the fish, potato, spring onions, salt and pepper.
+Shape into 8 cakes.
+Dip in beaten egg and breadcrumbs.
+Fry for 3 to 4 minutes per side until golden.
+
+@Garlic Butter Prawns|Fish|stirfry|15|2
+300 g peeled prawns
+40 g butter
+3 garlic cloves, sliced
+Pinch chilli flakes
+Lemon and parsley
+=
+Melt the butter and gently fry the garlic and chilli for 1 minute.
+Add the prawns and cook 2 to 3 minutes until pink.
+Squeeze over lemon, add parsley and serve with bread or rice.
+
+@Breaded Carp (Rántott ponty)|Hungarian classics|fish|30|4
+800 g carp fillet, cut into pieces
+Salt
+100 g flour
+2 eggs
+150 g breadcrumbs
+Oil for frying
+Potato salad, to serve
+=
+Make shallow cuts across the fish to soften small bones. Salt and leave 15 minutes.
+Coat in flour, egg and breadcrumbs.
+Fry in hot oil for 4 to 5 minutes per side.
+Serve with potato salad and lemon.
+
+@Tuna Rice Bowl|Fish|rice|15|2
+250 g cooked rice
+1 tin tuna, drained
+½ cucumber, diced
+1 avocado, sliced
+1 carrot, grated
+2 tbsp soy sauce
+1 tsp sesame seeds
+=
+Divide the rice between bowls.
+Top with tuna, cucumber, avocado and carrot.
+Drizzle with soy sauce and sprinkle with sesame seeds.
+
+@Vegetable Stir-Fry with Noodles|Vegetarian|stirfry|20|2
+200 g egg noodles
+1 tbsp oil
+1 pepper, 1 carrot and 100 g mushrooms, sliced
+100 g sugar snap peas
+2 garlic cloves
+3 tbsp soy sauce
+1 tbsp honey
+=
+Cook the noodles and drain.
+Stir-fry the vegetables and garlic in hot oil for 4 minutes.
+Add the noodles, soy sauce and honey and toss well.
+
+@Vegetable Curry|Vegetarian|curry|40|4
+2 tbsp oil
+1 onion, chopped
+2 garlic cloves
+2 tbsp curry paste
+1 small cauliflower, in florets
+2 potatoes, diced
+1 tin chickpeas
+1 tin coconut milk
+1 handful spinach
+=
+Fry the onion until soft, then add garlic and curry paste for 1 minute.
+Add the cauliflower, potatoes, chickpeas and coconut milk.
+Simmer 25 minutes until the potatoes are soft.
+Stir in the spinach and serve with rice.
+
+@Mushroom Risotto|Rice & grains|rice|40|4
+300 g risotto rice
+1 onion, chopped
+2 tbsp butter
+300 g mushrooms, sliced
+1.2 litres hot vegetable stock
+50 g Parmesan
+=
+Fry the mushrooms in 1 tbsp butter and set aside.
+Soften the onion in the rest of the butter, add the rice and stir 1 minute.
+Add stock a ladle at a time, stirring until it is absorbed before adding more. This takes about 20 minutes.
+Stir in the mushrooms and Parmesan, season and rest 2 minutes.
+
+@Vegetable Fried Rice|Rice & grains|rice|15|2
+300 g cooked cold rice
+1 carrot, diced
+100 g peas
+2 eggs
+2 spring onions
+2 tbsp soy sauce
+1 tbsp oil
+=
+Stir-fry the carrot and peas in oil for 3 minutes.
+Add the rice and fry until hot.
+Push aside, scramble the eggs, then mix together.
+Add soy sauce and spring onions.
+
+@Stuffed Baked Potatoes|Vegetarian|fullplate|75|4
+4 large potatoes
+50 g butter
+100 g cheddar, grated
+100 g sour cream
+2 spring onions
+=
+Bake the potatoes at 200°C for 1 hour.
+Cut in half, scoop out the insides and mash with butter, sour cream and half the cheese.
+Pile back into the skins, top with the rest of the cheese and bake 15 minutes.
+Sprinkle with spring onions.
+
+@Cheese and Onion Quiche|Vegetarian|tart|60|6
+1 ready-made shortcrust pastry case
+2 onions, sliced and fried until soft
+150 g cheddar, grated
+3 eggs
+300 ml milk or cream
+=
+Heat the oven to 180°C.
+Spread the onions and cheese in the pastry case.
+Whisk the eggs and milk with salt and pepper and pour in.
+Bake 35 minutes until set and golden.
+
+@Ratatouille|Vegetarian|stew|60|4
+1 aubergine, 2 zucchini, 2 peppers, cubed
+1 onion, chopped
+3 garlic cloves
+4 tbsp olive oil
+1 tin chopped tomatoes
+Thyme and basil
+=
+Fry the onion in oil for 5 minutes.
+Add the aubergine, zucchini and peppers and cook 10 minutes.
+Add the garlic, tomatoes and thyme and simmer 30 minutes.
+Season and finish with basil.
+
+@Vegetable Lasagne|Vegetarian|bake|90|6
+2 zucchini, 1 aubergine and 2 peppers, diced
+2 tbsp oil
+700 ml tomato passata
+12 lasagne sheets
+White sauce: 50 g butter, 50 g flour, 700 ml milk
+150 g mozzarella
+=
+Roast the vegetables with oil at 200°C for 25 minutes. Mix with the passata.
+Make the white sauce: melt the butter, stir in the flour and whisk in the milk until thick.
+Layer vegetables, pasta and white sauce three times.
+Top with mozzarella and bake at 180°C for 40 minutes.
+
+@Pea and Potato Vegetable Stew (Zöldborsó főzelék)|Hungarian classics|soup|30|4
+600 g frozen peas
+1 tbsp butter
+1 tbsp flour
+1 tsp sugar
+300 ml milk
+Parsley and salt
+=
+Cook the peas in a little salted water for 5 minutes.
+Melt the butter, stir in the flour and cook 1 minute.
+Whisk in the milk and add to the peas with the sugar.
+Simmer until thick and creamy. Stir in parsley.
+Serve with a fried egg or meatballs.
+
+@Potato Vegetable Stew (Krumplifőzelék)|Hungarian classics|soup|35|4
+1 kg potatoes, diced
+1 onion, chopped
+2 tbsp oil
+1 tbsp flour
+1 tsp sweet paprika
+1 bay leaf
+150 ml sour cream
+1 tbsp vinegar
+=
+Boil the potatoes with the bay leaf in salted water until soft.
+Fry the onion in oil, stir in the flour and paprika and add to the potatoes.
+Stir in the sour cream and vinegar and simmer 5 minutes.
+Serve with sausage or fried meatballs.
+
+@Squash Stew with Dill (Tökfőzelék)|Hungarian classics|soup|35|4
+1 kg summer squash or zucchini, grated
+1 tsp salt
+1 tbsp butter
+1 tbsp flour
+1 tbsp vinegar
+1 tsp sugar
+Fresh dill
+150 ml sour cream
+=
+Salt the squash and leave 15 minutes, then squeeze dry.
+Cook the squash in a little water for 10 minutes.
+Make a roux with the butter and flour and stir in.
+Add vinegar, sugar, plenty of dill and sour cream. Simmer 5 minutes.
+
+@Bean and Rice Burrito Bowl|Rice & grains|rice|25|4
+250 g rice
+1 tin black beans
+1 tin sweetcorn
+2 tomatoes, diced
+1 avocado
+Lime, coriander and sour cream
+=
+Cook the rice and stir in lime juice and coriander.
+Warm the beans and corn.
+Fill bowls with rice, beans, corn, tomatoes and avocado.
+Top with sour cream.
+
+@Couscous with Roasted Vegetables|Rice & grains|salad|35|4
+250 g couscous
+300 ml hot stock
+1 pepper, 1 zucchini and 1 red onion, chopped
+2 tbsp olive oil
+Lemon, mint and feta
+=
+Roast the vegetables with oil at 200°C for 25 minutes.
+Pour the stock over the couscous, cover for 5 minutes, then fluff with a fork.
+Mix in the vegetables, lemon juice and mint. Top with feta.
+
+@Spanish Paella|Rice & grains|rice|50|6
+2 tbsp olive oil
+1 onion and 1 red pepper, chopped
+2 chicken breasts, diced
+100 g chorizo, sliced
+300 g paella rice
+1 tsp paprika
+Pinch of saffron
+900 ml chicken stock
+200 g prawns
+100 g peas
+Lemon wedges
+=
+Fry the chicken and chorizo in oil. Add the onion and pepper and soften.
+Stir in the rice, paprika and saffron.
+Pour in the stock and simmer 15 minutes without stirring.
+Press in the prawns and peas and cook 5 to 8 minutes until the rice is tender.
+Rest 5 minutes and serve with lemon.
+
+@Chicken Noodle Soup Ramen Style|Soups|soup|30|2
+800 ml chicken stock
+2 tbsp soy sauce
+1 thumb ginger, sliced
+150 g ramen noodles
+1 cooked chicken breast, sliced
+2 soft-boiled eggs
+2 spring onions
+1 handful spinach
+=
+Simmer the stock with soy sauce and ginger for 10 minutes.
+Cook the noodles separately and divide between bowls.
+Add spinach to the hot broth for 1 minute, then ladle over the noodles.
+Top with chicken, halved eggs and spring onions.
+
+@Hungarian Lentil Stew (Lencsefőzelék)|Hungarian classics|soup|60|4
+300 g brown lentils
+1 bay leaf
+1 onion, chopped
+2 tbsp oil
+1 tbsp flour
+1 tbsp vinegar
+1 tsp mustard
+150 ml sour cream
+=
+Simmer the lentils with the bay leaf in water for 35 minutes until soft.
+Fry the onion in oil, add the flour and cook 1 minute.
+Stir into the lentils with the vinegar and mustard and simmer until thick.
+Stir in sour cream and serve with sausage.
+
+@Chicken Drumsticks with Paprika|Chicken|roast|50|4
+8 chicken drumsticks
+2 tbsp oil
+2 tsp sweet paprika
+1 tsp garlic powder
+Salt
+=
+Heat the oven to 200°C.
+Mix the oil, paprika, garlic and salt and rub over the chicken.
+Roast for 40 to 45 minutes, turning once, until crisp.
+
+@Beef Tacos|Beef|wrap|25|4
+500 g minced beef
+1 onion, chopped
+2 tsp taco seasoning or chilli with cumin
+8 taco shells
+Lettuce, tomato, cheese and sour cream
+=
+Brown the beef and onion.
+Add the seasoning and 100 ml water and simmer 5 minutes.
+Warm the taco shells.
+Fill with beef and toppings.
+
+@Lamb Kebabs with Yogurt Sauce|Beef|kebab|30|4
+500 g lamb, cubed
+2 tbsp olive oil
+1 tsp cumin
+1 tsp paprika
+1 onion and 1 pepper, in chunks
+200 g yogurt with garlic and mint
+Pitta breads
+=
+Toss the lamb with oil, cumin, paprika and salt.
+Thread onto skewers with the onion and pepper.
+Grill for 8 to 10 minutes, turning.
+Serve with pitta and the yogurt sauce.
+
+@Chicken Gyros Plate|Chicken|kebab|30|4
+600 g chicken thighs, sliced
+1 tsp oregano, 1 tsp paprika, 2 garlic cloves
+2 tbsp olive oil
+Juice of ½ lemon
+Pitta, tomato, onion and tzatziki
+=
+Marinate the chicken in the oil, lemon, garlic and spices for 15 minutes.
+Fry in a hot pan until browned and cooked.
+Serve in warm pitta with tomato, onion and tzatziki.
+
+@Baked Cod with Tomatoes and Olives|Fish|fish|30|4
+4 cod fillets
+300 g cherry tomatoes
+80 g black olives
+2 garlic cloves
+3 tbsp olive oil
+Basil
+=
+Heat the oven to 200°C.
+Put the tomatoes, olives and garlic in a dish with the oil and roast 10 minutes.
+Nestle the cod in, season and roast 12 more minutes.
+Scatter with basil.

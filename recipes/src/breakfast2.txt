@@ -1,0 +1,587 @@
+@Banana Bread|Bakes & breads|loaf|70|10
+3 very ripe bananas
+75 g butter, melted
+150 g sugar
+1 egg
+1 tsp vanilla
+1 tsp baking soda
+1 pinch salt
+200 g plain flour
+=
+Heat the oven to 175°C and line a loaf tin.
+Mash the bananas in a bowl and stir in the melted butter.
+Mix in the sugar, egg and vanilla.
+Sprinkle in the baking soda and salt, then stir in the flour.
+Pour into the tin and bake for 55 to 60 minutes, until a skewer comes out clean.
+Cool before slicing.
+
+@Bran Muffins|Bakes & breads|muffin|35|12
+120 g wheat bran
+250 ml milk
+80 ml oil
+1 egg
+100 g brown sugar
+150 g plain flour
+1 tsp baking soda
+1 tsp baking powder
+100 g raisins
+=
+Soak the bran in the milk for 10 minutes. Heat the oven to 190°C.
+Stir in the oil, egg and sugar.
+Add the flour, baking soda, baking powder and raisins and stir until just mixed.
+Fill a lined muffin tin and bake for 18 to 20 minutes.
+
+@Plain Scones|Bakes & breads|scone|30|8
+350 g self-raising flour
+1 tsp baking powder
+1 pinch salt
+85 g cold butter, cubed
+3 tbsp sugar
+175 ml milk
+1 egg, beaten, to glaze
+Jam and cream, to serve
+=
+Heat the oven to 220°C and line a baking tray.
+Rub the butter into the flour, baking powder and salt until it looks like breadcrumbs.
+Stir in the sugar, then the milk, to make a soft dough.
+Pat out 3 cm thick and cut rounds with a cutter.
+Brush the tops with egg and bake for 10 to 12 minutes until risen and golden.
+Serve warm with jam and cream.
+
+@Cheese Scones|Bakes & breads|scone|30|8
+250 g self-raising flour
+1 tsp baking powder
+1 pinch salt
+50 g cold butter, cubed
+100 g strong cheddar, grated
+150 ml milk
+1 tsp mustard
+=
+Heat the oven to 200°C.
+Rub the butter into the flour, baking powder and salt.
+Stir in most of the cheese, then the milk and mustard, to a soft dough.
+Pat out, cut into rounds and sprinkle with the remaining cheese.
+Bake for 12 to 15 minutes until golden.
+
+@Hungarian Cheese Scones (Pogácsa)|Hungarian breakfast|scone|60|30
+500 g plain flour
+20 g fresh yeast or 7 g dried yeast
+150 ml warm milk
+1 tsp sugar
+250 g sour cream
+200 g soft butter
+2 tsp salt
+1 egg, beaten
+150 g grated cheese
+=
+Dissolve the yeast and sugar in the warm milk and leave 10 minutes until frothy.
+Mix the flour, salt, butter, sour cream and yeast milk into a soft dough.
+Cover and let rise for 30 minutes.
+Roll out 2 cm thick, score a criss-cross pattern on top and cut into small rounds.
+Brush with egg, sprinkle with cheese and leave 15 minutes.
+Bake at 200°C for 18 to 20 minutes until golden.
+
+@Cinnamon Rolls|Bakes & breads|roll|150|12
+500 g plain flour
+7 g dried yeast
+50 g sugar
+1 tsp salt
+250 ml warm milk
+1 egg
+60 g soft butter
+Filling: 80 g soft butter, 100 g brown sugar, 2 tbsp cinnamon
+Icing: 120 g powdered sugar, 2 tbsp milk
+=
+Mix the flour, yeast, sugar and salt. Add the milk, egg and butter and knead for 10 minutes into a soft dough.
+Cover and leave to rise for 1 hour.
+Roll into a large rectangle. Spread with the soft butter and sprinkle with sugar and cinnamon.
+Roll up tightly from the long side and cut into 12 slices.
+Put in a greased dish and let rise 30 minutes. Heat the oven to 180°C.
+Bake for 25 minutes. Mix the icing and drizzle over the warm rolls.
+
+@Cocoa Rolls (Kakaós csiga)|Hungarian breakfast|roll|150|12
+500 g plain flour
+7 g dried yeast
+60 g sugar
+1 pinch salt
+250 ml warm milk
+1 egg
+80 g butter, melted
+Filling: 60 g melted butter, 4 tbsp cocoa powder, 100 g sugar
+=
+Make a soft dough with the flour, yeast, sugar, salt, milk, egg and butter. Knead 8 minutes.
+Cover and let rise for 1 hour.
+Roll into a rectangle about 40 x 30 cm. Brush with melted butter and sprinkle evenly with cocoa and sugar.
+Roll up and cut into 12 slices. Lay them in a lined tin, leaving space between.
+Rise for 20 minutes, then bake at 180°C for 20 to 25 minutes.
+
+@Soft White Bread Rolls|Bakes & breads|bread|120|10
+500 g strong white flour
+7 g dried yeast
+1 tsp sugar
+1½ tsp salt
+300 ml warm water
+2 tbsp oil
+=
+Mix the flour, yeast, sugar and salt. Add the water and oil.
+Knead for 10 minutes until smooth and stretchy.
+Cover and leave to rise for 1 hour, until doubled.
+Divide into 10 balls and place on a lined tray. Cover and rise 30 minutes.
+Bake at 220°C for 15 minutes until golden and hollow-sounding underneath.
+
+@Easy Soda Bread|Bakes & breads|bread|50|8
+500 g plain flour
+1 tsp baking soda
+1 tsp salt
+400 ml buttermilk
+=
+Heat the oven to 200°C and flour a baking tray.
+Mix the flour, soda and salt, then stir in the buttermilk to make a soft, sticky dough.
+Shape into a round, put on the tray and cut a deep cross in the top.
+Bake for 35 to 40 minutes until it sounds hollow when tapped.
+
+@Croissant Sandwich with Ham and Cheese|Toast & sandwiches|sandwich|10|2
+2 croissants
+2 slices ham
+2 slices Swiss cheese
+1 tsp Dijon mustard
+=
+Heat the oven to 180°C.
+Split the croissants and spread with a little mustard.
+Fill with ham and cheese.
+Warm in the oven for 5 to 6 minutes until the cheese melts.
+
+@Kifli Crescent Rolls|Hungarian breakfast|roll|120|12
+500 g plain flour
+7 g dried yeast
+1 tsp sugar
+1½ tsp salt
+280 ml warm milk
+60 g soft butter
+1 egg, beaten, to glaze
+=
+Mix the flour, yeast, sugar and salt. Add the milk and butter and knead into a smooth dough.
+Rise for 45 minutes.
+Divide into 12 balls. Roll each into a long triangle and roll up from the wide end into a crescent.
+Place on a lined tray, brush with egg and rise 20 minutes.
+Bake at 200°C for 15 minutes.
+
+@Berry Smoothie|Drinks & fruit|smoothie|5|2
+200 g mixed frozen berries
+1 banana
+250 ml milk
+150 g yogurt
+1 tbsp honey
+=
+Put everything in a blender.
+Blend until smooth.
+Pour into glasses and drink straight away.
+
+@Green Smoothie|Drinks & fruit|smoothie|5|2
+2 handfuls spinach
+1 banana
+1 apple, cored
+250 ml apple juice
+½ lemon, juiced
+=
+Blend all the ingredients until completely smooth.
+Add a little water if it is too thick.
+
+@Banana Peanut Butter Smoothie|Drinks & fruit|smoothie|5|1
+1 banana
+1 tbsp peanut butter
+200 ml milk
+2 tbsp rolled oats
+1 tsp honey
+=
+Blend everything until smooth and creamy.
+
+@Smoothie Bowl|Drinks & fruit|bowl|10|1
+150 g frozen berries
+1 frozen banana
+100 ml milk
+Toppings: granola, sliced fruit, seeds
+=
+Blend the berries, banana and milk until thick, like soft ice cream.
+Spoon into a bowl.
+Top with granola, fruit and seeds.
+
+@Fresh Fruit Salad|Drinks & fruit|fruit|15|4
+2 apples
+2 oranges
+2 bananas
+200 g grapes
+1 kiwi
+Juice of 1 lemon
+1 tbsp honey
+=
+Peel and chop all the fruit into bite-size pieces.
+Mix the lemon juice and honey and pour over the fruit.
+Stir gently and chill until serving.
+
+@Hot Cocoa|Drinks & fruit|mug|5|2
+500 ml milk
+2 tbsp cocoa powder
+2 tbsp sugar
+1 pinch cinnamon, optional
+=
+Mix the cocoa and sugar with a little of the milk to a smooth paste.
+Heat the rest of the milk until steaming.
+Whisk in the cocoa paste and heat 1 minute more.
+Pour into mugs.
+
+@Hungarian Bread Soup with Egg|Hungarian breakfast|soup|20|2
+1 tbsp lard or butter
+1 garlic clove, crushed
+1 tsp sweet paprika
+600 ml stock or water
+2 eggs
+2 slices stale bread, cubed and toasted
+Salt and caraway seeds
+=
+Melt the lard and briefly fry the garlic and paprika.
+Pour in the stock, add a pinch of caraway and salt and bring to the boil.
+Beat the eggs and drizzle them into the boiling soup, stirring gently.
+Put the toasted bread in bowls and ladle the soup over.
+
+@Egg Fried Rice|Savoury plates|rice|15|2
+300 g cooked cold rice
+2 eggs
+2 spring onions, sliced
+100 g frozen peas
+2 tbsp soy sauce
+1 tbsp oil
+=
+Heat the oil in a wok or large pan.
+Add the peas and fry 2 minutes.
+Add the rice and stir-fry until hot.
+Push to one side, pour in the beaten eggs and scramble, then mix through.
+Add the soy sauce and spring onions and serve.
+
+@Huevos Rancheros|Eggs|friedegg|25|2
+4 small tortillas
+4 eggs
+1 tin (400 g) black beans, drained and warmed
+200 ml tomato salsa
+1 avocado, sliced
+50 g crumbled feta
+Coriander
+=
+Warm the tortillas in a dry pan.
+Fry the eggs.
+Lay two tortillas on each plate, spread with beans and top with an egg.
+Spoon over the salsa and add avocado, feta and coriander.
+
+@Turkish Eggs (Çılbır)|Eggs|friedegg|15|2
+250 g Greek yogurt
+1 small garlic clove, crushed
+4 eggs
+30 g butter
+1 tsp chilli flakes or paprika
+Dill, salt, and bread to serve
+=
+Mix the yogurt with the garlic and a pinch of salt. Spread on two plates.
+Poach the eggs and place on the yogurt.
+Melt the butter, stir in the chilli flakes and drizzle over.
+Sprinkle with dill and serve with warm bread.
+
+@Sausage and Egg Breakfast Bake|Savoury plates|bake|50|6
+400 g sausages, sliced
+6 slices bread, cubed
+100 g cheddar, grated
+6 eggs
+400 ml milk
+1 tsp mustard
+Salt and pepper
+=
+Brown the sausages in a pan.
+Grease a baking dish and add the bread, sausages and cheese.
+Whisk the eggs, milk, mustard, salt and pepper and pour over.
+Leave 10 minutes to soak. Heat the oven to 180°C.
+Bake for 35 to 40 minutes until puffed and set.
+
+@Quiche Lorraine|Savoury plates|tart|60|6
+1 ready-made shortcrust pastry case
+150 g bacon, diced
+100 g Gruyère or cheddar, grated
+3 eggs
+300 ml cream
+Salt, pepper and nutmeg
+=
+Heat the oven to 180°C.
+Fry the bacon until golden and scatter it in the pastry case with the cheese.
+Whisk the eggs, cream, salt, pepper and a pinch of nutmeg.
+Pour into the case and bake for 30 to 35 minutes until just set.
+Leave 10 minutes before slicing.
+
+@Savory Cheese Crepes|Pancakes & waffles|crepe|30|4
+8 thin crepes (see French crêpes)
+8 slices ham
+150 g grated cheese
+100 ml sour cream
+=
+Heat the oven to 190°C.
+Lay a slice of ham and a little cheese on each crepe and roll up.
+Place in a greased dish, spread with sour cream and sprinkle with the remaining cheese.
+Bake for 15 minutes until bubbling.
+
+@Dutch Baby Pancake|Pancakes & waffles|pancake|30|3
+3 eggs
+120 ml milk
+65 g plain flour
+1 tbsp sugar
+1 pinch salt
+30 g butter
+Powdered sugar and lemon, to serve
+=
+Heat the oven to 220°C with a 25 cm ovenproof pan inside.
+Blend the eggs, milk, flour, sugar and salt until smooth.
+Take out the hot pan, add the butter and swirl until melted.
+Pour in the batter and bake for 18 to 20 minutes until puffed and golden.
+Dust with powdered sugar and squeeze over lemon.
+
+@Ricotta Pancakes|Pancakes & waffles|pancake|25|3
+250 g ricotta
+2 eggs
+100 ml milk
+100 g plain flour
+1 tsp baking powder
+1 tbsp sugar
+Lemon zest
+=
+Whisk the ricotta, eggs, milk and lemon zest.
+Stir in the flour, baking powder and sugar.
+Cook spoonfuls in a buttered pan over medium heat, 2 minutes per side.
+Serve with berries and honey.
+
+@Cottage Cheese Pancakes (Syrniki)|Pancakes & waffles|pancake|30|3
+400 g dry cottage cheese (túró)
+1 egg
+2 tbsp sugar
+4 tbsp plain flour, plus extra for shaping
+1 pinch salt
+Oil for frying
+Sour cream and jam, to serve
+=
+Mash the cottage cheese with the egg, sugar and salt.
+Stir in the flour to make a soft dough.
+With floured hands, shape into small thick patties.
+Fry in oil over medium heat for 3 minutes per side until golden.
+Serve with sour cream and jam.
+
+@Apple Fritters|Pancakes & waffles|pancake|25|4
+2 apples, peeled, cored and cut into rings
+150 g plain flour
+1 egg
+150 ml milk
+1 tbsp sugar
+Oil for frying
+Cinnamon sugar
+=
+Whisk the flour, egg, milk and sugar into a thick batter.
+Dip the apple rings into the batter.
+Fry in hot oil for 2 minutes per side until golden.
+Drain and toss in cinnamon sugar.
+
+@Granola Bars|Porridge & cereal|bar|30|12
+250 g rolled oats
+100 g chopped nuts
+80 g dried fruit
+100 g honey
+60 g butter
+50 g brown sugar
+=
+Heat the oven to 170°C and line a square tin.
+Melt the honey, butter and sugar together.
+Stir in the oats, nuts and dried fruit.
+Press firmly into the tin and bake for 20 minutes.
+Cool completely before cutting into bars.
+
+@Baked Oatmeal with Berries|Porridge & cereal|bake|45|6
+200 g rolled oats
+1 tsp baking powder
+1 tsp cinnamon
+400 ml milk
+1 egg
+3 tbsp honey
+2 tbsp melted butter
+200 g berries
+=
+Heat the oven to 180°C and grease a baking dish.
+Mix the oats, baking powder and cinnamon.
+Whisk the milk, egg, honey and butter and stir in.
+Fold in most of the berries and pour into the dish. Top with the rest.
+Bake for 35 minutes until set and golden.
+
+@Peanut Butter Banana Toast|Toast & sandwiches|toast|5|1
+2 slices wholegrain bread
+2 tbsp peanut butter
+1 banana, sliced
+1 tsp honey
+=
+Toast the bread.
+Spread with peanut butter.
+Top with banana slices and a drizzle of honey.
+
+@Cucumber and Cream Cheese Sandwich|Toast & sandwiches|sandwich|10|2
+4 slices soft bread
+4 tbsp cream cheese
+½ cucumber, thinly sliced
+Dill, salt and pepper
+=
+Spread the bread with cream cheese.
+Lay the cucumber on two slices, season and sprinkle with dill.
+Top with the other slices, trim the crusts and cut into triangles.
+
+@Smoked Fish Breakfast (Kedgeree)|Savoury plates|rice|40|4
+300 g smoked haddock or mackerel
+250 g basmati rice
+1 onion, chopped
+2 tsp curry powder
+30 g butter
+4 hard-boiled eggs, quartered
+Parsley and lemon
+=
+Cook the rice and drain.
+Poach the fish in water for 5 minutes, drain and flake, removing skin and bones.
+Fry the onion in butter until soft, then add the curry powder for 1 minute.
+Stir in the rice and fish until hot.
+Top with eggs, parsley and lemon wedges.
+
+@Cornmeal Porridge (Puliszka)|Hungarian breakfast|porridge|20|3
+150 g cornmeal (polenta)
+600 ml water or milk
+1 pinch salt
+2 tbsp butter
+Cottage cheese, sour cream or jam, to serve
+=
+Bring the water and salt to the boil.
+Pour in the cornmeal slowly, whisking.
+Cook on low for 10 to 15 minutes, stirring often, until thick.
+Stir in the butter and serve with cottage cheese and sour cream, or with jam.
+
+@Sweet Cottage Cheese Noodles (Túrós tészta)|Hungarian breakfast|pasta|25|4
+400 g wide egg noodles
+100 g bacon, diced
+400 g cottage cheese (túró)
+200 g sour cream
+Salt
+=
+Cook the noodles in salted water and drain.
+Fry the bacon until crisp, keeping the fat.
+Toss the noodles in the bacon fat.
+Serve topped with crumbled cottage cheese, sour cream and crispy bacon.
+
+@Bacon and Cheese Muffins|Bakes & breads|muffin|35|12
+250 g self-raising flour
+100 g cheddar, grated
+100 g cooked bacon, chopped
+1 egg
+200 ml milk
+80 ml oil
+=
+Heat the oven to 190°C and line a muffin tin.
+Mix the flour, cheese and bacon.
+Whisk the egg, milk and oil and stir into the flour until just mixed.
+Spoon into the cases and bake for 20 minutes.
+
+@Pumpkin Bread|Bakes & breads|loaf|75|10
+250 g pumpkin purée
+2 eggs
+100 ml oil
+180 g sugar
+250 g plain flour
+1 tsp baking soda
+2 tsp pumpkin spice or cinnamon
+½ tsp salt
+=
+Heat the oven to 175°C and line a loaf tin.
+Whisk the pumpkin, eggs, oil and sugar.
+Stir in the flour, baking soda, spice and salt.
+Pour into the tin and bake for 60 minutes until a skewer comes out clean.
+
+@Zucchini Bread|Bakes & breads|loaf|70|10
+2 eggs
+150 ml oil
+150 g sugar
+1 tsp vanilla
+250 g zucchini, grated
+250 g plain flour
+1 tsp baking soda
+1 tsp cinnamon
+½ tsp salt
+=
+Heat the oven to 175°C and line a loaf tin.
+Whisk the eggs, oil, sugar and vanilla. Stir in the zucchini.
+Add the flour, baking soda, cinnamon and salt and mix well.
+Bake for 55 to 60 minutes.
+
+@Hash Brown Patties|Savoury plates|pancake|30|4
+500 g potatoes, grated
+1 small onion, grated
+1 egg
+2 tbsp flour
+Salt and pepper
+Oil for frying
+=
+Squeeze the potatoes and onion dry in a clean tea towel.
+Mix with the egg, flour, salt and pepper.
+Shape into flat patties.
+Fry in hot oil for 4 to 5 minutes per side until crisp.
+
+@Breakfast Quesadilla|Toast & sandwiches|wrap|15|2
+2 large tortillas
+4 eggs, scrambled
+60 g grated cheese
+2 tbsp salsa
+=
+Lay one tortilla in a dry pan.
+Spread with the scrambled eggs, cheese and salsa and top with the other tortilla.
+Cook 2 minutes per side until crisp and the cheese melts.
+Cut into wedges.
+
+@Baked Beans on Jacket Potato|Savoury plates|fullplate|70|2
+2 large baking potatoes
+1 tin baked beans
+40 g grated cheese
+Butter
+=
+Heat the oven to 200°C. Prick the potatoes and bake for 1 hour until soft.
+Warm the beans.
+Split the potatoes, add butter, and spoon over the beans and cheese.
+
+@Mixed Berry Compote with Yogurt|Drinks & fruit|parfait|15|4
+300 g mixed berries
+2 tbsp sugar
+1 tbsp lemon juice
+400 g yogurt
+=
+Simmer the berries, sugar and lemon juice for 8 minutes until syrupy.
+Let cool a little.
+Spoon over bowls of yogurt.
+
+@Breakfast Fruit Toast with Ricotta|Toast & sandwiches|toast|5|2
+2 slices raisin bread or sourdough
+4 tbsp ricotta
+1 peach or 6 strawberries, sliced
+Honey
+=
+Toast the bread.
+Spread with ricotta.
+Top with fruit and drizzle with honey.
+
+@Sweet Bread Plait (Fonott kalács)|Hungarian breakfast|loaf|150|12
+500 g plain flour
+7 g dried yeast
+70 g sugar
+1 tsp salt
+250 ml warm milk
+2 egg yolks
+70 g soft butter
+1 egg, beaten, to glaze
+=
+Mix the flour, yeast, sugar and salt. Add the milk, yolks and butter and knead into a soft, smooth dough.
+Rise for 1 hour until doubled.
+Divide into 3 pieces, roll each into a long rope and plait them together.
+Put on a lined tray, brush with egg and rise 30 minutes.
+Brush again and bake at 180°C for 30 minutes until deep golden.
