@@ -1,0 +1,12 @@
+# Jarvis — local screen agent
+# From this folder: pip install -r requirements.txt
+
+pyautogui>=0.9.54
+pyperclip>=1.9.0
+requests>=2.31.0
+Pillow>=10.0.0
+
+# Closing an app matches a running process (psutil) and a window title
+# (PyGetWindow). Without them, Jarvis falls back to taskkill / pkill / osascript.
+psutil>=5.9.0
+PyGetWindow>=0.0.9
