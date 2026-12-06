@@ -1,14 +1,14 @@
 export const AGENTMAIL_INBOX = "substop.customerservice@agentmail.to";
 
-export const REGISTER_SUBJECT = "Köszönjük, hogy a SubStopot választottad!";
-export const LOGIN_SUBJECT = "Új bejelentkezés a SubStop fiókodba";
+export const REGISTER_SUBJECT = "Thanks for choosing SubStop!";
+export const LOGIN_SUBJECT = "New sign-in to your SubStop account";
 
-const REGISTER_BODY = `Szia!
+const REGISTER_BODY = `Hi!
 
-Köszönjük, hogy regisztráltál, és a SubStopot választottad! Ha bármi kérdésed van, csak válaszolj erre a levélre.
+Thanks for signing up and choosing SubStop! If you have any questions, just reply to this email.
 
-Üdv,
-a SubStop csapat
+Cheers,
+the SubStop team
 `;
 
 export function registerBody(): string {
@@ -16,7 +16,7 @@ export function registerBody(): string {
 }
 
 export function budapestStamp(now: Date): string {
-  const parts = new Intl.DateTimeFormat("hu-HU", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Budapest",
     year: "numeric",
     month: "long",
@@ -27,13 +27,13 @@ export function budapestStamp(now: Date): string {
   }).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
   const formatted = `${part("year")}. ${part("month")} ${part("day")}. ${part("hour")}:${part("minute")}`;
-  return `Időpont: ${formatted} (Europe/Budapest).`;
+  return `Time: ${formatted} (Europe/Budapest).`;
 }
 
 export function deviceSummary(userAgent: string | null): string {
   const ua = (userAgent || "").slice(0, 400);
-  if (!ua.trim()) return "Eszköz: ismeretlen böngésző, ismeretlen rendszer.";
-  return `Eszköz: ${browserName(ua)}, ${osName(ua)}.`;
+  if (!ua.trim()) return "Device: unknown browser, unknown system.";
+  return `Device: ${browserName(ua)}, ${osName(ua)}.`;
 }
 
 function browserName(ua: string): string {
@@ -42,7 +42,7 @@ function browserName(ua: string): string {
   if (/Firefox\//.test(ua)) return "Firefox";
   if (/Chrome\//.test(ua)) return "Chrome";
   if (/Safari\//.test(ua)) return "Safari";
-  return "ismeretlen böngésző";
+  return "unknown browser";
 }
 
 function osName(ua: string): string {
@@ -52,20 +52,20 @@ function osName(ua: string): string {
   if (/Mac OS X/.test(ua)) return "macOS";
   if (/CrOS/.test(ua)) return "ChromeOS";
   if (/Linux/.test(ua)) return "Linux";
-  return "ismeretlen rendszer";
+  return "unknown system";
 }
 
 export function loginBody(now: Date, userAgent: string | null): string {
   const line = `${budapestStamp(now)} ${deviceSummary(userAgent)}`;
-  return `Szia!
+  return `Hi!
 
-Új bejelentkezést észleltünk a fiókodban. Üdvözlünk az új eszközödön!
+We noticed a new sign-in to your account. Welcome on your new device!
 ${line}
 
-Ha nem te voltál, kérjük, azonnal változtasd meg a jelszavad, és írj nekünk.
+If this wasn't you, please change your password right away and contact us.
 
-Üdv,
-a SubStop csapat
+Cheers,
+the SubStop team
 `;
 }
 
