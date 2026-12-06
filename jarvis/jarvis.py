@@ -8,6 +8,8 @@ The model is a vision model running on this PC through Ollama. No API key.
     python jarvis.py --safe "open Notepad and type hello"
     python jarvis.py --preset tiny close Notepad
     python jarvis.py --list-presets
+    python jarvis.py --remote          chat with Jarvis in a browser on this PC
+    python jarvis.py --remote --lan    ...or from your phone on the same Wi-Fi
 
 Presets (override with --model / JARVIS_MODEL):
     fast     qwen3-vl:2b-instruct   default. Fits a 4-core CPU and 16 GB RAM.
@@ -24,17 +26,24 @@ Stop a runaway action by throwing the mouse into any screen corner.
 import argparse
 import base64
 import csv
+import hmac
 import io
 import json
 import os
 import platform
+import queue
 import re
+import secrets
 import shlex
 import shutil
+import socket
 import subprocess
 import sys
 import threading
 import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 # Turn on DPI awareness before pyautogui is imported. On Windows the screenshot
 # bitmap and the mouse coordinate space otherwise disagree, and mixed-DPI
@@ -86,10 +95,11 @@ OPEN_WAIT = 2.5
 
 CLICK_ACTIONS = {"click", "double_click", "right_click"}
 TYPE_ACTIONS = {"type", "press", "hotkey"}
-CONFIRM_ACTIONS = CLICK_ACTIONS | TYPE_ACTIONS
+CONFIRM_ACTIONS = CLICK_ACTIONS | TYPE_ACTIONS | {"open_url"}
 
 ACTIONS = {
     "open_app": ("name",),
+    "open_url": ("url",),
     "close_app": ("name",),
     "click": ("x", "y"),
     "double_click": ("x", "y"),
@@ -116,6 +126,13 @@ ACTION_ALIASES = {
     "launch": "open_app",
     "close": "close_app",
     "quit_app": "close_app",
+    "open_website": "open_url",
+    "open_link": "open_url",
+    "browse": "open_url",
+    "go_to": "open_url",
+    "goto": "open_url",
+    "navigate": "open_url",
+    "visit": "open_url",
     "write": "type",
     "input_text": "type",
     "finished": "done",
@@ -149,6 +166,7 @@ Reply with ONLY one JSON object and no markdown:
 Actions:
 - open_app {"name": "Notepad"}   launch an app by name (prefer this over hunting for icons)
 - close_app {"name": "Notepad"}  quit an app
+- open_url {"url": "claude.ai"}   open a website in the default browser (faster than clicking the address bar)
 - click {"x": 0, "y": 0}        also: double_click, right_click. x and y are pixels in THIS screenshot
 - type {"text": "..."}          type into the focused field (click the field first)
 - press {"key": "enter"}        one key: enter, tab, esc, backspace, up, down, left, right
@@ -164,6 +182,10 @@ one valid JSON object and pick a point inside the screenshot."""
 
 # Filled in by main() before a task runs. Tests can assign this directly.
 CFG = None
+
+# Remote mode: the Stop button sets STOP, and CONFIRM_HOOK answers --safe questions in the browser.
+STOP = threading.Event()
+CONFIRM_HOOK = None
 
 # Third-party modules, loaded in load_runtime() so --help works without them.
 pyautogui = None
@@ -319,7 +341,7 @@ def _fold_args(obj):
             args = {}
     if not isinstance(args, dict):
         args = {}
-    for key in ("x", "y", "text", "key", "keys", "name", "amount", "seconds", "message"):
+    for key in ("x", "y", "text", "key", "keys", "name", "url", "amount", "seconds", "message"):
         if key in obj and key not in args:
             args[key] = obj[key]
     if isinstance(args.get("keys"), str):
@@ -348,10 +370,16 @@ def parse(text):
             continue
         action = action.strip().lower().replace("-", "_").replace(" ", "_")
         action = ACTION_ALIASES.get(action, action)
+        args = _fold_args(obj)
+        if action == "open_url" and "url" not in args:
+            for key in ("address", "link", "website", "site", "name", "text"):
+                if isinstance(obj.get(key), str) or isinstance(args.get(key), str):
+                    args["url"] = args.get(key) if isinstance(args.get(key), str) else obj[key]
+                    break
         return {
             "thought": str(obj.get("thought") or obj.get("reason") or ""),
             "action": action,
-            "args": _fold_args(obj),
+            "args": args,
         }
     return None
 
@@ -393,6 +421,11 @@ def rejection_reason(data, img_w, img_h):
             return "hotkey needs a list of keys"
     if action in ("open_app", "close_app") and not str(args.get("name", "")).strip():
         return f"{action} needs a name"
+    if action == "open_url":
+        try:
+            normalize_url(args.get("url"))
+        except ValueError as exc:
+            return str(exc)
     if action == "scroll" and not _is_number(args.get("amount")):
         return "scroll amount must be a number"
     if action == "wait" and "seconds" in args and not _is_number(args.get("seconds")):
@@ -1159,6 +1192,32 @@ def _open_app(name):
     )
 
 
+def normalize_url(url):
+    """A web address the browser may open. Adds https:// and refuses file:, data: and the like."""
+    text = str(url or "").strip().strip("<>\"'")
+    if not text:
+        raise ValueError("open_url needs a url")
+    if any(ch.isspace() for ch in text):
+        raise ValueError(f"{text!r} is not a web address (it has spaces)")
+    if "://" not in text:
+        scheme = re.match(r"([A-Za-z][A-Za-z0-9+.-]*):(?!\d)", text)
+        if scheme:
+            raise ValueError(f"only http and https addresses can be opened, not {url!r}")
+        text = "https://" + text
+    parsed = urlparse(text)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"only http and https addresses can be opened, not {url!r}")
+    return text
+
+
+def open_url(url):
+    target = normalize_url(url)
+    if not webbrowser.open(target):
+        return f"ERROR: no web browser opened {target}"
+    time.sleep(OPEN_WAIT)
+    return f"opened {target} in the default browser"
+
+
 # ---------- hands ----------
 
 def paste(text):
@@ -1182,6 +1241,8 @@ def paste(text):
 def confirm(description):
     """Ask y/n. Anything other than y/yes — including an empty Enter — skips the action."""
     print(f"     [safe] {description}", flush=True)
+    if CONFIRM_HOOK is not None:
+        return bool(CONFIRM_HOOK(description))
     if not sys.stdin.isatty():
         print("     [safe] there is no terminal to answer in, so this action was skipped", flush=True)
         return False
@@ -1208,6 +1269,8 @@ def describe_action(action, args, img_w, img_h, bounds):
         return f"press {normalize_key(args.get('key'))}"
     if action == "hotkey":
         return "hotkey " + "+".join(hotkey_keys(args))
+    if action == "open_url":
+        return f"open {normalize_url(args.get('url'))} in the browser"
     return action
 
 
@@ -1216,6 +1279,8 @@ def execute(action, args, img_w, img_h, bounds):
         return open_app(args["name"])
     if action == "close_app":
         return close_app(args["name"])
+    if action == "open_url":
+        return open_url(args["url"])
     if action in CLICK_ACTIONS:
         x, y = map_click(args["x"], args["y"], img_w, img_h, bounds)
         if not on_screen(x, y, bounds):
@@ -1245,7 +1310,7 @@ def execute(action, args, img_w, img_h, bounds):
     if action == "wait":
         seconds = float(args.get("seconds", 1))
         seconds = max(0.0, min(30.0, seconds))
-        time.sleep(seconds)
+        STOP.wait(seconds)
         return f"waited {seconds:g}s"
     return f"unknown action {action!r}"
 
@@ -1415,11 +1480,22 @@ def _failsafe(exc):
 
 # ---------- main loop ----------
 
+class StopRequested(Exception):
+    """The Stop button in the browser remote was pressed."""
+
+
+def check_stop():
+    if STOP.is_set():
+        raise StopRequested()
+
+
 def run_task(goal):
+    STOP.clear()
     history = []
     print(f"\n[Jarvis] Goal: {goal}", flush=True)
     try:
         for step in range(1, CFG.max_steps + 1):
+            check_stop()
             try:
                 img, width, height, bounds = screenshot()
             except Exception as exc:
@@ -1435,6 +1511,7 @@ def run_task(goal):
             correction = None
             for attempt in range(1, CFG.json_retries + 2):
                 raw = ask_model(goal, history, img, width, height, correction)
+                check_stop()
                 decision, payload = attempt_decision(raw, attempt, CFG.json_retries, width, height)
                 if decision == "ok":
                     data = payload
@@ -1472,7 +1549,9 @@ def run_task(goal):
                 return
 
             if action in CONFIRM_ACTIONS and CFG.safe:
-                if not confirm(describe_action(action, args, width, height, bounds)):
+                approved = confirm(_describe(action, args, width, height, bounds))
+                check_stop()
+                if not approved:
                     result = "user declined this action; choose a different one"
                 else:
                     result = _run_action(action, args, width, height, bounds)
@@ -1484,8 +1563,12 @@ def run_task(goal):
             if len(history) >= 4 and len(set(history[-4:])) == 1:
                 print("[Jarvis] Stuck repeating the same action. Stopping.")
                 return
-            time.sleep(CFG.step_delay)
+            STOP.wait(CFG.step_delay)
+        check_stop()
         print("[Jarvis] Hit the step limit. Stopping.")
+    except StopRequested:
+        print("[Jarvis] Stopped.")
+        return
     except KeyboardInterrupt:
         print("\n[Jarvis] Stopped.")
         return
@@ -1509,6 +1592,13 @@ def run_task(goal):
         raise
 
 
+def _describe(action, args, width, height, bounds):
+    try:
+        return describe_action(action, args, width, height, bounds)
+    except (KeyError, ValueError, TypeError):
+        return f"{action} {_compact(args)}"
+
+
 def _run_action(action, args, width, height, bounds):
     try:
         return execute(action, args, width, height, bounds)
@@ -1518,6 +1608,777 @@ def _run_action(action, args, width, height, bounds):
         if _failsafe(exc):
             raise
         return f"ERROR: {exc}"
+
+
+# ---------- remote: chat with Jarvis from a browser or a phone ----------
+
+REMOTE_PORT_DEFAULT = 8765
+REMOTE_MAX_GOAL = 2000
+REMOTE_MAX_BODY = 64 * 1024
+REMOTE_LOG_LINES = 1500
+REMOTE_CONFIRM_TIMEOUT = 300
+REMOTE_POLL_SECONDS = 20
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{16,128}")
+
+
+def remote_token_path():
+    return os.path.join(os.path.expanduser("~"), ".jarvis-remote-token")
+
+
+def load_remote_token(rotate=False, path=None):
+    """The secret in the remote link. Kept between runs so a bookmark on the phone keeps working."""
+    path = path or remote_token_path()
+    if not rotate:
+        try:
+            with open(path, "r", encoding="ascii") as handle:
+                saved = handle.read().strip()
+            if _TOKEN_RE.fullmatch(saved):
+                return saved
+        except (OSError, UnicodeDecodeError):
+            pass
+    token = secrets.token_urlsafe(24)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="ascii") as handle:
+            handle.write(token + "\n")
+    except OSError as exc:
+        print(f"note: could not save the remote link ({exc}). It changes on the next start.")
+    return token
+
+
+def lan_addresses():
+    """This PC's address on the local network. The UDP connect sends nothing."""
+    found = []
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        probe.connect(("10.255.255.255", 1))
+        found.append(probe.getsockname()[0])
+    except OSError:
+        pass
+    finally:
+        probe.close()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            found.append(info[4][0])
+    except OSError:
+        pass
+    unique = []
+    for ip in found:
+        if ip and not ip.startswith("127.") and not ip.startswith("0.") and ip not in unique:
+            unique.append(ip)
+    return unique
+
+
+class RemoteControl:
+    """What the browser sees: the printed log, whether a goal is running, and a pending y/n."""
+
+    def __init__(self, token):
+        self.token = token
+        self.cond = threading.Condition()
+        self.lines = []
+        self.next_id = 1
+        self.partial = ""
+        self.version = 0
+        self.busy = False
+        self.goal = ""
+        self.pending = None
+        self.answer_value = None
+        self.question_id = 0
+        self.tasks = queue.Queue()
+        self.screen_lock = threading.Lock()
+
+    def check_token(self, given):
+        given = str(given or "")
+        return bool(given) and hmac.compare_digest(given.encode("utf-8"), self.token.encode("utf-8"))
+
+    # Everything Jarvis prints arrives here, a piece at a time.
+    def feed(self, text):
+        if not text:
+            return
+        with self.cond:
+            self.partial += text.replace("\r\n", "\n").replace("\r", "\n")
+            while "\n" in self.partial:
+                line, self.partial = self.partial.split("\n", 1)
+                self.lines.append((self.next_id, line))
+                self.next_id += 1
+            if len(self.lines) > REMOTE_LOG_LINES:
+                del self.lines[: len(self.lines) - REMOTE_LOG_LINES]
+            self.cond.notify_all()
+
+    def _changed(self):
+        self.version += 1
+        self.cond.notify_all()
+
+    def state(self):
+        with self.cond:
+            return {
+                "busy": self.busy,
+                "goal": self.goal,
+                "confirm": dict(self.pending) if self.pending else None,
+                "model": getattr(CFG, "model", ""),
+                "safe": bool(getattr(CFG, "safe", False)),
+                "host": socket.gethostname(),
+            }
+
+    def events(self, after, version, wait):
+        """Log lines newer than `after`. Waits up to `wait` seconds when nothing changed."""
+        with self.cond:
+            if wait > 0:
+                self.cond.wait_for(
+                    lambda: self.next_id - 1 > after or self.version != version,
+                    timeout=wait,
+                )
+            lines = [{"id": lid, "text": text} for lid, text in self.lines if lid > after]
+            return {"lines": lines, "last": self.next_id - 1, "v": self.version, "state": self.state()}
+
+    def submit(self, goal):
+        with self.cond:
+            if self.busy:
+                return False
+            self.busy = True
+            self.goal = goal
+            self._changed()
+        self.tasks.put(goal)
+        return True
+
+    def finish(self):
+        with self.cond:
+            self.busy = False
+            self.goal = ""
+            self.pending = None
+            self._changed()
+
+    def stop(self):
+        STOP.set()
+        with self.cond:
+            self._changed()
+
+    def ask(self, description):
+        """CONFIRM_HOOK for --safe: show Yes / No in the browser and wait for a tap."""
+        with self.cond:
+            self.question_id += 1
+            qid = self.question_id
+            self.pending = {"id": qid, "text": description}
+            self.answer_value = None
+            self._changed()
+            deadline = time.monotonic() + REMOTE_CONFIRM_TIMEOUT
+            while self.answer_value is None and not STOP.is_set():
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                self.cond.wait(min(left, 1.0))
+            answer = self.answer_value
+            self.pending = None
+            self._changed()
+        if answer is None:
+            print("     [safe] no answer from the browser, so this action was skipped", flush=True)
+        else:
+            print(f"     [safe] {'approved' if answer else 'declined'} in the browser", flush=True)
+        return bool(answer)
+
+    def answer(self, qid, approved):
+        with self.cond:
+            if not self.pending or self.pending.get("id") != qid:
+                return False
+            self.answer_value = bool(approved)
+            self._changed()
+            return True
+
+    def screen_jpeg(self, width=960):
+        with self.screen_lock:
+            shot = pyautogui.screenshot()
+        if shot.mode != "RGB":
+            shot = shot.convert("RGB")
+        if shot.size[0] > width:
+            height = max(1, int(round(shot.size[1] * width / float(shot.size[0]))))
+            shot = shot.resize((width, height), getattr(Image, "Resampling", Image).LANCZOS)
+        buf = io.BytesIO()
+        shot.save(buf, format="JPEG", quality=60)
+        return buf.getvalue()
+
+
+class _Tee:
+    """Print to the terminal as before, and copy every line to the browser."""
+
+    def __init__(self, stream, remote):
+        self.stream = stream
+        self.remote = remote
+
+    def write(self, text):
+        if self.stream is not None:
+            try:
+                self.stream.write(text)
+            except Exception:
+                pass
+        self.remote.feed(text)
+        return len(text)
+
+    def flush(self):
+        if self.stream is not None:
+            try:
+                self.stream.flush()
+            except Exception:
+                pass
+
+    def isatty(self):
+        return False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+class RemoteHandler(BaseHTTPRequestHandler):
+    server_version = "Jarvis"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):  # keep the terminal for Jarvis
+        return
+
+    @property
+    def remote(self):
+        return self.server.remote
+
+    def _send(self, status, body, content_type="application/json; charset=utf-8", extra=None):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        for key, value in (extra or {}).items():
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _authorized(self):
+        header = self.headers.get("Authorization", "")
+        if not header.startswith("Bearer "):
+            return False
+        return self.remote.check_token(header[len("Bearer "):].strip())
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        if url.path in ("/", "/index.html"):
+            csp = (
+                "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                "connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; "
+                "form-action 'none'; frame-ancestors 'none'"
+            )
+            return self._send(200, REMOTE_PAGE.encode("utf-8"), "text/html; charset=utf-8",
+                              {"Content-Security-Policy": csp})
+        if url.path == "/favicon.ico":
+            return self._send(204, b"", "image/x-icon")
+        if not url.path.startswith("/api/"):
+            return self._send(404, {"error": "not found"})
+        if not self._authorized():
+            return self._send(401, {"error": "wrong or missing link code"})
+        query = parse_qs(url.query)
+
+        def number(name, default):
+            try:
+                return int(query.get(name, [default])[0])
+            except (TypeError, ValueError):
+                return default
+
+        if url.path == "/api/events":
+            wait = max(0, min(REMOTE_POLL_SECONDS, number("wait", 0)))
+            return self._send(200, self.remote.events(number("after", 0), number("v", -1), wait))
+        if url.path == "/api/screen":
+            try:
+                return self._send(200, self.remote.screen_jpeg(), "image/jpeg")
+            except Exception as exc:
+                return self._send(503, {"error": f"could not capture the screen ({exc})"})
+        return self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        if not url.path.startswith("/api/"):
+            return self._send(404, {"error": "not found"})
+        if not self._authorized():
+            return self._send(401, {"error": "wrong or missing link code"})
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > REMOTE_MAX_BODY:
+            self.close_connection = True
+            return self._send(413, {"error": "request too large"})
+        raw = self.rfile.read(length) if length else b""
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, ValueError):
+            return self._send(400, {"error": "body must be JSON"})
+        if not isinstance(body, dict):
+            return self._send(400, {"error": "body must be a JSON object"})
+
+        if url.path == "/api/task":
+            goal = str(body.get("goal") or "").strip()
+            if not goal:
+                return self._send(400, {"error": "write what Jarvis should do"})
+            if len(goal) > REMOTE_MAX_GOAL:
+                return self._send(400, {"error": f"keep it under {REMOTE_MAX_GOAL} characters"})
+            if not self.remote.submit(goal):
+                return self._send(409, {"error": "Jarvis is still working. Stop it or wait."})
+            return self._send(202, {"ok": True})
+        if url.path == "/api/stop":
+            self.remote.stop()
+            return self._send(200, {"ok": True})
+        if url.path == "/api/confirm":
+            try:
+                qid = int(body.get("id"))
+            except (TypeError, ValueError):
+                return self._send(400, {"error": "id must be a number"})
+            if not self.remote.answer(qid, bool(body.get("approve"))):
+                return self._send(409, {"error": "that question is no longer open"})
+            return self._send(200, {"ok": True})
+        return self._send(404, {"error": "not found"})
+
+
+def remote_links(token, port, lan):
+    local = f"http://127.0.0.1:{port}/#token={token}"
+    phones = [f"http://{ip}:{port}/#token={token}" for ip in lan_addresses()] if lan else []
+    return local, phones
+
+
+def serve_remote(args):
+    """Run goals sent from a browser, one at a time, on the main thread."""
+    global CONFIRM_HOOK
+    token = load_remote_token(rotate=args.new_token)
+    remote = RemoteControl(token)
+    host = "0.0.0.0" if args.lan else "127.0.0.1"
+    port = args.port
+    try:
+        server = ThreadingHTTPServer((host, port), RemoteHandler)
+    except OSError as exc:
+        print(f"Can't start the remote on port {port} ({exc}). Is Jarvis already running? Try --port {port + 1}.")
+        return 1
+    server.daemon_threads = True
+    server.remote = remote
+    thread = threading.Thread(target=server.serve_forever, name="jarvis-remote", daemon=True)
+    thread.start()
+
+    original_stdout = sys.stdout
+    local, phones = remote_links(token, port, args.lan)
+    try:
+        banner(remote=True)
+        print("\nRemote is on. Open this link and type what Jarvis should do:")
+        print(f"  this PC:      {local}")
+        for link in phones:
+            print(f"  phone/tablet: {link}   (same Wi-Fi)")
+        if args.lan and not phones:
+            print("  phone/tablet: could not find this PC's Wi-Fi address. Use http://<this PC's IP>:"
+                  f"{port}/#token=...")
+        if not args.lan:
+            print("  From a phone: restart with  python jarvis.py --remote --lan")
+        print("Anyone with the link can control this computer. Keep it private.")
+        print("New link: --new-token.  Quit: Ctrl+C here.")
+        sys.stdout = _Tee(original_stdout, remote)
+        CONFIRM_HOOK = remote.ask
+        check_ollama()
+        print("[Jarvis] Ready for the next command.", flush=True)
+        if not args.no_browser:
+            try:
+                webbrowser.open(local)
+            except Exception:
+                pass
+        while True:
+            try:
+                goal = remote.tasks.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            try:
+                run_task(goal)
+            finally:
+                remote.finish()
+                print("[Jarvis] Ready for the next command.", flush=True)
+    except KeyboardInterrupt:
+        print("\nRemote stopped.")
+    finally:
+        CONFIRM_HOOK = None
+        sys.stdout = original_stdout
+        server.shutdown()
+        server.server_close()
+    return 0
+
+
+# The chat page the remote serves. Text from Jarvis is shown with textContent, never as HTML.
+REMOTE_PAGE = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0c0a">
+<title>Jarvis remote</title>
+<style>
+  :root {
+    --bg: #0e0c0a; --card: #1c1814; --card-2: #241f1a;
+    --line: rgba(244, 236, 220, 0.12); --line-strong: rgba(244, 236, 220, 0.22);
+    --text: #f4ecdc; --muted: #c4b8a6; --amber: #f0a202; --amber-ink: #2a1c04;
+    --teal: #8fd0b8; --coral: #e7a18f;
+    --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Cascadia Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+    font-size: 16px; line-height: 1.5; display: flex; flex-direction: column;
+  }
+  button, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  header {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--line); background: rgba(14, 12, 10, 0.94);
+  }
+  header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.02em; }
+  header .meta { color: var(--muted); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .grow { flex: 1; min-width: 0; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.65rem;
+    border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.8rem; white-space: nowrap;
+  }
+  .pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--muted); }
+  .pill.idle::before { background: var(--teal); }
+  .pill.busy::before { background: var(--amber); animation: pulse 1s infinite alternate; }
+  .pill.off::before { background: var(--coral); }
+  @keyframes pulse { to { opacity: 0.3; } }
+  .ghost {
+    background: transparent; border: 1px solid var(--line-strong); border-radius: 10px;
+    padding: 0.35rem 0.7rem; font-size: 0.85rem;
+  }
+  .ghost[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+  main { flex: 1; overflow-y: auto; padding: 1rem; }
+  .inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.35rem; }
+  .screen { max-width: 760px; margin: 0 auto 1rem; }
+  .screen img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .screen p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.8rem; }
+  .hello { color: var(--muted); text-align: center; padding: 2rem 0.5rem; }
+  .hello strong { color: var(--text); display: block; font-size: 1.2rem; margin-bottom: 0.3rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.9rem; }
+  .msg-user {
+    align-self: flex-end; max-width: 85%; background: var(--amber); color: var(--amber-ink);
+    border-radius: 16px 16px 4px 16px; padding: 0.55rem 0.9rem; margin: 0.9rem 0 0.3rem; white-space: pre-wrap; word-break: break-word;
+  }
+  .msg-log {
+    font-family: var(--mono); font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+    padding: 0 0.2rem;
+  }
+  .msg-step { color: var(--text); margin-top: 0.4rem; }
+  .msg-dim { opacity: 0.55; }
+  .msg-final {
+    align-self: flex-start; max-width: 85%; background: var(--card-2); border: 1px solid var(--line);
+    border-radius: 16px 16px 16px 4px; padding: 0.55rem 0.9rem; margin: 0.3rem 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .msg-final.ok { border-color: rgba(143, 208, 184, 0.5); }
+  .msg-final.bad { border-color: rgba(231, 161, 143, 0.55); }
+  .confirm {
+    max-width: 760px; margin: 0 auto 0.75rem; background: var(--card-2); border: 1px solid var(--amber);
+    border-radius: 14px; padding: 0.8rem 1rem;
+  }
+  .confirm p { margin: 0 0 0.6rem; }
+  .confirm .row { display: flex; gap: 0.5rem; }
+  footer {
+    border-top: 1px solid var(--line); padding: 0.75rem 1rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); background: rgba(14, 12, 10, 0.96);
+  }
+  form { max-width: 760px; margin: 0 auto; display: flex; gap: 0.5rem; align-items: flex-end; }
+  textarea {
+    flex: 1; resize: none; min-height: 2.9rem; max-height: 9rem; padding: 0.7rem 0.9rem; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line-strong);
+  }
+  .btn { border: 0; border-radius: 12px; padding: 0.7rem 1.1rem; font-weight: 600; min-height: 2.9rem; }
+  .btn-go { background: var(--amber); color: var(--amber-ink); }
+  .btn-stop { background: var(--coral); color: #2b120c; }
+  .btn-no { background: var(--card); border: 1px solid var(--line-strong); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .note { max-width: 760px; margin: 0.4rem auto 0; color: var(--muted); font-size: 0.78rem; min-height: 1em; }
+  .pair { max-width: 420px; margin: 3rem auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; }
+  .pair h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+  .pair p { color: var(--muted); margin: 0 0 1rem; font-size: 0.92rem; }
+  .pair input { width: 100%; padding: 0.65rem 0.8rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 0.85rem; margin-bottom: 0.75rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="grow">
+    <h1>Jarvis</h1>
+    <div class="meta" id="meta">connecting…</div>
+  </div>
+  <button class="ghost" id="screen-toggle" type="button" aria-pressed="false">Screen</button>
+  <span class="pill" id="status">…</span>
+</header>
+
+<section class="pair" id="pair" hidden>
+  <h2>Link this browser to Jarvis</h2>
+  <p>Open the link Jarvis printed in its terminal. It ends in <code>#token=…</code>. Or paste that link or just the code here.</p>
+  <input id="pair-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://…/#token=… or the code">
+  <button class="btn btn-go" id="pair-go" type="button">Connect</button>
+</section>
+
+<main id="main" hidden>
+  <div class="screen" id="screen" hidden>
+    <img id="screen-img" alt="The computer's screen">
+    <p id="screen-note">Updates every few seconds while this is open.</p>
+  </div>
+  <div class="inner" id="log" aria-live="polite">
+    <div class="hello" id="hello">
+      <strong>What should Jarvis do?</strong>
+      Jarvis looks at this computer's screen and clicks and types for you, one step at a time.
+      <div class="chips">
+        <button class="chip" type="button">Open claude.ai</button>
+        <button class="chip" type="button">Open Notepad and type hello</button>
+        <button class="chip" type="button">Open youtube.com and search for lofi music</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="footer" hidden>
+  <div class="confirm" id="confirm" hidden>
+    <p><strong>Jarvis asks:</strong> <span id="confirm-text"></span></p>
+    <div class="row">
+      <button class="btn btn-go" id="confirm-yes" type="button">Yes, do it</button>
+      <button class="btn btn-no" id="confirm-no" type="button">No</button>
+    </div>
+  </div>
+  <form id="form">
+    <textarea id="goal" rows="1" maxlength="2000" placeholder="Tell Jarvis what to do…" aria-label="Command for Jarvis"></textarea>
+    <button class="btn btn-go" id="send" type="submit">Send</button>
+    <button class="btn btn-stop" id="stop" type="button" hidden>Stop</button>
+  </form>
+  <p class="note" id="note"></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "jarvis-remote-token";
+  var token = "";
+  var after = 0, version = -1, state = null, online = false, polling = false;
+  var screenOn = false, screenTimer = null, screenUrl = "";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function readToken() {
+    var m = /(?:^|[#&])token=([A-Za-z0-9_-]{16,128})/.exec(location.hash || "");
+    if (m) {
+      try { localStorage.setItem(KEY, m[1]); } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+      return m[1];
+    }
+    try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { "Authorization": "Bearer " + token };
+    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+    return fetch(path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      cache: "no-store"
+    }).then(function (res) {
+      if (res.status === 401) { forget(); throw new Error("unauthorized"); }
+      return res;
+    });
+  }
+
+  function forget() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    token = "";
+    showPair("That link code did not work. Jarvis may have made a new one (--new-token).");
+  }
+
+  function showPair(msg) {
+    $("pair").hidden = false; $("main").hidden = true; $("footer").hidden = true;
+    if (msg) $("pair").querySelector("p").textContent = msg;
+    setStatus("off", "Not linked");
+  }
+
+  function showApp() {
+    $("pair").hidden = true; $("main").hidden = false; $("footer").hidden = false;
+  }
+
+  function setStatus(kind, text) {
+    var el = $("status");
+    el.className = "pill " + kind;
+    el.textContent = text;
+  }
+
+  function nearBottom() {
+    var m = $("main");
+    return m.scrollHeight - m.scrollTop - m.clientHeight < 120;
+  }
+
+  function addLine(text) {
+    var div = document.createElement("div");
+    var goal = /^\[Jarvis\] Goal: ([\s\S]*)$/.exec(text);
+    var done = /^\[Jarvis\] (Done|Gave up|Stopped|Hit the step limit|Stuck|Aborted|Can't reach|Could not)/.exec(text);
+    if (goal) {
+      div.className = "msg-user";
+      div.textContent = goal[1];
+      $("hello").hidden = true;
+    } else if (/^\[Jarvis\] Ready for the next command/.test(text)) {
+      return;
+    } else if (done) {
+      div.className = "msg-final " + (done[1] === "Done" ? "ok" : "bad");
+      div.textContent = text.replace(/^\[Jarvis\] /, "");
+    } else if (/^\[Jarvis\] /.test(text)) {
+      div.className = "msg-final bad";
+      div.textContent = text.replace(/^\[Jarvis\] /, "");
+    } else if (/^\[\d+\] /.test(text)) {
+      div.className = "msg-log msg-step";
+      div.textContent = text;
+    } else {
+      text = text.replace(/^\s+/, "");
+      if (!text) return;
+      div.className = /^(thinking with|still thinking|model replied|The first reply)/.test(text) ? "msg-log msg-dim" : "msg-log";
+      div.textContent = text;
+    }
+    $("log").appendChild(div);
+  }
+
+  function render() {
+    if (!state) return;
+    var busy = !!state.busy;
+    if (!online) setStatus("off", "Offline");
+    else setStatus(busy ? "busy" : "idle", busy ? "Working" : "Ready");
+    $("meta").textContent = (state.host || "") + (state.model ? " · " + state.model : "") + (state.safe ? " · asks first" : "");
+    $("send").hidden = busy;
+    $("stop").hidden = !busy;
+    $("send").disabled = !online;
+    var c = state.confirm;
+    $("confirm").hidden = !c;
+    if (c) {
+      $("confirm-text").textContent = c.text;
+      $("confirm").dataset.id = String(c.id);
+    }
+  }
+
+  function poll() {
+    if (polling || !token) return;
+    polling = true;
+    var first = version === -1;
+    api("/api/events?after=" + after + "&v=" + version + "&wait=" + (first ? 0 : 20))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var stick = nearBottom();
+        online = true;
+        if (data.last < after) { after = 0; }
+        (data.lines || []).forEach(function (line) { addLine(line.text); after = line.id; });
+        if (data.last > after) after = data.last;
+        version = data.v;
+        state = data.state;
+        render();
+        if (stick || first) $("main").scrollTop = $("main").scrollHeight;
+        polling = false;
+        poll();
+      })
+      .catch(function (err) {
+        polling = false;
+        if (!token) return;
+        online = false;
+        render();
+        setStatus("off", "Offline");
+        $("note").textContent = "Can't reach Jarvis. Is it still running on the computer? Retrying…";
+        setTimeout(function () { $("note").textContent = ""; poll(); }, 2500);
+      });
+  }
+
+  function send(goal) {
+    goal = (goal || "").trim();
+    if (!goal) return;
+    $("send").disabled = true;
+    api("/api/task", { method: "POST", body: { goal: goal } })
+      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+      .then(function (r) {
+        if (r.ok) { $("goal").value = ""; grow(); $("note").textContent = ""; }
+        else $("note").textContent = r.d.error || "Jarvis did not take that.";
+      })
+      .catch(function () { $("note").textContent = "Could not send. Check that Jarvis is running."; })
+      .then(function () { $("send").disabled = !online; });
+  }
+
+  function grow() {
+    var t = $("goal");
+    t.style.height = "auto";
+    t.style.height = Math.min(t.scrollHeight + 2, 144) + "px";
+  }
+
+  function refreshScreen() {
+    if (!screenOn) return;
+    api("/api/screen")
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (d) { throw new Error(d.error || "no screen"); });
+        return res.blob();
+      })
+      .then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        $("screen-img").src = url;
+        if (screenUrl) URL.revokeObjectURL(screenUrl);
+        screenUrl = url;
+        $("screen-note").textContent = "Updated " + new Date().toLocaleTimeString() + ". Refreshes every 3 seconds.";
+      })
+      .catch(function (err) { $("screen-note").textContent = String(err.message || err); })
+      .then(function () { if (screenOn) screenTimer = setTimeout(refreshScreen, 3000); });
+  }
+
+  $("screen-toggle").addEventListener("click", function () {
+    screenOn = !screenOn;
+    this.setAttribute("aria-pressed", String(screenOn));
+    $("screen").hidden = !screenOn;
+    clearTimeout(screenTimer);
+    if (screenOn) { $("main").scrollTop = 0; refreshScreen(); }
+  });
+
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); send($("goal").value); });
+  $("goal").addEventListener("input", grow);
+  $("goal").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(this.value); }
+  });
+  $("stop").addEventListener("click", function () {
+    api("/api/stop", { method: "POST", body: {} }).catch(function () {});
+    $("note").textContent = "Stopping after the current step. Moving the mouse into a screen corner stops it at once.";
+  });
+  function answer(ok) {
+    var id = Number($("confirm").dataset.id);
+    $("confirm").hidden = true;
+    api("/api/confirm", { method: "POST", body: { id: id, approve: ok } }).catch(function () {});
+  }
+  $("confirm-yes").addEventListener("click", function () { answer(true); });
+  $("confirm-no").addEventListener("click", function () { answer(false); });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip) {
+    chip.addEventListener("click", function () { send(chip.textContent); });
+  });
+  $("pair-go").addEventListener("click", function () {
+    var v = $("pair-input").value.trim();
+    var m = /token=([A-Za-z0-9_-]{16,128})/.exec(v) || /^([A-Za-z0-9_-]{16,128})$/.exec(v);
+    if (!m) { $("pair").querySelector("p").textContent = "That does not look like a Jarvis link or code."; return; }
+    try { localStorage.setItem(KEY, m[1]); } catch (e) {}
+    token = m[1];
+    showApp();
+    poll();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && token) poll();
+  });
+
+  token = readToken();
+  if (token) { showApp(); poll(); } else { showPair(); }
+})();
+</script>
+</body>
+</html>
+'''
 
 
 def print_presets():
@@ -1547,6 +2408,11 @@ def build_parser():
             "  JARVIS_JSON_RETRIES  extra tries for a bad reply (default 2), not counted as steps\n"
             "  JARVIS_IMG_WIDTH     screenshot width sent to the model (default 1024)\n"
             "  JARVIS_STEP_DELAY    pause after an action, in seconds\n"
+            "  JARVIS_PORT          port for --remote (default 8765)\n"
+            "\n"
+            "remote:\n"
+            "  python jarvis.py --remote         chat page on this PC\n"
+            "  python jarvis.py --remote --lan   also reachable from a phone on the same Wi-Fi\n"
         ),
     )
     parser.add_argument("goal", nargs="*", help="what to do (omit this to type commands at the jarvis> prompt)")
@@ -1556,10 +2422,20 @@ def build_parser():
     parser.add_argument("--timeout", type=float, help="seconds to wait for the model")
     parser.add_argument("--max-steps", type=int, help="maximum actions for one goal")
     parser.add_argument("--list-presets", action="store_true", help="show the model presets and exit")
+    remote = parser.add_argument_group("browser remote")
+    remote.add_argument("--remote", action="store_true",
+                        help="serve a chat page: type commands for Jarvis in a browser")
+    remote.add_argument("--lan", action="store_true",
+                        help="let phones and other devices on this network open the chat page (implies --remote)")
+    remote.add_argument("--port", type=int, help=f"port for the chat page (default {REMOTE_PORT_DEFAULT})")
+    remote.add_argument("--new-token", action="store_true",
+                        help="make a new secret link; old links stop working")
+    remote.add_argument("--no-browser", action="store_true",
+                        help="do not open the chat page on this PC")
     return parser
 
 
-def banner():
+def banner(remote=False):
     if CFG.preset:
         which = f"preset {CFG.preset}"
     else:
@@ -1569,7 +2445,8 @@ def banner():
     print(f"  model: {CFG.model}  ({which})")
     print(f"  timeout: {CFG.timeout:.0f}s    steps: {CFG.max_steps}    confirm before click/type: {confirm_state}")
     print("  emergency stop: throw the mouse into any screen corner")
-    print("Type a command, or 'quit'.  Model choices: python jarvis.py --list-presets")
+    if not remote:
+        print("Type a command, or 'quit'.  Model choices: python jarvis.py --list-presets")
 
 
 def main(argv=None):
@@ -1581,7 +2458,17 @@ def main(argv=None):
     CFG = resolve_config(args, os.environ)
     if CFG.warning:
         print(CFG.warning)
+    if (args.remote or args.lan) and args.goal:
+        print("--remote takes commands from the browser. Leave the goal off the command line.")
+        return 2
     load_runtime()
+    if args.remote or args.lan:
+        if args.port is None:
+            args.port = env_number(os.environ, "JARVIS_PORT", REMOTE_PORT_DEFAULT, int)
+        if not 1 <= args.port <= 65535:
+            print(f"--port must be between 1 and 65535, not {args.port}.")
+            return 2
+        return serve_remote(args)
     check_ollama()
     goal = " ".join(args.goal).strip()
     if goal:
