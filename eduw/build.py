@@ -20,6 +20,9 @@ APPS = [
     ("PriceHunt", "Price comparison", "https://pricehunt.knoel99-morcik.workers.dev",
      "Type any real product and pick your country. PriceHunt works out exactly which product you mean and lists the shops selling it, cheapest first, with prices in US dollars.",
      "Shoppers who want the best price before they buy."),
+    ("WayNow", "Maps & directions", "https://xxnoelw.github.io/waynow/",
+     "A free map of every road, restaurant and shop. See where you are and which way your phone points, find places nearby, and get walking or driving directions with spoken turn-by-turn guidance.",
+     "Anyone finding their way on foot or by car, at home or abroad."),
 ]
 
 PLANS = [
@@ -81,7 +84,7 @@ apps = "".join(f"""<div class="card"><span class="tag">{html.escape(tag)}</span>
 <a class="go" href="{url}" rel="noopener">Open {name} →</a></div>""" for name, tag, url, what, who in APPS)
 
 faq = [
-    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow and PriceHunt, with more on the way. The apps themselves are free to use."),
+    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt and WayNow, with more on the way. The apps themselves are free to use."),
     ("What do memberships give me?", "Members get discounts on every EDUW subscription, early access to new websites and features, and extra member features across the EDUW apps. Max and Ultra also unlock Max-only websites. Benefits apply while your subscription is active."),
     ("How do I cancel?", "Use the “manage subscription” link in your receipt email, or contact us. You keep your benefits until the end of the month you already paid for, and you won't be charged again."),
     ("Who handles my payment?", "Payments are processed by Paddle.com, our online reseller and Merchant of Record. Paddle charges your card or PayPal, adds the right tax for your country and sends your receipt and invoice. We never see your card details."),
@@ -92,7 +95,7 @@ faq_html = "".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape
 page("index.html", "EDUW: simple apps for school, teams and life", f"""
 <header class="hero"><div class="wrap">
 <h1>Simple apps for <em>school, teams and life</em></h1>
-<p>EDUW brings together FirmaDesk, SubStop, OraNow and PriceHunt: free tools that organize your company, your subscriptions, your timetable and your shopping. Join a membership to get more out of all of them.</p>
+<p>EDUW brings together FirmaDesk, SubStop, OraNow, PriceHunt and WayNow: free tools that organize your company, your subscriptions, your timetable, your shopping and your trips. Join a membership to get more out of all of them.</p>
 <div class="btns"><a class="btn" href="#apps">Explore the apps</a><a class="btn ghost" href="pricing.html">See memberships</a></div>
 </div></header>
 <section id="apps"><div class="wrap"><h2>The EDUW apps</h2><p class="lead">Each app does one job well. All of them work in your browser, on your phone or computer.</p>
@@ -102,7 +105,7 @@ page("index.html", "EDUW: simple apps for school, teams and life", f"""
 <section id="faq"><div class="wrap"><h2>Questions</h2>{faq_html}</div></section>
 <section id="contact"><div class="wrap"><h2>Contact</h2>
 <p class="lead">Questions about EDUW, a membership or an order? Contact us via {contact_html()}. We usually reply within 2 business days.</p></div></section>
-""", "EDUW: FirmaDesk, SubStop, OraNow and PriceHunt. Simple apps for school, teams and life, with Plus, Max and Ultra memberships.")
+""", "EDUW: FirmaDesk, SubStop, OraNow, PriceHunt and WayNow. Simple apps for school, teams and life, with Plus, Max and Ultra memberships.")
 
 # ---------- Pricing ----------
 page("pricing.html", "Pricing · EDUW", f"""
@@ -120,7 +123,7 @@ def legal(filename, title, body):
 
 C = contact_html()
 legal("terms.html", "Terms of Service", f"""
-<p>These terms apply to the EDUW websites (FirmaDesk, SubStop, OraNow, PriceHunt and future EDUW sites) and to EDUW memberships (“we”, “us”). By using the websites or buying a membership, you agree to these terms.</p>
+<p>These terms apply to the EDUW websites (FirmaDesk, SubStop, OraNow, PriceHunt, WayNow and future EDUW sites) and to EDUW memberships (“we”, “us”). By using the websites or buying a membership, you agree to these terms.</p>
 <h2>1. Purchases and payment</h2>{RESELLER}
 <p>Prices are shown on our <a href="pricing.html">pricing page</a> in US dollars. Taxes are calculated and collected by Paddle where applicable.</p>
 <h2>2. Subscriptions</h2>
@@ -129,7 +132,7 @@ If we change a membership price, we will tell you in advance, and you can cancel
 <h2>3. Membership benefits</h2>
 <p>Membership benefits (discounts on EDUW subscriptions, early access, extra features and Max-only websites) apply while your subscription is active and only to EDUW websites and services. Discounts apply to EDUW's own subscriptions and cannot be combined with other offers unless we say so. We may add, change or retire individual features and websites over time; if a change significantly reduces what your plan includes, you may cancel and request a refund for the current month.</p>
 <h2>4. Free apps</h2>
-<p>The EDUW apps can be used for free. We work to keep them available and accurate, but information they show (for example prices in PriceHunt or bell times in OraNow) may be incomplete or out of date; always check important details at the source.</p>
+<p>The EDUW apps can be used for free. We work to keep them available and accurate, but information they show (for example prices in PriceHunt, directions in WayNow or bell times in OraNow) may be incomplete or out of date; always check important details at the source.</p>
 <h2>5. Acceptable use</h2>
 <p>Don't misuse our services: no illegal activity, no attempts to break, overload or scrape our systems, and no sharing or reselling of paid membership access.</p>
 <h2>6. Liability</h2>
@@ -145,6 +148,7 @@ legal("privacy.html", "Privacy Policy", f"""
 <ul>
 <li><strong>Membership purchases:</strong> your email address, the plan you bought, the amount and the date. Card numbers, PayPal details and billing address are collected and processed by our reseller Paddle.com, not by us; see <a href="https://www.paddle.com/legal/privacy" rel="noopener">Paddle's privacy policy</a>.</li>
 <li><strong>App data:</strong> several EDUW apps (such as SubStop and OraNow) keep your data in your own browser by default. If you turn on an optional account or sync, the data you sync is stored so it can appear on your other devices.</li>
+<li><strong>Location (WayNow):</strong> WayNow uses your phone's location and compass only on your device, to show where you are and plan routes. Your location is never saved. To plan a route, the start and end points are sent to the routing service; searches and place details are sent to OpenStreetMap-based services (Photon, Nominatim).</li>
 <li><strong>Technical data:</strong> basic logs (such as IP address and browser type) kept by our hosting providers for security and reliability.</li>
 </ul>
 <h2>Why we use it</h2>
