@@ -252,7 +252,7 @@ function onPosition(pos) {
   meEl.classList.remove('stale');
   drawAccuracy();
   updateHeading();
-  if (first && (S.mode === 'wait' || (S.mode === 'shown' && !map.getBounds().contains(c)))) {
+  if (first && (S.mode === 'wait' || (S.mode === 'shown' && !S.keepView && !map.getBounds().contains(c)))) {
     if (S.helpOpen) closeSheet();
     setMode('follow');
     S.flyingUntil = Date.now() + 1400;
@@ -394,12 +394,21 @@ function setStyle(s) {
   syncMenu();
 }
 
-// If the user already allowed location before, show it right away (no prompt).
-if (navigator.permissions && window.isSecureContext && 'geolocation' in navigator) {
-  navigator.permissions.query({ name: 'geolocation' }).then((p) => {
-    if (p.state === 'granted') { setMode('wait'); startWatch(); startCompass(false); }
-  }).catch(() => {});
+// Find the user as soon as the page opens. The first time, the browser asks for permission.
+function autoLocate() {
+  if (!window.isSecureContext || !('geolocation' in navigator)) return;
+  const go = () => {
+    // A shared place link stays on that place; the blue dot still appears.
+    if (/[#&]p=/.test(location.hash)) { S.keepView = true; setMode('shown'); }
+    else { setMode('wait'); toast(t('loc.wait'), 4000); }
+    startWatch();
+    startCompass(false);
+  };
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state !== 'denied') go(); }).catch(go);
+  } else go();
 }
+autoLocate();
 
 // ---------- Search ----------
 const q = $('q'), results = $('results');
