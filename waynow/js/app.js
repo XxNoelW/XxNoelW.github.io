@@ -165,6 +165,7 @@ $('grab').onclick = () => { sheet.classList.toggle('small'); sheetResized(); };
 $('sheetBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
+  if (b.tagName === 'A') e.preventDefault();
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
   else if (act === 'walk' || act === 'drive') planRoute(act, S.place);
@@ -175,6 +176,10 @@ $('sheetBody').addEventListener('click', (e) => {
   else if (act === 'pick') pickResult(S.catList[+b.dataset.i]);
   else if (act === 'rerun') runCategory(S.cat, true);
   else if (act === 'retryloc') { closeSheet(); locate(); }
+  else if (act === 'pickstart') pickStart();
+  else if (act === 'usemyloc') { S.from = null; if (S.route) planRoute(S.route.mode, S.route.dest); }
+  else if (act === 'lochelp') locationHelp(S.locDenied ? 'denied' : 'fail', true);
+  else if (act === 'backroute') { if (S.route) renderRoute(); }
 });
 
 // ---------- Location ----------
@@ -189,44 +194,64 @@ function startWatch(restart = false) {
   if (!('geolocation' in navigator)) { locationHelp('none'); return false; }
   if (!window.isSecureContext) { locationHelp('insecure'); return false; }
   if (S.watchId != null && !restart) return true;
-  if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
+  stopWatch();
   S.locErrors = 0;
-  S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-  navigator.geolocation.getCurrentPosition((pos) => { if (!S.me) onPosition(pos); }, () => {}, { enableHighAccuracy: false, maximumAge: 600000, timeout: 15000 });
+  S.locDenied = false;
+  // One request at a time: iPhones can show the permission question twice, or refuse, when two overlap.
+  // First a quick rough position, then keep watching with GPS.
+  const run = (S.locRun = (S.locRun || 0) + 1);
+  S.watchId = 'pending';
+  const begin = () => {
+    if (run !== S.locRun || S.watchId !== 'pending') return;
+    S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  };
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { if (run !== S.locRun) return; onPosition(pos); begin(); },
+    (err) => { if (run !== S.locRun) return; if (err.code === 1) onPositionError(err); else begin(); },
+    { enableHighAccuracy: false, maximumAge: 600000, timeout: 12000 },
+  );
   return true;
+}
+
+function stopWatch() {
+  if (typeof S.watchId === 'number') navigator.geolocation.clearWatch(S.watchId);
+  S.watchId = null;
+  S.locRun = (S.locRun || 0) + 1;
 }
 
 function onPositionError(err) {
   if (err.code === 1) {
-    if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
-    S.watchId = null;
+    stopWatch();
     setMode('off');
+    S.locDenied = true;
+    const planning = S.waiters.length > 0 || (S.route && !S.route.data);
     S.waiters.splice(0).forEach((w) => w(null));
-    locationHelp('denied');
+    if (!planning) locationHelp('denied'); // while planning a route, the route card explains it
     return;
   }
   if (S.me) return; // we already have a position; GPS will catch up
   S.locErrors = (S.locErrors || 0) + 1;
   if (S.locErrors === 1) {
     // GPS gave up (often indoors): keep trying with the rough, network-based location.
-    if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
+    if (typeof S.watchId === 'number') navigator.geolocation.clearWatch(S.watchId);
     S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
     return;
   }
-  if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
-  S.watchId = null;
+  stopWatch();
   setMode('off');
+  const planning = S.waiters.length > 0 || (S.route && !S.route.data);
   S.waiters.splice(0).forEach((w) => w(null));
-  locationHelp('fail');
+  if (!planning) locationHelp('fail');
 }
 
 // Explains, step by step, how to turn location on for this page.
-function locationHelp(kind) {
+function locationHelp(kind, fromRoute = false) {
   if (S.nav) { toast(t(kind === 'denied' ? 'loc.denied' : 'loc.fail'), 6000); return; }
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua);
-  const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|wv\)|GSA\//.test(ua);
+  // In-app browsers: Facebook/Instagram/etc., Android web views, and iPhone apps whose browser is not Safari.
+  const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|wv\)|GSA\//.test(ua) || (ios && !/Safari\//.test(ua));
   const title = { denied: t('loc.denied.title'), fail: t('loc.fail.title'), insecure: t('loc.insecure'), none: t('loc.none') }[kind] || t('loc.fail.title');
   const steps = [];
   if (inApp) steps.push(t('loc.step.inapp'));
@@ -236,10 +261,11 @@ function locationHelp(kind) {
     else steps.push(t('loc.step.pc'));
   }
   if (kind === 'fail') steps.push(t('loc.step.outside'));
-  S.place = null;
+  if (!fromRoute) S.place = null;
   $('toast').hidden = true;
   openSheet(`<h2>📍 ${esc(title)}</h2>${steps.length ? `<ol class="help">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-    <button class="btn primary wide" data-act="retryloc">${esc(t('loc.retry'))}</button>`);
+    <button class="btn primary wide" data-act="${fromRoute && S.route ? 'usemyloc' : 'retryloc'}">${esc(t('loc.retry'))}</button>
+    ${fromRoute && S.route ? `<button class="btn wide" data-act="backroute">← ${esc(S.route.dest.name)}</button>` : ''}`);
   S.helpOpen = true;
 }
 
@@ -675,7 +701,21 @@ function clearCategory(keepSheet) {
 // ---------- Places ----------
 const POI_LAYERS = () => map.getStyle().layers.filter((l) => l['source-layer'] === 'poi' || l.id.startsWith('poi')).map((l) => l.id);
 
+function pickStart() {
+  S.picking = true;
+  sheet.classList.add('small');
+  sheetResized();
+  toast(t('route.pickhint'), 8000);
+}
+
 map.on('click', (e) => {
+  if (S.picking && S.route) {
+    S.picking = false;
+    $('toast').hidden = true;
+    S.from = { name: t('route.mapstart'), c: [e.lngLat.lng, e.lngLat.lat] };
+    planRoute(S.route.mode, S.route.dest);
+    return;
+  }
   if (S.nav || S.longPressed) { S.longPressed = false; return; }
   const feats = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: POI_LAYERS() });
   const f = feats.find((x) => x.properties && x.properties.name);
@@ -828,13 +868,18 @@ function openFromHash() {
 // ---------- Routes ----------
 async function planRoute(mode, dest) {
   if (!dest) return;
+  if (!S.route || S.route.dest !== dest) S.from = null; // a new destination starts from "my location" again
   S.route = { mode, dest, data: null };
   renderRoute();
-  const me = await whenLocated();
-  if (!S.route || S.route.dest !== dest || S.route.mode !== mode) return;
-  if (!me) { S.route.error = t('loc.fail'); renderRoute(); return; }
+  let from = S.from ? S.from.c : null;
+  if (!from) {
+    const me = await whenLocated(15000);
+    if (!S.route || S.route.dest !== dest || S.route.mode !== mode) return;
+    if (!me) { S.route.needStart = true; renderRoute(); return; }
+    from = me.c;
+  }
   try {
-    const data = await fetchRoute(mode, me.c, dest.c);
+    const data = await fetchRoute(mode, from, dest.c);
     if (!S.route || S.route.dest !== dest || S.route.mode !== mode) return;
     setRouteData(data);
     renderRoute();
@@ -904,15 +949,23 @@ function renderRoute() {
   const modes = `<div class="modes"><button data-act="mode" data-mode="walk" aria-pressed="${r.mode === 'walk'}">🚶 ${esc(t('walk'))}</button><button data-act="mode" data-mode="drive" aria-pressed="${r.mode === 'drive'}">🚗 ${esc(t('drive'))}</button></div>`;
   const head = `<h2>${esc(r.dest.name)}</h2>${modes}`;
   if (r.error) { openSheet(`${head}<p class="err">${esc(r.error)}</p><button class="btn" data-act="back">← ${esc(r.dest.name)}</button>`); return; }
-  if (!r.data) { openSheet(`${head}<p class="loading">${esc(S.me ? t('route.loading') : t('route.needloc'))}</p>`); return; }
+  if (r.needStart && !r.data) {
+    openSheet(`${head}<p class="err">${esc(t(S.locDenied ? 'route.noloc.denied' : 'route.noloc'))}</p>
+      <button class="btn primary wide" data-act="pickstart">📍 ${esc(t('route.pickstart'))}</button>
+      <div class="btns" style="margin-top:8px"><button class="btn" data-act="usemyloc">${esc(t('loc.retry'))}</button><button class="btn" data-act="lochelp">${esc(t('route.howloc'))}</button></div>`);
+    return;
+  }
+  if (!r.data) { openSheet(`${head}<p class="loading">${esc(S.me || S.from ? t('route.loading') : t('route.needloc'))}</p>`); return; }
   const d = r.data;
   const arrive = new Date(Date.now() + d.duration * 1000);
   const far = r.mode === 'walk' && d.distance > 15000 ? `<p class="small muted">${esc(t('route.far'))}</p>` : '';
   const steps = r.steps.map((s) => `<li><span class="arrow">${arrowSvg(s)}</span><span>${esc(instruction(s, settings.lang))}</span><span class="dist">${s.distance > 0 ? esc(dist(s.distance)) : ''}</span></li>`).join('');
   openSheet(`${head}
     <div class="route-sum"><strong>${esc(dur(d.duration))}</strong><span>${esc(dist(d.distance))}</span><span class="muted">${esc(t('route.arrive', clock(arrive)))}</span></div>
-    <p class="from">${esc(t('route.from'))}</p>${far}
-    <button class="btn primary wide" data-act="start">▶ ${esc(t('route.start'))}</button>
+    <p class="from">${S.from
+      ? `${esc(t('route.frommap'))} · <a href="#" data-act="usemyloc">${esc(t('route.usemyloc'))}</a>`
+      : `${esc(t('route.from'))} · <a href="#" data-act="pickstart">${esc(t('route.pickstart'))}</a>`}</p>${far}
+    ${S.from ? `<p class="small muted">${esc(t('route.nolive'))}</p>` : `<button class="btn primary wide" data-act="start">▶ ${esc(t('route.start'))}</button>`}
     <details><summary class="small muted" style="margin-top:10px;cursor:pointer">${esc(t('route.steps'))}</summary><ol class="steps">${steps}</ol></details>`);
 }
 
