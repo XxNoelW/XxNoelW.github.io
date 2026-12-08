@@ -141,6 +141,7 @@ function toast(msg, ms = 3200) {
 // ---------- Bottom sheet ----------
 const sheet = $('sheet');
 function openSheet(html) {
+  S.helpOpen = false;
   $('sheetBody').innerHTML = `<button class="icon-btn close-sheet" data-act="close" aria-label="${esc(t('close'))}">✕</button>${html}`;
   sheet.hidden = false;
   sheet.classList.remove('small');
@@ -173,6 +174,7 @@ $('sheetBody').addEventListener('click', (e) => {
   else if (act === 'back') { clearRoute(); renderPlace(); }
   else if (act === 'pick') pickResult(S.catList[+b.dataset.i]);
   else if (act === 'rerun') runCategory(S.cat, true);
+  else if (act === 'retryloc') { closeSheet(); locate(); }
 });
 
 // ---------- Location ----------
@@ -181,11 +183,16 @@ function setMode(mode) {
   $('locBtn').dataset.mode = mode;
 }
 
-function startWatch() {
-  if (S.watchId != null) return true;
-  if (!('geolocation' in navigator)) { toast(t('loc.fail')); return false; }
-  if (!window.isSecureContext) { toast(t('loc.insecure')); return false; }
-  S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 25000 });
+// Starts (or, with restart, starts again) watching the location. Exact GPS first; a quick rough
+// position (Wi-Fi / mobile network) is asked for at the same time so the map can jump there at once.
+function startWatch(restart = false) {
+  if (!('geolocation' in navigator)) { locationHelp('none'); return false; }
+  if (!window.isSecureContext) { locationHelp('insecure'); return false; }
+  if (S.watchId != null && !restart) return true;
+  if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
+  S.locErrors = 0;
+  S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  navigator.geolocation.getCurrentPosition((pos) => { if (!S.me) onPosition(pos); }, () => {}, { enableHighAccuracy: false, maximumAge: 600000, timeout: 15000 });
   return true;
 }
 
@@ -194,13 +201,46 @@ function onPositionError(err) {
     if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
     S.watchId = null;
     setMode('off');
-    toast(t('loc.denied'), 6000);
     S.waiters.splice(0).forEach((w) => w(null));
-  } else if (!S.me) {
-    toast(t('loc.fail'), 5000);
-    if (S.mode === 'wait') setMode('off');
-    S.waiters.splice(0).forEach((w) => w(null));
+    locationHelp('denied');
+    return;
   }
+  if (S.me) return; // we already have a position; GPS will catch up
+  S.locErrors = (S.locErrors || 0) + 1;
+  if (S.locErrors === 1) {
+    // GPS gave up (often indoors): keep trying with the rough, network-based location.
+    if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
+    S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
+    return;
+  }
+  if (S.watchId != null) navigator.geolocation.clearWatch(S.watchId);
+  S.watchId = null;
+  setMode('off');
+  S.waiters.splice(0).forEach((w) => w(null));
+  locationHelp('fail');
+}
+
+// Explains, step by step, how to turn location on for this page.
+function locationHelp(kind) {
+  if (S.nav) { toast(t(kind === 'denied' ? 'loc.denied' : 'loc.fail'), 6000); return; }
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|wv\)|GSA\//.test(ua);
+  const title = { denied: t('loc.denied.title'), fail: t('loc.fail.title'), insecure: t('loc.insecure'), none: t('loc.none') }[kind] || t('loc.fail.title');
+  const steps = [];
+  if (inApp) steps.push(t('loc.step.inapp'));
+  if (kind === 'denied' || kind === 'fail') {
+    if (ios) steps.push(t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'));
+    else if (android) steps.push(t('loc.step.and1'), t('loc.step.and2'));
+    else steps.push(t('loc.step.pc'));
+  }
+  if (kind === 'fail') steps.push(t('loc.step.outside'));
+  S.place = null;
+  $('toast').hidden = true;
+  openSheet(`<h2>📍 ${esc(title)}</h2>${steps.length ? `<ol class="help">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    <button class="btn primary wide" data-act="retryloc">${esc(t('loc.retry'))}</button>`);
+  S.helpOpen = true;
 }
 
 function onPosition(pos) {
@@ -212,9 +252,13 @@ function onPosition(pos) {
   meEl.classList.remove('stale');
   drawAccuracy();
   updateHeading();
-  if (first && S.mode === 'wait') {
+  if (first && (S.mode === 'wait' || (S.mode === 'shown' && !map.getBounds().contains(c)))) {
+    if (S.helpOpen) closeSheet();
     setMode('follow');
+    S.flyingUntil = Date.now() + 1400;
     map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 16), duration: 1200 });
+  } else if (Date.now() < (S.flyingUntil || 0)) {
+    // let the first jump to the user finish
   } else if (S.mode === 'follow' && !S.nav) {
     map.easeTo({ center: c, duration: 600 });
   } else if (S.mode === 'compass' && !S.nav) {
@@ -303,14 +347,23 @@ function updateHeading() {
   }
 }
 
+function locate() {
+  startCompass(true, true);
+  if (S.me && Date.now() - S.me.time < 120000) {
+    startWatch();
+    setMode('follow');
+    map.flyTo({ center: S.me.c, zoom: Math.max(map.getZoom(), 16) });
+    return;
+  }
+  // No (fresh) position yet: ask again from scratch, so a stuck or failed attempt never blocks this.
+  if (!startWatch(true)) return;
+  setMode('wait');
+  toast(t('loc.wait'), 6000);
+}
+
 $('locBtn').onclick = async () => {
-  if (S.mode === 'off') {
-    if (!startWatch()) return;
-    startCompass(true);
-    if (S.me) { setMode('follow'); map.flyTo({ center: S.me.c, zoom: Math.max(map.getZoom(), 16) }); }
-    else { setMode('wait'); toast(t('loc.wait')); }
-  } else if (S.mode === 'wait') {
-    // still waiting
+  if (S.mode === 'off' || S.mode === 'wait' || !S.me) {
+    locate();
   } else if (S.mode === 'shown') {
     if (S.nav) return recenterNav();
     setMode('follow');
@@ -344,7 +397,7 @@ function setStyle(s) {
 // If the user already allowed location before, show it right away (no prompt).
 if (navigator.permissions && window.isSecureContext && 'geolocation' in navigator) {
   navigator.permissions.query({ name: 'geolocation' }).then((p) => {
-    if (p.state === 'granted') { setMode(settings.view ? 'shown' : 'wait'); startWatch(); startCompass(false); }
+    if (p.state === 'granted') { setMode('wait'); startWatch(); startCompass(false); }
   }).catch(() => {});
 }
 
@@ -400,6 +453,42 @@ function matchCategories(text) {
   return CATEGORIES.filter((c) => [c.en, c.hu, c.id, ...c.sub].some((w) => w.toLowerCase().startsWith(s) || s.startsWith(w.toLowerCase().replace(/s$/, ''))));
 }
 
+// fetch() with a time limit, so a slow or broken service never leaves the page waiting forever.
+async function fetchJson(url, ms = 8000, outer) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  const stop = () => ctl.abort();
+  if (outer) outer.addEventListener('abort', stop);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+    if (outer) outer.removeEventListener('abort', stop);
+  }
+}
+
+async function nominatimTurn() {
+  const wait = 1100 - (Date.now() - lastNominatim);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastNominatim = Date.now();
+}
+
+function nominatimToPlace(r) {
+  const a = r.address || {};
+  const kind = r.type;
+  const label = r.category === 'place' || r.category === 'boundary' || r.category === 'highway' || r.category === 'building' ? '' : placeLabel(kind, settings.lang);
+  const bb = (r.boundingbox || []).map(Number);
+  return {
+    name: r.name || String(r.display_name || '').split(',')[0],
+    c: [+r.lon, +r.lat], kind, key: r.category, label,
+    address: [[a.road, a.house_number].filter(Boolean).join(' '), [a.postcode, a.city || a.town || a.village].filter(Boolean).join(' '), a.country].filter(Boolean).join(', '),
+    osm: r.osm_type && r.osm_id ? r.osm_type[0].toUpperCase() + r.osm_id : null,
+    extent: bb.length === 4 ? [bb[2], bb[1], bb[3], bb[0]] : undefined,
+  };
+}
+
 async function runSearch(text) {
   if (searchCtl) searchCtl.abort();
   if (text.length < 2) { results.hidden = true; searchItems = []; return; }
@@ -407,18 +496,27 @@ async function runSearch(text) {
   searchCtl = new AbortController();
   const [lon, lat] = biasPoint();
   const lang = settings.lang === 'en' ? 'en' : 'default';
-  let feats = [];
+  const ctl = searchCtl;
+  let places = [];
   let failed = false;
   try {
     const url = `${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=8&lang=${lang}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
-    const r = await fetch(url, { signal: searchCtl.signal });
-    if (!r.ok) throw new Error(r.status);
-    feats = (await r.json()).features || [];
-  } catch (err) {
-    if (err.name === 'AbortError') return;
-    failed = true;
+    places = ((await fetchJson(url, 6000, ctl.signal)).features || []).map(photonToPlace);
+  } catch {
+    if (ctl.signal.aborted) return;
+    // Photon is down or slow: ask Nominatim instead (at most once a second).
+    try {
+      await nominatimTurn();
+      if (ctl.signal.aborted) return;
+      const box = [lon - 1, lat + 1, lon + 1, lat - 1].map((x) => x.toFixed(4)).join(',');
+      const url = `${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=8&addressdetails=1&accept-language=${settings.lang}&viewbox=${box}`;
+      places = (await fetchJson(url, 8000, ctl.signal)).map(nominatimToPlace);
+    } catch {
+      if (ctl.signal.aborted) return;
+      failed = true;
+    }
   }
-  searchItems = [...cats, ...feats.map(photonToPlace)];
+  searchItems = [...cats, ...places];
   renderResults(failed);
 }
 
@@ -652,25 +750,31 @@ async function loadDetails(place) {
   try {
     if (!place.address) {
       // Address from Photon's reverse lookup.
-      const r = await fetch(`${PHOTON}/reverse?lat=${place.c[1]}&lon=${place.c[0]}&limit=1&lang=${settings.lang === 'en' ? 'en' : 'default'}`);
-      const f = r.ok ? (await r.json()).features?.[0] : null;
+      let f = null;
+      try {
+        f = (await fetchJson(`${PHOTON}/reverse?lat=${place.c[1]}&lon=${place.c[0]}&limit=1&lang=${settings.lang === 'en' ? 'en' : 'default'}`, 6000)).features?.[0] || null;
+      } catch {
+        await nominatimTurn();
+        const r = await fetchJson(`${NOMINATIM}/reverse?lat=${place.c[1]}&lon=${place.c[0]}&format=jsonv2&addressdetails=1&accept-language=${settings.lang}`, 8000).catch(() => null);
+        if (r && r.address) {
+          const a = r.address;
+          f = { properties: { name: r.name, street: a.road, housenumber: a.house_number, postcode: a.postcode, city: a.city || a.town || a.village, country: a.country } };
+        }
+      }
       if (f && S.place === place) {
         place.address = photonAddress(f.properties);
         if (place.pin && f.properties.name) place.name = f.properties.name;
         else if (place.pin && f.properties.street) place.name = [f.properties.street, f.properties.housenumber].filter(Boolean).join(' ');
-        renderPlace();
+        if (!S.route && !S.nav) renderPlace();
       }
     }
     if (place.osm && !place.pin) {
       let data = detailCache.get(place.osm);
       if (!data) {
         // Nominatim allows one request a second.
-        const wait = 1100 - (Date.now() - lastNominatim);
-        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        await nominatimTurn();
         if (S.place !== place) return;
-        lastNominatim = Date.now();
-        const r = await fetch(`${NOMINATIM}/lookup?osm_ids=${place.osm}&format=jsonv2&extratags=1&addressdetails=1&accept-language=${settings.lang}`);
-        data = r.ok ? (await r.json())[0] : null;
+        data = (await fetchJson(`${NOMINATIM}/lookup?osm_ids=${place.osm}&format=jsonv2&extratags=1&addressdetails=1&accept-language=${settings.lang}`, 8000))[0] || null;
         detailCache.set(place.osm, data || null);
       }
       if (!data || S.place !== place) return;
@@ -686,7 +790,7 @@ async function loadDetails(place) {
         place.address = [[a.road, a.house_number].filter(Boolean).join(' '), [a.postcode, a.city || a.town || a.village].filter(Boolean).join(' '), a.country].filter(Boolean).join(', ');
       }
       if (!place.label && data.type) place.label = placeLabel(data.type, settings.lang);
-      if (!S.route) renderPlace();
+      if (!S.route && !S.nav) renderPlace();
     }
   } catch { /* details are optional */ }
 }
@@ -734,9 +838,7 @@ async function planRoute(mode, dest) {
 
 async function fetchRoute(mode, from, to) {
   const url = `${ROUTER[mode]}${from[0].toFixed(6)},${from[1].toFixed(6)};${to[0].toFixed(6)},${to[1].toFixed(6)}?overview=full&geometries=geojson&steps=true`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(r.status);
-  const j = await r.json();
+  const j = await fetchJson(url, 20000);
   if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.code || 'NoRoute');
   return j.routes[0];
 }
