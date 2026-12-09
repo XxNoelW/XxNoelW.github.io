@@ -72,14 +72,6 @@
     });
   }
 
-  function register(email, password) {
-    return request("POST", "/api/register", { email: email, password: password }, null);
-  }
-
-  function login(email, password) {
-    return request("POST", "/api/login", { email: email, password: password }, null);
-  }
-
   function logout(token) {
     return request("POST", "/api/logout", null, token);
   }
@@ -147,8 +139,6 @@
     load: load,
     save: save,
     clear: clear,
-    register: register,
-    login: login,
     logout: logout,
     me: me
   };

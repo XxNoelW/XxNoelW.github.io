@@ -211,11 +211,6 @@ body[data-page="app"] .wrap { width: min(880px, calc(100% - 32px)); }
 .btn-primary:hover { background: var(--green-deep); }
 .btn-ghost { border-color: var(--line); background: rgba(255, 253, 248, 0.7); }
 .btn-ghost:hover { background: #fff; }
-.btn-eduw { width: 100%; background: var(--ink); color: #fff; margin-bottom: 12px; }
-.btn-eduw:hover { opacity: 0.9; }
-.btn-eduw:disabled { opacity: 0.6; cursor: wait; }
-.auth-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem; margin: 4px 0 14px; }
-.auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 0.92rem; }
 .btn-danger { color: var(--red); }
 .btn-danger-solid { background: var(--red); color: #fff; }

@@ -8,8 +8,6 @@
   var editingId = null;
   var deleteId = null;
   var toastTimer = 0;
-  var authMode = "login";
-  var authPending = false;
   var proSuccessVisible = false;
 
   function t(key, vars) {
@@ -518,7 +516,6 @@
     });
     showProSuccess();
     renderAccount();
-    renderAuthDialog();
     if (document.body.dataset.page === "app") {
       updatePermButton();
       updateDateLabel();
@@ -600,33 +597,6 @@
     return t("auth.failed");
   }
 
-  function showAuthError(code) {
-    var node = document.getElementById("authError");
-    if (!node) return;
-    node.hidden = false;
-    node.dataset.code = code;
-    node.textContent = authMessage(code);
-    var passwordField = code === "password_too_short" || code === "password_too_long" || code === "invalid_credentials";
-    var field = document.getElementById(passwordField ? "authPassword" : "authEmail");
-    if (field) field.focus();
-  }
-
-  function renderAuthDialog() {
-    var title = document.getElementById("authTitle");
-    if (!title) return;
-    var register = authMode === "register";
-    title.textContent = t(register ? "auth.registerTitle" : "auth.loginTitle");
-    var submit = document.getElementById("authSubmit");
-    submit.textContent = t(authPending ? "auth.working" : register ? "auth.submitRegister" : "auth.submitLogin");
-    submit.disabled = authPending;
-    var switcher = document.getElementById("authSwitch");
-    switcher.disabled = authPending;
-    switcher.textContent = t(register ? "auth.switchToLogin" : "auth.switchToRegister");
-    document.getElementById("authPassword").setAttribute("autocomplete", register ? "new-password" : "current-password");
-    var err = document.getElementById("authError");
-    if (err && !err.hidden && err.dataset.code) err.textContent = authMessage(err.dataset.code);
-  }
-
   function renderAccount() {
     if (!Auth) return;
     var session = Auth.load();
@@ -683,51 +653,6 @@
     });
   }
 
-  function openAuth(mode) {
-    authMode = mode === "register" ? "register" : "login";
-    var err = document.getElementById("authError");
-    err.hidden = true;
-    err.dataset.code = "";
-    renderAuthDialog();
-    var dialog = document.getElementById("authDialog");
-    if (!dialog.open) dialog.showModal();
-    document.getElementById("authEmail").focus();
-  }
-
-  function onAuthSubmit(event) {
-    event.preventDefault();
-    if (authPending || !Auth) return;
-    var email = document.getElementById("authEmail").value.trim();
-    var password = document.getElementById("authPassword").value;
-    if (!Logic.isEmail(email)) {
-      showAuthError("invalid_email");
-      return;
-    }
-    if (password.length < 8) {
-      showAuthError("password_too_short");
-      return;
-    }
-    if (password.length > 200) {
-      showAuthError("password_too_long");
-      return;
-    }
-    authPending = true;
-    renderAuthDialog();
-    var action = authMode === "register" ? Auth.register : Auth.login;
-    action(email, password).then(function (result) {
-      Auth.save({ token: result.token, email: result.email });
-      document.getElementById("authPassword").value = "";
-      document.getElementById("authDialog").close();
-      renderAccount();
-      showToast(t(authMode === "register" ? "auth.registered" : "auth.loggedIn"));
-    }).catch(function (err) {
-      showAuthError(err && err.code ? err.code : "failed");
-    }).then(function () {
-      authPending = false;
-      renderAuthDialog();
-    });
-  }
-
   function onLogout() {
     if (!Auth) return;
     var session = Auth.load();
@@ -752,38 +677,21 @@
     });
   }
 
+  // Sign-in is EDUW only: one account for every EDUW site.
   function bindAuth() {
     var open = document.getElementById("authOpen");
-    var dialog = document.getElementById("authDialog");
-    if (!open || !dialog) return;
-    open.addEventListener("click", function () { openAuth("login"); });
-    var register = document.getElementById("registerOpen");
-    if (register) register.addEventListener("click", function () { openAuth("register"); });
-    document.getElementById("authClose").addEventListener("click", function () { dialog.close(); });
-    document.getElementById("authSwitch").addEventListener("click", function () {
-      authMode = authMode === "register" ? "login" : "register";
-      var err = document.getElementById("authError");
-      err.hidden = true;
-      err.dataset.code = "";
-      renderAuthDialog();
-    });
-    document.getElementById("authForm").addEventListener("submit", onAuthSubmit);
-    var eduw = document.getElementById("eduwLogin");
-    if (eduw) eduw.addEventListener("click", function () {
-      eduw.disabled = true;
+    if (!open) return;
+    open.addEventListener("click", function () {
+      if (!Auth) return;
+      open.disabled = true;
       Auth.eduwStart().catch(function () {
-        eduw.disabled = false;
-        showAuthError("eduw_failed");
+        open.disabled = false;
+        showToast(authMessage("eduw_failed"));
       });
     });
     // Coming back with the browser's Back button: make the button usable again.
-    window.addEventListener("pageshow", function () { if (eduw) eduw.disabled = false; });
+    window.addEventListener("pageshow", function () { open.disabled = false; });
     document.getElementById("logoutBtn").addEventListener("click", onLogout);
-    bindBackdrop(dialog);
-    dialog.addEventListener("close", function () {
-      document.getElementById("authPassword").value = "";
-      authPending = false;
-    });
     window.addEventListener("storage", function (event) {
       if (Auth && event.key === Auth.STORAGE_KEY) renderAccount();
     });

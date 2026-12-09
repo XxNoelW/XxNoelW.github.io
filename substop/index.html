@@ -61,8 +61,7 @@
         <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
       </div>
       <div class="account">
-        <button type="button" class="btn btn-ghost btn-sm" id="authOpen" data-i18n="auth.open">Belépés</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="registerOpen" data-i18n="auth.register">Regisztráció</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="authOpen" data-i18n="auth.open">Belépés EDUW-fiókkal</button>
         <span class="account-email" id="accountEmail" hidden></span>
         <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" hidden data-i18n="auth.logout">Kijelentkezés</button>
       </div>
@@ -217,31 +216,6 @@
 <noscript>
   <p class="noscript wrap" data-i18n="noscript.landing">A nyelvváltóhoz és az app mentéséhez JavaScript kell. A szöveg enélkül is olvasható.</p>
 </noscript>
-<dialog id="authDialog" aria-labelledby="authTitle">
-  <form id="authForm" class="dialog-body" novalidate autocomplete="on">
-    <div class="dialog-head">
-      <h2 id="authTitle">Belépés</h2>
-      <button type="button" class="icon-btn" id="authClose" data-i18n-aria="form.close" aria-label="Bezárás">×</button>
-    </div>
-    <p id="authError" class="form-error" role="alert" hidden></p>
-    <button type="button" class="btn btn-eduw" id="eduwLogin" data-i18n="auth.eduw">Belépés EDUW-fiókkal</button>
-    <p class="hint" data-i18n="auth.eduwHint">Egy fiók az összes EDUW-oldalhoz.</p>
-    <p class="auth-or" data-i18n="auth.or">vagy</p>
-    <label class="field" for="authEmail">
-      <span data-i18n="auth.email">E-mail</span>
-      <input id="authEmail" name="email" type="email" maxlength="120" autocomplete="username" required>
-    </label>
-    <label class="field" for="authPassword">
-      <span data-i18n="auth.password">Jelszó</span>
-      <input id="authPassword" name="password" type="password" maxlength="200" autocomplete="current-password" required>
-    </label>
-    <p class="hint" data-i18n="auth.passwordHint">Legalább 8 karakter.</p>
-    <div class="dialog-actions">
-      <button type="button" class="btn btn-ghost" id="authSwitch">Nincs még fiókod? Regisztráció</button>
-      <button type="submit" class="btn btn-primary" id="authSubmit">Belépés</button>
-    </div>
-  </form>
-</dialog>
 <p id="toast" class="toast" role="status" hidden></p>
 <script src="js/logic.js"></script>
 <script src="js/i18n.js"></script>

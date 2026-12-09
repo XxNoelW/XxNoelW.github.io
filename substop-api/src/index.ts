@@ -1,18 +1,9 @@
-import {
-  LOGIN_SUBJECT,
-  REGISTER_SUBJECT,
-  loginBody,
-  registerBody,
-  sendInboxEmail,
-} from "./email.ts";
-import { hashPassword, newSessionToken, sha256Hex, verifyPassword } from "./password.ts";
+import { newSessionToken, sha256Hex } from "./password.ts";
 
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_ATTEMPTS = 10;
 const BODY_LIMIT = 4096;
-const DUMMY_SALT = "00000000000000000000000000000000";
-const DUMMY_HASH = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 
 const ALLOWED_ORIGINS = new Set([
   "https://xxnoelw.github.io",
@@ -32,6 +23,7 @@ const MESSAGES: Record<string, string> = {
   not_found: "Nincs ilyen végpont.",
   body_too_large: "A kérés túl nagy.",
   internal_error: "Váratlan hiba történt.",
+  use_eduw: "A SubStopba most EDUW-fiókkal lehet belépni.",
   eduw_failed: "Az EDUW-belépés nem sikerült. Próbáld újra.",
   eduw_unverified: "Előbb erősítsd meg az e-mail-címed az EDUW-fiókodban.",
 };
@@ -48,15 +40,6 @@ class ApiError extends Error {
     this.headers = headers ?? new Headers();
   }
 }
-
-type Credentials = { email: string; password: string };
-
-type UserRow = {
-  id: string;
-  email: string;
-  password_hash: string;
-  password_salt: string;
-};
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -81,17 +64,11 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function route(request: Request, env: Env, ctx: ExecutionContext, path: string): Promise<Response> {
-  if (path === "/api/register") {
-    if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
-    return register(request, env, ctx);
-  }
-  if (path === "/api/login") {
-    if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
-    return login(request, env, ctx);
-  }
+  // Sign-up and log-in now happen only with EDUW Account (one account for every EDUW site).
+  if (path === "/api/register" || path === "/api/login") throw new ApiError(410, "use_eduw");
   if (path === "/api/eduw-login") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
-    return eduwLogin(request, env, ctx);
+    return eduwLogin(request, env);
   }
   if (path === "/api/logout") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
@@ -99,81 +76,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, path: st
   }
   if (path === "/api/me") {
     if (request.method !== "GET") throw new ApiError(405, "method_not_allowed");
-    return me(request, env);
+    return me(request, env, ctx);
   }
   throw new ApiError(404, "not_found");
-}
-
-async function register(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const credentials = await readCredentials(request);
-  await consumeRateLimit(env, "register", request, credentials.email);
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE email_normalized = ?")
-    .bind(credentials.email)
-    .first<{ id: string }>();
-  if (existing) throw new ApiError(409, "email_taken");
-
-  const { hashHex, saltHex } = await hashPassword(credentials.password);
-  const now = Date.now();
-  const userId = crypto.randomUUID();
-  const token = newSessionToken();
-  const tokenHash = await sha256Hex(token);
-  try {
-    await env.DB.batch([
-      env.DB.prepare(
-        "INSERT INTO users (id, email, email_normalized, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      ).bind(userId, credentials.email, credentials.email, hashHex, saltHex, now),
-      env.DB.prepare(
-        "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
-      ).bind(crypto.randomUUID(), userId, tokenHash, now + SESSION_MS, now),
-    ]);
-  } catch (error) {
-    if (isUniqueViolation(error)) throw new ApiError(409, "email_taken");
-    throw error;
-  }
-
-  ctx.waitUntil(deliverEmail(env, {
-    kind: "registration",
-    to: credentials.email,
-    subject: REGISTER_SUBJECT,
-    text: registerBody(),
-  }));
-  console.log(JSON.stringify({ message: "register ok" }));
-  return json({ token, email: credentials.email }, 201, request);
-}
-
-async function login(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const credentials = await readCredentials(request);
-  await consumeRateLimit(env, "login", request, credentials.email);
-  const user = await env.DB.prepare(
-    "SELECT id, email, password_hash, password_salt FROM users WHERE email_normalized = ?",
-  ).bind(credentials.email).first<UserRow>();
-
-  const passwordOk = await verifyPassword(
-    credentials.password,
-    user ? user.password_salt : DUMMY_SALT,
-    user ? user.password_hash : DUMMY_HASH,
-  );
-  if (!user || !passwordOk) throw new ApiError(401, "invalid_credentials");
-
-  const now = Date.now();
-  const token = newSessionToken();
-  const tokenHash = await sha256Hex(token);
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(user.id, now),
-    env.DB.prepare(
-      "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
-    ).bind(crypto.randomUUID(), user.id, tokenHash, now + SESSION_MS, now),
-  ]);
-
-  const userAgent = request.headers.get("User-Agent");
-  ctx.waitUntil(deliverEmail(env, {
-    kind: "login",
-    to: user.email,
-    subject: LOGIN_SUBJECT,
-    text: loginBody(new Date(now), userAgent),
-  }));
-  console.log(JSON.stringify({ message: "login ok" }));
-  return json({ token, email: user.email }, 200, request);
 }
 
 // The only addresses EDUW may send people back to for SubStop.
@@ -184,7 +89,7 @@ type EduwAccount = { id: string; email: string; email_verified: boolean; name: s
 // "Continue with EDUW": the browser brings a one-time code from the EDUW Account
 // page; we swap it (with the PKCE verifier) for the person's details, then sign
 // them in to SubStop with a normal SubStop session.
-async function eduwLogin(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+async function eduwLogin(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   if (!body || typeof body !== "object") throw new ApiError(400, "invalid_json");
   const { code, code_verifier: verifier, redirect_uri: redirectUri } = body as Record<string, unknown>;
@@ -195,20 +100,14 @@ async function eduwLogin(request: Request, env: Env, ctx: ExecutionContext): Pro
   }
   await consumeRateLimit(env, "eduw", request, "-");
 
-  const res = await env.PAYHUB.fetch("https://payhub.internal/oauth/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ client_id: "substop", code, code_verifier: verifier, redirect_uri: redirectUri }),
-  });
-  const data = await res.json().catch(() => null) as { account?: EduwAccount } | null;
+  const data = await env.ACCOUNTS.exchange({ client_id: "substop", code, code_verifier: verifier, redirect_uri: redirectUri });
   const account = data?.account;
-  if (!res.ok || !account || typeof account.id !== "string") throw new ApiError(401, "eduw_failed");
+  if (!account || typeof account.id !== "string") throw new ApiError(401, "eduw_failed");
   const email = normalizeEmail(account.email);
   if (!email) throw new ApiError(401, "eduw_failed");
   if (!account.email_verified) throw new ApiError(403, "eduw_unverified");
 
   const now = Date.now();
-  let isNew = false;
   let user = await env.DB.prepare("SELECT id, email FROM users WHERE eduw_id = ?").bind(account.id).first<{ id: string; email: string }>();
   if (!user) {
     // Same (verified) email already has a SubStop account: link them, keep its data.
@@ -229,7 +128,6 @@ async function eduwLogin(request: Request, env: Env, ctx: ExecutionContext): Pro
         throw error;
       }
       user = { id, email };
-      isNew = true;
     }
   }
 
@@ -240,9 +138,6 @@ async function eduwLogin(request: Request, env: Env, ctx: ExecutionContext): Pro
       "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(crypto.randomUUID(), user.id, await sha256Hex(token), now + SESSION_MS, now),
   ]);
-  ctx.waitUntil(deliverEmail(env, isNew
-    ? { kind: "registration", to: user.email, subject: REGISTER_SUBJECT, text: registerBody() }
-    : { kind: "login", to: user.email, subject: LOGIN_SUBJECT, text: loginBody(new Date(now), request.headers.get("User-Agent")) }));
   console.log(JSON.stringify({ message: "eduw login ok" }));
   return json({ token, email: user.email }, 200, request);
 }
@@ -255,48 +150,23 @@ async function logout(request: Request, env: Env): Promise<Response> {
   return empty(204, request);
 }
 
-async function me(request: Request, env: Env): Promise<Response> {
+async function me(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const token = bearerToken(request);
   if (!token) throw new ApiError(401, "unauthorized");
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `SELECT users.email AS email, sessions.expires_at AS expires_at
+    `SELECT users.email AS email, users.eduw_id AS eduw_id, sessions.expires_at AS expires_at
      FROM sessions JOIN users ON users.id = sessions.user_id
      WHERE sessions.token_hash = ?`,
-  ).bind(tokenHash).first<{ email: string; expires_at: number }>();
+  ).bind(tokenHash).first<{ email: string; eduw_id: string | null; expires_at: number }>();
   const now = Date.now();
   if (!row || row.expires_at <= now) {
     if (row) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
     throw new ApiError(401, "unauthorized");
   }
+  // Counts as a visit on the PayHub Accounts tab (same visit within 30 minutes).
+  if (row.eduw_id) ctx.waitUntil(env.ACCOUNTS.seen(row.eduw_id, "substop").catch(() => {}));
   return json({ email: row.email }, 200, request);
-}
-
-async function deliverEmail(
-  env: Env,
-  message: { to: string; subject: string; text: string; kind: "registration" | "login" },
-): Promise<void> {
-  try {
-    await sendInboxEmail(env.MAILER, message);
-  } catch (error) {
-    console.error(JSON.stringify({
-      message: "email send failed",
-      kind: message.kind,
-      error: error instanceof Error ? error.message : String(error),
-    }));
-  }
-}
-
-async function readCredentials(request: Request): Promise<Credentials> {
-  const body = await readJson(request);
-  if (!body || typeof body !== "object") throw new ApiError(400, "invalid_json");
-  const record = body as Record<string, unknown>;
-  const email = normalizeEmail(record.email);
-  if (!email) throw new ApiError(400, "invalid_email");
-  if (typeof record.password !== "string") throw new ApiError(400, "password_too_short");
-  if (record.password.length < 8) throw new ApiError(400, "password_too_short");
-  if (record.password.length > 200) throw new ApiError(400, "password_too_long");
-  return { email, password: record.password };
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -331,7 +201,7 @@ function clientIp(request: Request): string {
   return "local";
 }
 
-async function consumeRateLimit(env: Env, action: "login" | "register" | "eduw", request: Request, email: string): Promise<void> {
+async function consumeRateLimit(env: Env, action: "eduw", request: Request, email: string): Promise<void> {
   const now = Date.now();
   const bucket = await sha256Hex(`${action}|${clientIp(request)}|${email}`);
   const windowStartLimit = now - RATE_WINDOW_MS;
