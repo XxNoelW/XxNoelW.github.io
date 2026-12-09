@@ -205,11 +205,16 @@ function startWatch(restart = false) {
     if (run !== S.locRun || S.watchId !== 'pending') return;
     S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   };
+  S.locAskedAt = Date.now();
+  // No time limit on this first request: Safari counts the time the "Allow" question is on screen,
+  // so a limit could fail just because the user took a moment to answer.
   navigator.geolocation.getCurrentPosition(
     (pos) => { if (run !== S.locRun) return; onPosition(pos); begin(); },
-    (err) => { if (run !== S.locRun) return; if (err.code === 1) onPositionError(err); else begin(); },
-    { enableHighAccuracy: false, maximumAge: 600000, timeout: 12000 },
+    (err) => { if (run !== S.locRun) return; if (err.code === 1) onPositionError(err); else { noteError(err); begin(); } },
+    { enableHighAccuracy: false, maximumAge: 600000 },
   );
+  clearTimeout(S.slowTimer);
+  S.slowTimer = setTimeout(() => { if (run === S.locRun && !S.me && S.watchId != null) toast(t('loc.slow'), 6000); }, 25000);
   return true;
 }
 
@@ -219,7 +224,12 @@ function stopWatch() {
   S.locRun = (S.locRun || 0) + 1;
 }
 
+function noteError(err) {
+  S.locErr = { code: err.code, msg: String(err.message || '').slice(0, 120), after: Math.round((Date.now() - (S.locAskedAt || Date.now())) / 1000) };
+}
+
 function onPositionError(err) {
+  noteError(err);
   if (err.code === 1) {
     stopWatch();
     setMode('off');
@@ -252,11 +262,11 @@ function locationHelp(kind, fromRoute = false) {
   const android = /Android/.test(ua);
   // In-app browsers: Facebook/Instagram/etc., Android web views, and iPhone apps whose browser is not Safari.
   const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|wv\)|GSA\//.test(ua) || (ios && !/Safari\//.test(ua));
-  const title = { denied: t('loc.denied.title'), fail: t('loc.fail.title'), insecure: t('loc.insecure'), none: t('loc.none') }[kind] || t('loc.fail.title');
+  const title = { denied: t(ios ? 'loc.denied.ios' : 'loc.denied.title'), fail: t('loc.fail.title'), insecure: t('loc.insecure'), none: t('loc.none') }[kind] || t('loc.fail.title');
   const steps = [];
   if (inApp) steps.push(t('loc.step.inapp'));
   if (kind === 'denied' || kind === 'fail') {
-    if (ios) steps.push(t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'));
+    if (ios) steps.push(t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'), t('loc.step.ios4'));
     else if (android) steps.push(t('loc.step.and1'), t('loc.step.and2'));
     else steps.push(t('loc.step.pc'));
   }
@@ -265,7 +275,8 @@ function locationHelp(kind, fromRoute = false) {
   $('toast').hidden = true;
   openSheet(`<h2>📍 ${esc(title)}</h2>${steps.length ? `<ol class="help">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
     <button class="btn primary wide" data-act="${fromRoute && S.route ? 'usemyloc' : 'retryloc'}">${esc(t('loc.retry'))}</button>
-    ${fromRoute && S.route ? `<button class="btn wide" data-act="backroute">← ${esc(S.route.dest.name)}</button>` : ''}`);
+    ${fromRoute && S.route ? `<button class="btn wide" data-act="backroute">← ${esc(S.route.dest.name)}</button>` : ''}
+    ${S.locErr ? `<p class="small muted" style="margin-top:12px">${esc(t('loc.details'))}: ${esc(['', 'PERMISSION_DENIED', 'POSITION_UNAVAILABLE', 'TIMEOUT'][S.locErr.code] || S.locErr.code)} · ${S.locErr.after}s${S.locErr.msg ? ' · ' + esc(S.locErr.msg) : ''}</p>` : ''}`);
   S.helpOpen = true;
 }
 
