@@ -91,7 +91,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, path: st
   }
   if (path === "/api/eduw-login") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
-    return eduwLogin(request, env);
+    return eduwLogin(request, env, ctx);
   }
   if (path === "/api/logout") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
@@ -184,7 +184,7 @@ type EduwAccount = { id: string; email: string; email_verified: boolean; name: s
 // "Continue with EDUW": the browser brings a one-time code from the EDUW Account
 // page; we swap it (with the PKCE verifier) for the person's details, then sign
 // them in to SubStop with a normal SubStop session.
-async function eduwLogin(request: Request, env: Env): Promise<Response> {
+async function eduwLogin(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body = await readJson(request);
   if (!body || typeof body !== "object") throw new ApiError(400, "invalid_json");
   const { code, code_verifier: verifier, redirect_uri: redirectUri } = body as Record<string, unknown>;
@@ -208,6 +208,7 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
   if (!account.email_verified) throw new ApiError(403, "eduw_unverified");
 
   const now = Date.now();
+  let isNew = false;
   let user = await env.DB.prepare("SELECT id, email FROM users WHERE eduw_id = ?").bind(account.id).first<{ id: string; email: string }>();
   if (!user) {
     // Same (verified) email already has a SubStop account: link them, keep its data.
@@ -228,6 +229,7 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
         throw error;
       }
       user = { id, email };
+      isNew = true;
     }
   }
 
@@ -238,6 +240,9 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
       "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
     ).bind(crypto.randomUUID(), user.id, await sha256Hex(token), now + SESSION_MS, now),
   ]);
+  ctx.waitUntil(deliverEmail(env, isNew
+    ? { kind: "registration", to: user.email, subject: REGISTER_SUBJECT, text: registerBody() }
+    : { kind: "login", to: user.email, subject: LOGIN_SUBJECT, text: loginBody(new Date(now), request.headers.get("User-Agent")) }));
   console.log(JSON.stringify({ message: "eduw login ok" }));
   return json({ token, email: user.email }, 200, request);
 }
@@ -272,7 +277,7 @@ async function deliverEmail(
   message: { to: string; subject: string; text: string; kind: "registration" | "login" },
 ): Promise<void> {
   try {
-    await sendInboxEmail(env.AGENTMAIL_API_KEY, message);
+    await sendInboxEmail(env.MAILER, message);
   } catch (error) {
     console.error(JSON.stringify({
       message: "email send failed",

@@ -1,14 +1,16 @@
-export const AGENTMAIL_INBOX = "substop.customerservice@agentmail.to";
+export const REGISTER_SUBJECT = "Welcome to SubStop – thank you for choosing us!";
+export const LOGIN_SUBJECT = "New device signed in to your SubStop account";
 
-export const REGISTER_SUBJECT = "Thanks for choosing SubStop!";
-export const LOGIN_SUBJECT = "New sign-in to your SubStop account";
+const REGISTER_BODY = `Hi,
 
-const REGISTER_BODY = `Hi!
+Thank you for choosing SubStop! Your account is ready to use.
 
-Thanks for signing up and choosing SubStop! If you have any questions, just reply to this email.
+We hope you will enjoy keeping track of your subscriptions with us, and that SubStop helps you stop paying for the ones you no longer need.
 
-Cheers,
-the SubStop team
+If you have any questions or ideas, simply reply to this email. We are always happy to help.
+
+Warm regards,
+SubStop Customer Service
 `;
 
 export function registerBody(): string {
@@ -57,51 +59,42 @@ function osName(ua: string): string {
 
 export function loginBody(now: Date, userAgent: string | null): string {
   const line = `${budapestStamp(now)} ${deviceSummary(userAgent)}`;
-  return `Hi!
+  return `Hi,
 
-We noticed a new sign-in to your account. Welcome on your new device!
+A device has just signed in to your SubStop account.
 ${line}
 
-If this wasn't you, please change your password right away and contact us.
+If this was you, there is nothing you need to do. Welcome back!
 
-Cheers,
-the SubStop team
+If you don't recognise this sign-in, please change your password right away and reply to this email, so we can help keep your account safe.
+
+Warm regards,
+SubStop Customer Service
 `;
 }
 
+export type MailerBinding = {
+  send(message: { site: string; to: string; subject: string; text: string }): Promise<{ from: string }>;
+};
+
+// Emails go out from your AgentMail account through the payhub worker
+// ("SubStop Customer Service" inbox). SubStop itself holds no email key.
 export async function sendInboxEmail(
-  apiKey: string | undefined,
+  mailer: MailerBinding | undefined,
   message: { to: string; subject: string; text: string; kind: "registration" | "login" },
 ): Promise<void> {
-  if (!apiKey) {
-    console.log(JSON.stringify({
-      message: "AGENTMAIL_API_KEY unset, skipping email",
-      kind: message.kind,
-      subject: message.subject,
-    }));
+  if (!mailer) {
+    console.log(JSON.stringify({ message: "MAILER binding missing, skipping email", kind: message.kind }));
     return;
   }
-  const url = `https://api.agentmail.to/v0/inboxes/${encodeURIComponent(AGENTMAIL_INBOX)}/messages/send`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      to: [message.to],
-      subject: message.subject,
-      text: message.text,
-    }),
-  });
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
+  try {
+    const { from } = await mailer.send({ site: "substop", to: message.to, subject: message.subject, text: message.text });
+    console.log(JSON.stringify({ message: "email sent", kind: message.kind, from }));
+  } catch (error) {
     console.error(JSON.stringify({
-      message: "agentmail send failed",
+      message: "email send failed",
       kind: message.kind,
-      status: response.status,
-      detail,
+      error: error instanceof Error ? error.message : String(error),
     }));
   }
 }

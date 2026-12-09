@@ -1,40 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LOGIN_SUBJECT, REGISTER_SUBJECT, deviceSummary, loginBody, registerBody } from "./email.ts";
+import { LOGIN_SUBJECT, REGISTER_SUBJECT, deviceSummary, loginBody, registerBody, sendInboxEmail } from "./email.ts";
 
 const CHROME_WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 test("registration email text is exact", () => {
-  assert.equal(REGISTER_SUBJECT, "Thanks for choosing SubStop!");
-  assert.equal(registerBody(), `Hi!
+  assert.equal(REGISTER_SUBJECT, "Welcome to SubStop – thank you for choosing us!");
+  assert.equal(registerBody(), `Hi,
 
-Thanks for signing up and choosing SubStop! If you have any questions, just reply to this email.
+Thank you for choosing SubStop! Your account is ready to use.
 
-Cheers,
-the SubStop team
+We hope you will enjoy keeping track of your subscriptions with us, and that SubStop helps you stop paying for the ones you no longer need.
+
+If you have any questions or ideas, simply reply to this email. We are always happy to help.
+
+Warm regards,
+SubStop Customer Service
 `);
 });
 
-test("login email keeps the approved text and adds time plus device after the welcome", () => {
-  assert.equal(LOGIN_SUBJECT, "New sign-in to your SubStop account");
+test("new sign-in email is polite and adds time plus device", () => {
+  assert.equal(LOGIN_SUBJECT, "New device signed in to your SubStop account");
   const text = loginBody(new Date(Date.UTC(2026, 10, 7, 9, 36)), CHROME_WINDOWS);
   const lines = text.split("\n");
-  assert.deepEqual(lines.slice(0, 3), [
-    "Hi!",
-    "",
-    "We noticed a new sign-in to your account. Welcome on your new device!",
-  ]);
+  assert.deepEqual(lines.slice(0, 3), ["Hi,", "", "A device has just signed in to your SubStop account."]);
   assert.match(lines[3], /Europe\/Budapest/);
   assert.match(lines[3], /10:36/);
   assert.match(lines[3], /Device: Chrome, Windows\.$/);
   assert.deepEqual(lines.slice(4), [
     "",
-    "If this wasn't you, please change your password right away and contact us.",
+    "If this was you, there is nothing you need to do. Welcome back!",
     "",
-    "Cheers,",
-    "the SubStop team",
+    "If you don't recognise this sign-in, please change your password right away and reply to this email, so we can help keep your account safe.",
+    "",
+    "Warm regards,",
+    "SubStop Customer Service",
     "",
   ]);
+});
+
+test("emails go out through the payhub Mailer as site substop", async () => {
+  const sent: unknown[] = [];
+  await sendInboxEmail({ send: async (m) => { sent.push(m); return { from: "x" }; } }, { to: "a@b.co", subject: "S", text: "T", kind: "login" });
+  assert.deepEqual(sent, [{ site: "substop", to: "a@b.co", subject: "S", text: "T" }]);
+  await sendInboxEmail({ send: async () => { throw new Error("down"); } }, { to: "a@b.co", subject: "S", text: "T", kind: "login" });
 });
 
 test("device summary reads a short browser and OS", () => {

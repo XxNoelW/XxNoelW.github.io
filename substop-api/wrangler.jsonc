@@ -19,7 +19,9 @@
   // EDUW Account lives in the "payhub" worker. SubStop's server asks it
   // directly (no public internet hop) to turn a sign-in code into a person.
   "services": [
-    { "binding": "PAYHUB", "service": "payhub" }
+    { "binding": "PAYHUB", "service": "payhub" },
+    // Sends the welcome and new-sign-in emails from your AgentMail account.
+    { "binding": "MAILER", "service": "payhub", "entrypoint": "Mailer" }
   ],
   "d1_databases": [
     {

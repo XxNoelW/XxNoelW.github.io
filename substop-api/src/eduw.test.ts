@@ -20,18 +20,24 @@ function makeDb() {
 function makeEnv(reply: { status: number; body: unknown }) {
   const calls: unknown[] = [];
   const DB = makeDb();
+  const mails: { subject: string }[] = [];
+  const MAILER = { send: async (m: { subject: string }) => { mails.push(m); return { from: "test" }; } };
   const PAYHUB = { fetch: async (_url: string, init: RequestInit) => { calls.push(JSON.parse(String(init.body))); return new Response(JSON.stringify(reply.body), { status: reply.status }); } };
-  return { env: { DB, PAYHUB } as unknown as Env, calls, DB };
+  return { env: { DB, PAYHUB, MAILER } as unknown as Env, calls, DB, mails };
 }
 
-const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
+const pending: Promise<unknown>[] = [];
+const ctx = { waitUntil(p: Promise<unknown>) { pending.push(p); }, passThroughOnException() {} } as unknown as ExecutionContext;
+const settle = () => Promise.all(pending.splice(0));
 const good = { code: "c".repeat(43), code_verifier: "v".repeat(43), redirect_uri: "https://xxnoelw.github.io/substop/" };
 const post = (body: unknown) => new Request("https://api/api/eduw-login", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://xxnoelw.github.io" }, body: JSON.stringify(body) });
 const acct = (id: string, email: string, verified = true) => ({ status: 200, body: { account: { id, email, email_verified: verified, name: "N" } } });
 
 test("new EDUW person gets a SubStop account and a working session", async () => {
-  const { env, calls, DB } = makeEnv(acct("A1", "New@Example.com"));
+  const { env, calls, DB, mails } = makeEnv(acct("A1", "New@Example.com"));
   const res = await worker.fetch(post(good), env, ctx);
+  await settle();
+  assert.match(mails[0].subject, /Welcome to SubStop/);
   assert.equal(res.status, 200);
   const data = await res.json() as { token: string; email: string };
   assert.equal(data.email, "new@example.com");
@@ -45,11 +51,13 @@ test("new EDUW person gets a SubStop account and a working session", async () =>
 });
 
 test("existing SubStop user with the same email is linked, not duplicated", async () => {
-  const { env, DB } = makeEnv(acct("A2", "old@example.com"));
+  const { env, DB, mails } = makeEnv(acct("A2", "old@example.com"));
   const reg = await worker.fetch(new Request("https://api/api/register", { method: "POST", body: JSON.stringify({ email: "old@example.com", password: "password123" }) }), env, ctx);
   assert.equal(reg.status, 201);
   assert.equal((await worker.fetch(post(good), env, ctx)).status, 200);
   assert.equal((await worker.fetch(post(good), env, ctx)).status, 200);
+  await settle();
+  assert.deepEqual(mails.map((m) => /Welcome/.test(m.subject) ? "welcome" : "signin"), ["welcome", "signin", "signin"]);
   const rows = DB.raw.prepare("SELECT eduw_id FROM users").all() as { eduw_id: string }[];
   assert.deepEqual(rows.map((r) => r.eduw_id), ["A2"]);
 });

@@ -1,4 +1,4 @@
 interface __BaseEnv_Env {
-  /** Optional. Set with `npx wrangler secret put AGENTMAIL_API_KEY`. Email is skipped when unset. */
-  AGENTMAIL_API_KEY?: string;
+  /** payhub's Mailer: sends emails with your AgentMail account. */
+  MAILER?: import("./email.ts").MailerBinding;
 }
