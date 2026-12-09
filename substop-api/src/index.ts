@@ -32,6 +32,8 @@ const MESSAGES: Record<string, string> = {
   not_found: "Nincs ilyen végpont.",
   body_too_large: "A kérés túl nagy.",
   internal_error: "Váratlan hiba történt.",
+  eduw_failed: "Az EDUW-belépés nem sikerült. Próbáld újra.",
+  eduw_unverified: "Előbb erősítsd meg az e-mail-címed az EDUW-fiókodban.",
 };
 
 class ApiError extends Error {
@@ -86,6 +88,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, path: st
   if (path === "/api/login") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
     return login(request, env, ctx);
+  }
+  if (path === "/api/eduw-login") {
+    if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
+    return eduwLogin(request, env);
   }
   if (path === "/api/logout") {
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
@@ -167,6 +173,72 @@ async function login(request: Request, env: Env, ctx: ExecutionContext): Promise
     text: loginBody(new Date(now), userAgent),
   }));
   console.log(JSON.stringify({ message: "login ok" }));
+  return json({ token, email: user.email }, 200, request);
+}
+
+// The only addresses EDUW may send people back to for SubStop.
+const EDUW_REDIRECTS = ["https://xxnoelw.github.io/substop/", "https://substop.net/"];
+
+type EduwAccount = { id: string; email: string; email_verified: boolean; name: string };
+
+// "Continue with EDUW": the browser brings a one-time code from the EDUW Account
+// page; we swap it (with the PKCE verifier) for the person's details, then sign
+// them in to SubStop with a normal SubStop session.
+async function eduwLogin(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") throw new ApiError(400, "invalid_json");
+  const { code, code_verifier: verifier, redirect_uri: redirectUri } = body as Record<string, unknown>;
+  if (typeof code !== "string" || !/^[A-Za-z0-9_-]{20,200}$/.test(code)) throw new ApiError(400, "eduw_failed");
+  if (typeof verifier !== "string" || !/^[A-Za-z0-9_-]{43,128}$/.test(verifier)) throw new ApiError(400, "eduw_failed");
+  if (typeof redirectUri !== "string" || !(EDUW_REDIRECTS.some((r) => redirectUri.startsWith(r)) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(redirectUri))) {
+    throw new ApiError(400, "eduw_failed");
+  }
+  await consumeRateLimit(env, "eduw", request, "-");
+
+  const res = await env.PAYHUB.fetch("https://payhub.internal/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client_id: "substop", code, code_verifier: verifier, redirect_uri: redirectUri }),
+  });
+  const data = await res.json().catch(() => null) as { account?: EduwAccount } | null;
+  const account = data?.account;
+  if (!res.ok || !account || typeof account.id !== "string") throw new ApiError(401, "eduw_failed");
+  const email = normalizeEmail(account.email);
+  if (!email) throw new ApiError(401, "eduw_failed");
+  if (!account.email_verified) throw new ApiError(403, "eduw_unverified");
+
+  const now = Date.now();
+  let user = await env.DB.prepare("SELECT id, email FROM users WHERE eduw_id = ?").bind(account.id).first<{ id: string; email: string }>();
+  if (!user) {
+    // Same (verified) email already has a SubStop account: link them, keep its data.
+    const existing = await env.DB.prepare("SELECT id, email, eduw_id FROM users WHERE email_normalized = ?").bind(email).first<{ id: string; email: string; eduw_id: string | null }>();
+    if (existing) {
+      // Already linked to a different EDUW Account: never hand it over.
+      if (existing.eduw_id && existing.eduw_id !== account.id) throw new ApiError(409, "eduw_failed");
+      await env.DB.prepare("UPDATE users SET eduw_id = ? WHERE id = ? AND eduw_id IS NULL").bind(account.id, existing.id).run();
+      user = { id: existing.id, email: existing.email };
+    } else {
+      const id = crypto.randomUUID();
+      try {
+        await env.DB.prepare(
+          "INSERT INTO users (id, email, email_normalized, password_hash, password_salt, created_at, eduw_id) VALUES (?, ?, ?, '', '', ?, ?)",
+        ).bind(id, email, email, now, account.id).run();
+      } catch (error) {
+        if (isUniqueViolation(error)) throw new ApiError(409, "eduw_failed");
+        throw error;
+      }
+      user = { id, email };
+    }
+  }
+
+  const token = newSessionToken();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(user.id, now),
+    env.DB.prepare(
+      "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), user.id, await sha256Hex(token), now + SESSION_MS, now),
+  ]);
+  console.log(JSON.stringify({ message: "eduw login ok" }));
   return json({ token, email: user.email }, 200, request);
 }
 
@@ -254,7 +326,7 @@ function clientIp(request: Request): string {
   return "local";
 }
 
-async function consumeRateLimit(env: Env, action: "login" | "register", request: Request, email: string): Promise<void> {
+async function consumeRateLimit(env: Env, action: "login" | "register" | "eduw", request: Request, email: string): Promise<void> {
   const now = Date.now();
   const bucket = await sha256Hex(`${action}|${clientIp(request)}|${email}`);
   const windowStartLimit = now - RATE_WINDOW_MS;

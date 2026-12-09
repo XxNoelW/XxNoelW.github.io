@@ -595,6 +595,8 @@
     if (code === "invalid_credentials") return t("auth.invalidCredentials");
     if (code === "rate_limited") return t("auth.rateLimited");
     if (code === "unreachable") return t("auth.unreachable");
+    if (code === "eduw_failed") return t("auth.eduwFailed");
+    if (code === "eduw_unverified") return t("auth.eduwUnverified");
     return t("auth.failed");
   }
 
@@ -645,6 +647,20 @@
       email.textContent = "";
       email.removeAttribute("title");
     }
+  }
+
+  // Back from the EDUW Account page with a sign-in code.
+  function finishEduw() {
+    if (!Auth || !Auth.eduwFinish) return;
+    var pending = Auth.eduwFinish();
+    if (!pending) return;
+    pending.then(function (result) {
+      Auth.save({ token: result.token, email: result.email });
+      renderAccount();
+      showToast(t("auth.loggedIn"));
+    }).catch(function (err) {
+      showToast(authMessage(err && err.code ? err.code : "eduw_failed"));
+    });
   }
 
   function refreshAccount() {
@@ -752,6 +768,16 @@
       renderAuthDialog();
     });
     document.getElementById("authForm").addEventListener("submit", onAuthSubmit);
+    var eduw = document.getElementById("eduwLogin");
+    if (eduw) eduw.addEventListener("click", function () {
+      eduw.disabled = true;
+      Auth.eduwStart().catch(function () {
+        eduw.disabled = false;
+        showAuthError("eduw_failed");
+      });
+    });
+    // Coming back with the browser's Back button: make the button usable again.
+    window.addEventListener("pageshow", function () { if (eduw) eduw.disabled = false; });
     document.getElementById("logoutBtn").addEventListener("click", onLogout);
     bindBackdrop(dialog);
     dialog.addEventListener("close", function () {
@@ -771,6 +797,7 @@
     bindAuth();
     if (document.body.dataset.page === "app") bindApp();
     applyLanguage();
+    finishEduw();
     refreshAccount();
     showProSuccess();
     if (document.body.dataset.page !== "app") return;

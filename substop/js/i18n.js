@@ -183,7 +183,12 @@
       "auth.registered": "Fiók kész. Üdv a SubStopon.",
       "auth.loggedIn": "Belépés sikerült.",
       "auth.loggedOut": "Kiléptél.",
-      "auth.working": "Egy pillanat…"
+      "auth.working": "Egy pillanat…",
+      "auth.eduw": "Belépés EDUW-fiókkal",
+      "auth.eduwHint": "Egy fiók az összes EDUW-oldalhoz.",
+      "auth.or": "vagy",
+      "auth.eduwFailed": "Az EDUW-belépés nem sikerült. Próbáld újra.",
+      "auth.eduwUnverified": "Előbb erősítsd meg az e-mail-címed az EDUW-fiókodban."
     },
     en: {
       "meta.title": "SubStop — Never pay for a subscription you forgot to cancel",
@@ -364,7 +369,12 @@
       "auth.registered": "Account created. Welcome to SubStop.",
       "auth.loggedIn": "You are signed in.",
       "auth.loggedOut": "You are logged out.",
-      "auth.working": "One moment…"
+      "auth.working": "One moment…",
+      "auth.eduw": "Continue with EDUW account",
+      "auth.eduwHint": "One account for every EDUW site.",
+      "auth.or": "or",
+      "auth.eduwFailed": "EDUW sign-in didn't work. Please try again.",
+      "auth.eduwUnverified": "Please confirm your email in your EDUW account first."
     }
   };
 

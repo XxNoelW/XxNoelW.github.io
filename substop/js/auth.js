@@ -6,6 +6,9 @@
   var PROD_API = "https://substop-api.knoel99-morcik.workers.dev";
   var LOCAL_API = "http://127.0.0.1:8787";
   var STORAGE_KEY = "substop.auth.v1";
+  // EDUW Account: one login for every EDUW site.
+  var EDUW_BASE = "https://eduw.knoel99-morcik.workers.dev";
+  var EDUW_KEY = "substop.eduw.pending";
 
   function apiBase(hostname) {
     var host = hostname;
@@ -85,8 +88,61 @@
     return request("GET", "/api/me", null, token);
   }
 
+  function b64url(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function randomString() {
+    return b64url(crypto.getRandomValues(new Uint8Array(32)));
+  }
+
+  // Sends the browser to the EDUW Account page. It comes back with ?code&state.
+  function eduwStart() {
+    var verifier = randomString();
+    var state = randomString();
+    var redirectUri = location.origin + location.pathname;
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hash) {
+      sessionStorage.setItem(EDUW_KEY, JSON.stringify({ verifier: verifier, state: state, redirectUri: redirectUri }));
+      var query = new URLSearchParams({
+        client_id: "substop",
+        redirect_uri: redirectUri,
+        state: state,
+        code_challenge: b64url(new Uint8Array(hash)),
+        code_challenge_method: "S256"
+      });
+      location.assign(EDUW_BASE + "/oauth/authorize?" + query.toString());
+    });
+  }
+
+  // On page load: if we just came back from EDUW, finish the sign-in.
+  // Returns null when there is nothing to do.
+  function eduwFinish() {
+    var params = new URLSearchParams(location.search);
+    var code = params.get("code");
+    var state = params.get("state");
+    if (!code || !state) return null;
+    params.delete("code");
+    params.delete("state");
+    var rest = params.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    var pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem(EDUW_KEY) || "null"); } catch (err) { pending = null; }
+    sessionStorage.removeItem(EDUW_KEY);
+    if (!pending || pending.state !== state) return Promise.reject(new AuthError("eduw_failed", false));
+    return request("POST", "/api/eduw-login", {
+      code: code,
+      code_verifier: pending.verifier,
+      redirect_uri: pending.redirectUri
+    }, null);
+  }
+
   return {
     STORAGE_KEY: STORAGE_KEY,
+    EDUW_BASE: EDUW_BASE,
+    eduwStart: eduwStart,
+    eduwFinish: eduwFinish,
     apiBase: apiBase,
     load: load,
     save: save,
