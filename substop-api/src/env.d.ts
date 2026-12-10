@@ -1,4 +1,10 @@
 interface __BaseEnv_Env {
-  /** Optional. Set with `npx wrangler secret put AGENTMAIL_API_KEY`. Email is skipped when unset. */
-  AGENTMAIL_API_KEY?: string;
+  /** payhub's private Accounts entrypoint (EDUW Account). */
+  ACCOUNTS: {
+    exchange(body: { client_id: string; code: string; code_verifier: string; redirect_uri: string }): Promise<{
+      error?: string;
+      account?: { id: string; email: string; email_verified: boolean; name: string };
+    }>;
+    seen(accountId: string, site: string): Promise<void>;
+  };
 }

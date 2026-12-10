@@ -160,7 +160,7 @@
       "ics.alarm": "Holnap terhelés: {name}",
       "noscript.landing": "A nyelvváltóhoz és az app mentéséhez JavaScript kell. A szöveg enélkül is olvasható.",
       "noscript.app": "A SubStop appnak JavaScript kell. Engedélyezd, majd töltsd újra az oldalt.",
-      "auth.open": "Belépés",
+      "auth.open": "Belépés EDUW-fiókkal",
       "auth.register": "Regisztráció",
       "auth.logout": "Kijelentkezés",
       "auth.loginTitle": "Belépés",
@@ -183,7 +183,12 @@
       "auth.registered": "Fiók kész. Üdv a SubStopon.",
       "auth.loggedIn": "Belépés sikerült.",
       "auth.loggedOut": "Kiléptél.",
-      "auth.working": "Egy pillanat…"
+      "auth.working": "Egy pillanat…",
+      "auth.eduw": "Belépés EDUW-fiókkal",
+      "auth.eduwHint": "Egy fiók az összes EDUW-oldalhoz.",
+      "auth.or": "vagy",
+      "auth.eduwFailed": "Az EDUW-belépés nem sikerült. Próbáld újra.",
+      "auth.eduwUnverified": "Előbb erősítsd meg az e-mail-címed az EDUW-fiókodban."
     },
     en: {
       "meta.title": "SubStop — Never pay for a subscription you forgot to cancel",
@@ -341,7 +346,7 @@
       "ics.alarm": "Charge tomorrow: {name}",
       "noscript.landing": "JavaScript is required for the language toggle and for saving in the app. This page can still be read without it.",
       "noscript.app": "The SubStop app needs JavaScript. Enable it and reload this page.",
-      "auth.open": "Sign in",
+      "auth.open": "Sign in with EDUW",
       "auth.register": "Register",
       "auth.logout": "Log out",
       "auth.loginTitle": "Sign in",
@@ -364,7 +369,12 @@
       "auth.registered": "Account created. Welcome to SubStop.",
       "auth.loggedIn": "You are signed in.",
       "auth.loggedOut": "You are logged out.",
-      "auth.working": "One moment…"
+      "auth.working": "One moment…",
+      "auth.eduw": "Continue with EDUW account",
+      "auth.eduwHint": "One account for every EDUW site.",
+      "auth.or": "or",
+      "auth.eduwFailed": "EDUW sign-in didn't work. Please try again.",
+      "auth.eduwUnverified": "Please confirm your email in your EDUW account first."
     }
   };
 

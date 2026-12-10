@@ -16,15 +16,17 @@
       "head_sampling_rate": 0.01
     }
   },
+  // EDUW Account lives in the "payhub" worker. SubStop's server asks it
+  // directly (private, not over the internet) to turn a sign-in code into a
+  // person, and to count visits for the PayHub Accounts tab.
+  "services": [
+    { "binding": "ACCOUNTS", "service": "payhub", "entrypoint": "Accounts" }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "substop-db",
-      // PLACEHOLDER. Not a real database. Replace with the UUID printed by:
-      //   npx wrangler d1 create substop-db
-      // Local `wrangler dev --local` accepts this zero id. Remote deploy and
-      // `migrations apply --remote` need the real id first.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b5309e49-91d2-4953-b2cb-c46f616a6b86",
       "migrations_dir": "migrations"
     }
   ]
