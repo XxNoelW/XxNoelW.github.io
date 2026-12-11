@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import worker from "./index.ts";
+import { deleteByEduwId } from "./delete-user.ts";
 
 // Small D1 stand-in on top of node:sqlite.
 function makeDb() {
@@ -19,13 +20,14 @@ function makeDb() {
 
 type Reply = { error?: string; account?: { id: string; email: string; email_verified: boolean; name: string } };
 
-function makeEnv(reply: Reply) {
+function makeEnv(reply: Reply, alive: string[] = []) {
   const calls: unknown[] = [];
   const seen: [string, string][] = [];
   const DB = makeDb();
   const ACCOUNTS = {
     exchange: async (body: unknown) => { calls.push(body); return reply; },
     seen: async (id: string, site: string) => { seen.push([id, site]); },
+    exists: async (id: string) => alive.includes(id),
   };
   return { env: { DB, ACCOUNTS } as unknown as Env, calls, seen, DB };
 }
@@ -69,7 +71,7 @@ test("the same EDUW person always gets the same SubStop account", async () => {
 });
 
 test("account linked to another EDUW id is not handed over", async () => {
-  const { env, DB } = makeEnv(acct("A3", "x@example.com"));
+  const { env, DB } = makeEnv(acct("A3", "x@example.com"), ["OTHER"]);
   DB.raw.prepare("INSERT INTO users (id,email,email_normalized,password_hash,password_salt,created_at,eduw_id) VALUES ('u','x@example.com','x@example.com','','',0,'OTHER')").run();
   assert.equal((await worker.fetch(post(good), env, ctx)).status, 409);
 });
@@ -91,4 +93,25 @@ test("foreign redirect address is refused before asking EDUW", async () => {
   const res = await worker.fetch(post({ ...good, redirect_uri: "https://evil.example/substop/" }), env, ctx);
   assert.equal(res.status, 400);
   assert.equal(calls.length, 0);
+});
+
+test("after an EDUW Account is deleted, the same email can sign up again and starts fresh", async () => {
+  const { env, DB } = makeEnv(acct("NEW", "x@example.com"));
+  DB.raw.prepare("INSERT INTO users (id,email,email_normalized,password_hash,password_salt,created_at,eduw_id) VALUES ('old','x@example.com','x@example.com','','',0,'GONE')").run();
+  DB.raw.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at,created_at) VALUES ('s','old','h',9999999999999,0)").run();
+  assert.equal((await worker.fetch(post(good), env, ctx)).status, 200);
+  const users = DB.raw.prepare("SELECT id, eduw_id FROM users").all() as { id: string; eduw_id: string }[];
+  assert.equal(users.length, 1);
+  assert.equal(users[0].eduw_id, "NEW");
+  assert.notEqual(users[0].id, "old");
+  assert.equal((DB.raw.prepare("SELECT COUNT(*) n FROM sessions WHERE user_id = 'old'").get() as { n: number }).n, 0);
+});
+
+test("deleting an EDUW Account removes the SubStop user and sessions", async () => {
+  const { env, DB } = makeEnv(acct("D1", "d@example.com"));
+  assert.equal((await worker.fetch(post(good), env, ctx)).status, 200);
+  assert.equal(await deleteByEduwId(env, "D1"), 1);
+  assert.equal((DB.raw.prepare("SELECT COUNT(*) n FROM users").get() as { n: number }).n, 0);
+  assert.equal((DB.raw.prepare("SELECT COUNT(*) n FROM sessions").get() as { n: number }).n, 0);
+  assert.equal(await deleteByEduwId(env, "D1"), 0);
 });

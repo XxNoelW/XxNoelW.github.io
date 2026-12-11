@@ -6,5 +6,6 @@ interface __BaseEnv_Env {
       account?: { id: string; email: string; email_verified: boolean; name: string };
     }>;
     seen(accountId: string, site: string): Promise<void>;
+    exists(accountId: string): Promise<boolean>;
   };
 }

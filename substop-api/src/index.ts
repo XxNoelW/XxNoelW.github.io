@@ -1,4 +1,5 @@
 import { newSessionToken, sha256Hex } from "./password.ts";
+import { deleteSubstopUser } from "./delete-user.ts";
 
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -113,11 +114,17 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
     // Same (verified) email already has a SubStop account: link them, keep its data.
     const existing = await env.DB.prepare("SELECT id, email, eduw_id FROM users WHERE email_normalized = ?").bind(email).first<{ id: string; email: string; eduw_id: string | null }>();
     if (existing) {
-      // Already linked to a different EDUW Account: never hand it over.
-      if (existing.eduw_id && existing.eduw_id !== account.id) throw new ApiError(409, "eduw_failed");
-      await env.DB.prepare("UPDATE users SET eduw_id = ? WHERE id = ? AND eduw_id IS NULL").bind(account.id, existing.id).run();
-      user = { id: existing.id, email: existing.email };
-    } else {
+      // Linked to a different EDUW Account: never hand it over while that account
+      // exists. If it was deleted, its leftovers go and this person starts fresh.
+      if (existing.eduw_id && existing.eduw_id !== account.id) {
+        if (await env.ACCOUNTS.exists(existing.eduw_id)) throw new ApiError(409, "eduw_failed");
+        await deleteSubstopUser(env, existing.id);
+      } else {
+        await env.DB.prepare("UPDATE users SET eduw_id = ? WHERE id = ? AND eduw_id IS NULL").bind(account.id, existing.id).run();
+        user = { id: existing.id, email: existing.email };
+      }
+    }
+    if (!user) {
       const id = crypto.randomUUID();
       try {
         await env.DB.prepare(
