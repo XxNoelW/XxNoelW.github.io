@@ -58,9 +58,10 @@ test("monthly total skips trials and splits currencies", function () {
 });
 
 test("free plan stops at 3", function () {
-  assert.equal(logic.FREE_LIMIT, 3);
-  assert.equal(logic.canAdd([1, 2]), true);
-  assert.equal(logic.canAdd([1, 2, 3]), false);
+  assert.equal(logic.FREE_LIMIT, 5);
+  assert.equal(logic.canAdd([1, 2, 3, 4]), true);
+  assert.equal(logic.canAdd([1, 2, 3, 4, 5]), false);
+  assert.equal(logic.canAdd([1, 2, 3, 4, 5], Infinity), true);
   assert.equal(logic.canAdd([]), true);
 });
 
@@ -136,10 +137,10 @@ test("locales and page copy keys match", function () {
   assert.deepEqual(hu, en);
   assert.equal(i18n.t("en", "hero.title"), "Never pay for a subscription you forgot to cancel");
   assert.match(i18n.t("hu", "hero.title"), /elfelejtettél lemondani/);
-  assert.equal(i18n.t("en", "pro.cta"), "Continue to checkout");
-  assert.match(i18n.t("en", "pro.testMode"), /Test mode/);
+  assert.equal(i18n.t("en", "pro.cta"), "Get Pro");
+  assert.match(i18n.t("en", "pro.testMode"), /EDUW Account/);
   assert.equal(i18n.t("en", "pro.successTitle"), "Thank you!");
-  assert.match(i18n.t("en", "pro.successBody"), /test payment went through/);
+  assert.match(i18n.t("en", "pro.successBody"), /Pro is on/);
 
   var root = path.join(__dirname, "..");
   var html = fs.readFileSync(path.join(root, "index.html"), "utf8") + fs.readFileSync(path.join(root, "app.html"), "utf8");

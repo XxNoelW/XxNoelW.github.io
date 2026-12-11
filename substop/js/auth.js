@@ -32,7 +32,7 @@
       if (!data || typeof data.token !== "string" || typeof data.email !== "string") return null;
       if (!/^[A-Za-z0-9_-]{20,200}$/.test(data.token)) return null;
       if (!data.email) return null;
-      return { token: data.token, email: data.email };
+      return { token: data.token, email: data.email, pro: data.pro === true };
     } catch (err) {
       return null;
     }
@@ -41,7 +41,8 @@
   function save(session) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       token: session.token,
-      email: session.email
+      email: session.email,
+      pro: session.pro === true
     }));
   }
 
@@ -78,6 +79,11 @@
 
   function me(token) {
     return request("GET", "/api/me", null, token);
+  }
+
+  // Pro only: keeps SubStop's server copy up to date, so it can email you a day before a charge.
+  function syncReminders(token, subs) {
+    return request("PUT", "/api/reminders", { subs: subs }, token);
   }
 
   function b64url(bytes) {
@@ -140,6 +146,7 @@
     save: save,
     clear: clear,
     logout: logout,
-    me: me
+    me: me,
+    syncReminders: syncReminders
   };
 });
