@@ -6,6 +6,9 @@ OUT = pathlib.Path(sys.argv[1])
 EMAIL = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else None
 UPDATED = "6 December 2026"
 PAY = "https://payhub.knoel99-morcik.workers.dev/buy/"
+# Membership buttons go to the EDUW Account upgrade page, so people pay with their
+# account email and the plan unlocks on every site.
+UPGRADE = "https://eduw.knoel99-morcik.workers.dev/account/upgrade"
 
 APPS = [
     ("FirmaDesk", "Company organizer", "https://xxnoelw.github.io/firmadesk/",
@@ -27,18 +30,24 @@ APPS = [
 
 PLANS = [
     ("plus", "EDUW Plus", 15, False, [
-        "3% off every EDUW subscription",
+        "SubStop Pro included: unlimited subscriptions and an email 1 day before each charge",
+        "Timetable Plus included (OraNow): special days, teachers, substitutions, A/B weeks",
+        "3% off other EDUW subscriptions",
         "Early access to new EDUW websites and features",
-        "Extra member features on all EDUW websites",
     ]),
     ("max", "EDUW Max", 30, True, [
         "Everything in Plus",
-        "5% off every EDUW subscription (instead of 3%)",
+        "Super Company included (FirmaDesk): AI advisor and AI money entries",
+        "Cheap Search Pro included (PriceHunt): 20 searches a day",
+        "5% off instead of 3%",
         "Access to Max-only websites",
     ]),
     ("ultra", "EDUW Ultra", 70, False, [
         "Everything in Max",
-        "8% off every EDUW subscription (instead of 5%)",
+        "Unlimited PriceHunt searches",
+        "3× more FirmaDesk AI advisor messages a day",
+        "Priority customer support",
+        "8% off instead of 5%",
         "Early access to new Max-only websites",
     ]),
 ]
@@ -71,7 +80,7 @@ def plans_html():
         badge = '<span class="badge">Most popular</span>' if featured else ""
         out.append(f"""<div class="card plan{' featured' if featured else ''}">{badge}
 <h3>{name}</h3><div class="price">${price}<small> / month</small></div>
-<ul>{lis}</ul><a class="btn" href="{PAY}{slug}">Get {name.split()[1]}</a></div>""")
+<ul>{lis}</ul><a class="btn" href="{UPGRADE}">Get {name.split()[1]}</a></div>""")
     return f'<div class="grid">{"".join(out)}</div>'
 
 FINE = """<p class="fine">Billed monthly until you cancel. Cancel any time from the link in your receipt email; you keep your benefits until the end of the paid month.
@@ -85,7 +94,7 @@ apps = "".join(f"""<div class="card"><span class="tag">{html.escape(tag)}</span>
 
 faq = [
     ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt and WayNow, with more on the way. The apps themselves are free to use."),
-    ("What do memberships give me?", "Members get discounts on every EDUW subscription, early access to new websites and features, and extra member features across the EDUW apps. Max and Ultra also unlock Max-only websites. Benefits apply while your subscription is active."),
+    ("What do memberships give me?", "Each EDUW site has a paid plan (SubStop Pro, Timetable Plus, Super Company and Cheap Search Pro). Plus includes SubStop Pro and Timetable Plus; Max includes every site plan; Ultra adds unlimited PriceHunt searches, more FirmaDesk AI and priority support. Members also get discounts and early access. Sign in with your EDUW Account on any site and your plan unlocks automatically. Benefits apply while your subscription is active."),
     ("How do I cancel?", "Use the “manage subscription” link in your receipt email, or contact us. You keep your benefits until the end of the month you already paid for, and you won't be charged again."),
     ("Who handles my payment?", "Payments are processed by Paddle.com, our online reseller and Merchant of Record. Paddle charges your card or PayPal, adds the right tax for your country and sends your receipt and invoice. We never see your card details."),
     ("Can I get a refund?", "Yes. New subscribers can get a full refund within 14 days. See the Refund Policy for details."),
