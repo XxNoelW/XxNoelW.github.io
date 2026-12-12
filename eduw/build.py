@@ -29,6 +29,9 @@ APPS = [
     ("Adlist", "Ads for games & sites", "https://adlist.knoel99-morcik.workers.dev",
      "Discover new games, websites and apps from creators. Search with tags like #indie game and Adlist shows the closest matches first. Creators can post their own ads with Adlist Pro.",
      "Players looking for something new, and creators who want people to find their game or site."),
+    ("Agentlist", "AI finder · Max only", "https://agentlist.knoel99-morcik.workers.dev",
+     "Describe the work you want an AI to do and how much you want to spend each month or week. Agentlist finds the AI tools that fit best, with the right plan for your budget. For EDUW Max and Ultra members.",
+     "Anyone looking for an AI coworker without testing dozens of tools."),
 ]
 
 PLANS = [
@@ -44,7 +47,7 @@ PLANS = [
         "Cheap Search Pro included (PriceHunt): 20 searches a day",
         "Adlist Pro included: post ads for your games and websites",
         "5% off instead of 3%",
-        "Access to Max-only websites",
+        "Access to Max-only websites: EDUW Számoló and Agentlist",
     ]),
     ("ultra", "EDUW Ultra", 70, False, [
         "Everything in Max",
@@ -97,7 +100,7 @@ apps = "".join(f"""<div class="card"><span class="tag">{html.escape(tag)}</span>
 <a class="go" href="{url}" rel="noopener">Open {name} →</a></div>""" for name, tag, url, what, who in APPS)
 
 faq = [
-    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt, WayNow and Adlist, with more on the way. The apps themselves are free to use."),
+    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt, WayNow, Adlist and Agentlist, with more on the way. The apps themselves are free to use."),
     ("What do memberships give me?", "Each EDUW site has a paid plan (SubStop Pro, Timetable Plus, Super Company, Cheap Search Pro and Adlist Pro). Plus includes SubStop Pro and Timetable Plus; Max includes every site plan; Ultra adds unlimited PriceHunt searches, more FirmaDesk AI and priority support. Members also get discounts and early access. Sign in with your EDUW Account on any site and your plan unlocks automatically. Benefits apply while your subscription is active."),
     ("How do I cancel?", "Use the “manage subscription” link in your receipt email, or contact us. You keep your benefits until the end of the month you already paid for, and you won't be charged again."),
     ("Who handles my payment?", "Payments are processed by Paddle.com, our online reseller and Merchant of Record. Paddle charges your card or PayPal, adds the right tax for your country and sends your receipt and invoice. We never see your card details."),
