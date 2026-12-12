@@ -2,7 +2,7 @@
 import { STRINGS } from './i18n.js';
 import {
   haversine, nearestOnLine, lineLength, formatDistance, formatDuration, instruction, arrowAngle,
-  osmIdFromTileId, CATEGORIES, placeLabel, photonAddress, safeUrl,
+  osmIdFromTileId, CATEGORIES, placeLabel, photonAddress, safeUrl, transitItinerary, fastestMode,
 } from './nav.js';
 
 // ---------- Settings ----------
@@ -28,7 +28,14 @@ const clock = (date) => date.toLocaleTimeString(settings.lang === 'hu' ? 'hu-HU'
 const STYLE_URL = (s) => `https://tiles.openfreemap.org/styles/${s}`;
 const PHOTON = 'https://photon.komoot.io';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
-const ROUTER = { walk: 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/', drive: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/' };
+const ROUTER = {
+  walk: 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/',
+  bike: 'https://routing.openstreetmap.de/routed-bike/route/v1/bike/',
+  drive: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
+};
+const TRANSIT = 'https://api.transitous.org/api/v6/plan';
+const MODES = ['walk', 'bike', 'drive', 'transit'];
+const MODE_ICON = { walk: '🚶', bike: '🚲', drive: '🚗', transit: '🚌' };
 
 // ---------- State ----------
 const S = {
@@ -86,7 +93,7 @@ function addOverlays() {
     map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#1e2a8a', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 17, 14] } });
     map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['match', ['get', 'mode'], 'walk', '#7c83ff', '#4c8dff'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 17, 9],
+      paint: { 'line-color': ['match', ['get', 'mode'], 'walk', '#7c83ff', 'bike', '#34d399', 'transit', '#f5b942', '#4c8dff'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 17, 9],
         'line-dasharray': ['match', ['get', 'mode'], 'walk', ['literal', [0.2, 1.6]], ['literal', [1, 0]]] } });
   }
   if (S.me) drawAccuracy();
@@ -152,13 +159,19 @@ function closeSheet() {
   clearRoute();
   clearCategory();
   S.place = null;
+  S.picking = false;
   if (S.destMarker) { S.destMarker.remove(); S.destMarker = null; }
+  hideStartMarker();
   sheetResized();
 }
 function sheetResized() {
   const h = sheet.hidden ? 0 : sheet.getBoundingClientRect().height;
   const wide = innerWidth >= 800;
-  $('fabs').style.bottom = `calc(${wide ? 28 : h + 16}px + var(--safe-b))`;
+  const bottom = `calc(${wide ? 28 : h + 16}px + var(--safe-b))`;
+  $('fabs').style.bottom = bottom;
+  const cta = $('useLocBtn');
+  if (cta) cta.style.bottom = bottom;
+  syncLocCta();
 }
 new ResizeObserver(sheetResized).observe(sheet);
 $('grab').onclick = () => { sheet.classList.toggle('small'); sheetResized(); };
@@ -168,18 +181,28 @@ $('sheetBody').addEventListener('click', (e) => {
   if (b.tagName === 'A') e.preventDefault();
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
-  else if (act === 'walk' || act === 'drive') planRoute(act, S.place);
-  else if (act === 'mode') planRoute(b.dataset.mode, S.route ? S.route.dest : S.place);
+  else if (act === 'walk' || act === 'bike' || act === 'drive' || act === 'transit') planRoute(act, S.place || (S.route && S.route.dest));
+  else if (act === 'mode') selectMode(b.dataset.mode);
   else if (act === 'start') startNav();
   else if (act === 'share') sharePlace();
   else if (act === 'back') { clearRoute(); renderPlace(); }
   else if (act === 'pick') pickResult(S.catList[+b.dataset.i]);
   else if (act === 'rerun') runCategory(S.cat, true);
-  else if (act === 'retryloc') { closeSheet(); locate(); }
+  else if (act === 'retryloc' || act === 'usemyloc') useMyLocation();
   else if (act === 'pickstart') pickStart();
-  else if (act === 'usemyloc') { S.from = null; if (S.route) planRoute(S.route.mode, S.route.dest); }
-  else if (act === 'lochelp') locationHelp(S.locDenied ? 'denied' : 'fail', true);
+  else if (act === 'lochelp') locationHelp(S.locKind || (S.locDenied ? 'denied' : 'unavailable'), true);
   else if (act === 'backroute') { if (S.route) renderRoute(); }
+  else if (act === 'sugfrom') chooseStart((S.startHits || [])[+b.dataset.i]);
+  else if (act === 'sugto') chooseDest((S.destHits || [])[+b.dataset.i]);
+});
+$('sheetBody').addEventListener('input', (e) => {
+  if (e.target.id === 'fromQ') onEndpointType('from', e.target.value);
+  if (e.target.id === 'toQ') onEndpointType('to', e.target.value);
+});
+$('sheetBody').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'fromQ' && S.startHits && S.startHits[0]) { e.preventDefault(); chooseStart(S.startHits[0]); }
+  if (e.target.id === 'toQ' && S.destHits && S.destHits[0]) { e.preventDefault(); chooseDest(S.destHits[0]); }
 });
 
 // ---------- Location ----------
@@ -188,107 +211,92 @@ function setMode(mode) {
   $('locBtn').dataset.mode = mode;
 }
 
-// Starts (or, with restart, starts again) watching the location. Exact GPS first; a quick rough
-// position (Wi-Fi / mobile network) is asked for at the same time so the map can jump there at once.
-function startWatch(restart = false) {
+function syncLocCta() {
+  const btn = $('useLocBtn');
+  if (!btn) return;
+  btn.hidden = !!S.me || !sheet.hidden || !!S.nav;
+}
+
+function startCoord() {
+  if (S.from) return S.from.c;
+  if (S.me) return S.me.c;
+  return null;
+}
+
+// A precise fix first. If that times out, one coarse fix (Wi-Fi / network), which may reuse
+// a position from the last minute. Only one request is in flight: a second call while the
+// first is still open is what makes some phones refuse.
+const GEO_HIGH = { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 };
+const GEO_LOW = { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 };
+
+function requestLocation(opts = {}) {
   if (!('geolocation' in navigator)) { locationHelp('none'); return false; }
   if (!window.isSecureContext) { locationHelp('insecure'); return false; }
-  if (S.watchId != null && !restart) return true;
   stopWatch();
-  S.locErrors = 0;
-  S.locDenied = false;
-  // One request at a time: iPhones can show the permission question twice, or refuse, when two overlap.
-  // First a quick rough position, then keep watching with GPS.
   const run = (S.locRun = (S.locRun || 0) + 1);
-  S.watchId = 'pending';
-  const begin = () => {
-    if (run !== S.locRun || S.watchId !== 'pending') return;
-    S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-  };
+  S.locPending = true;
+  S.locDenied = false;
+  S.locKind = null;
   S.locAskedAt = Date.now();
-  // No time limit on this first request: Safari counts the time the "Allow" question is on screen,
-  // so a limit could fail just because the user took a moment to answer.
-  navigator.geolocation.getCurrentPosition(
-    (pos) => { if (run !== S.locRun) return; onPosition(pos); begin(); },
-    (err) => { if (run !== S.locRun) return; if (err.code === 1) onPositionError(err); else { noteError(err); begin(); } },
-    { enableHighAccuracy: false, maximumAge: 600000 },
-  );
-  clearTimeout(S.slowTimer);
-  S.slowTimer = setTimeout(() => { if (run === S.locRun && !S.me && S.watchId != null) toast(t('loc.slow'), 6000); }, 25000);
-  kickLater(run, 0);
+  setMode('wait');
+  if (!opts.quiet) toast(t('loc.wait'), 5000);
+  const finish = (pos) => {
+    if (run !== S.locRun) return;
+    S.locPending = false;
+    onPosition(pos);
+    if (typeof S.watchId === 'number') navigator.geolocation.clearWatch(S.watchId);
+    S.watchId = navigator.geolocation.watchPosition(
+      (p) => { if (run === S.locRun) onPosition(p); },
+      (err) => { if (run === S.locRun && err.code === 1) giveUp(run, err); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 },
+    );
+  };
+  navigator.geolocation.getCurrentPosition(finish, (err) => {
+    if (run !== S.locRun) return;
+    // Code 3 is a timeout. Try once more with a coarse, possibly cached fix.
+    if (err.code === 3) {
+      navigator.geolocation.getCurrentPosition(
+        finish,
+        (err2) => { if (run === S.locRun) giveUp(run, err2); },
+        GEO_LOW,
+      );
+      return;
+    }
+    giveUp(run, err);
+  }, GEO_HIGH);
   return true;
-}
-
-// Some iPhones say yes but never send a position (the request just hangs). Once the person has
-// answered the question, ask again every few seconds, alternating rough and exact location,
-// until a position arrives. This never shows the question twice: it only runs after "Allow".
-function kickLater(run, tries) {
-  clearTimeout(S.kickTimer);
-  if (tries >= 6) return;
-  S.kickTimer = setTimeout(() => {
-    if (run !== S.locRun || S.me || S.locDenied) return;
-    allowedAlready().then((yes) => {
-      if (run !== S.locRun || S.me || S.locDenied) return;
-      if (yes) {
-        const exact = tries % 2 === 1;
-        navigator.geolocation.getCurrentPosition(
-          (pos) => { if (run === S.locRun) onPosition(pos); },
-          (err) => { if (run === S.locRun && err.code === 1) onPositionError(err); else noteError(err); },
-          { enableHighAccuracy: exact, maximumAge: exact ? 0 : Infinity, timeout: 15000 },
-        );
-        if (typeof S.watchId === 'number' && tries === 2) {
-          navigator.geolocation.clearWatch(S.watchId);
-          S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-        }
-      }
-      kickLater(run, tries + 1);
-    });
-  }, tries === 0 ? 8000 : 6000);
-}
-
-// True when this page may use the location (the person already tapped Allow).
-function allowedAlready() {
-  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve((Date.now() - (S.locAskedAt || 0)) > 15000);
-  return navigator.permissions.query({ name: 'geolocation' }).then((p) => p.state === 'granted').catch(() => false);
 }
 
 function stopWatch() {
   if (typeof S.watchId === 'number') navigator.geolocation.clearWatch(S.watchId);
   S.watchId = null;
-  S.locRun = (S.locRun || 0) + 1;
 }
 
 function noteError(err) {
   S.locErr = { code: err.code, msg: String(err.message || '').slice(0, 120), after: Math.round((Date.now() - (S.locAskedAt || Date.now())) / 1000) };
 }
 
-function onPositionError(err) {
+function giveUp(run, err) {
+  if (run !== S.locRun) return;
+  S.locPending = false;
   noteError(err);
-  if (err.code === 1) {
-    // An answer that took a moment means the question was on screen: the person tapped Allow
-    // (or Don't Allow). If the phone still says no, iPhone's own setting for Safari blocks it.
-    S.locAfterAsk = !!(S.locErr && S.locErr.after >= 1);
-    stopWatch();
-    setMode('off');
-    S.locDenied = true;
-    const planning = S.waiters.length > 0 || (S.route && !S.route.data);
-    S.waiters.splice(0).forEach((w) => w(null));
-    if (!planning) locationHelp('denied'); // while planning a route, the route card explains it
-    return;
-  }
-  if (S.me) return; // we already have a position; GPS will catch up
-  S.locErrors = (S.locErrors || 0) + 1;
-  if (S.locErrors === 1) {
-    // GPS gave up (often indoors): keep trying with the rough, network-based location.
-    if (typeof S.watchId === 'number') navigator.geolocation.clearWatch(S.watchId);
-    S.watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
-    return;
-  }
+  // An answer that took a moment means the question was on screen. If the phone still
+  // says no, an iPhone setting for Safari is ignoring the tap on Allow.
+  S.locAfterAsk = !!(err.code === 1 && S.locErr && S.locErr.after >= 1);
   stopWatch();
   setMode('off');
-  const planning = S.waiters.length > 0 || (S.route && !S.route.data);
+  const kind = err.code === 1 ? 'denied' : err.code === 2 ? 'unavailable' : 'timeout';
+  S.locKind = kind;
+  S.locDenied = kind === 'denied';
+  const routing = !!(S.route && S.route.dest && !startCoord());
   S.waiters.splice(0).forEach((w) => w(null));
-  if (!planning) locationHelp('fail');
+  syncLocCta();
+  if (S.nav) {
+    toast(t(kind === 'denied' ? 'loc.denied' : kind === 'timeout' ? 'loc.timeout' : 'loc.unavail'), 6000);
+    return;
+  }
+  if (routing) { S.route.needStart = true; renderRoute(); return; }
+  locationHelp(kind);
 }
 
 // Explains, step by step, how to turn location on for this page.
@@ -300,20 +308,32 @@ function locationHelp(kind, fromRoute = false) {
   // In-app browsers: Facebook/Instagram/etc., Android web views, and iPhone apps whose browser is not Safari.
   const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|wv\)|GSA\//.test(ua) || (ios && !/Safari\//.test(ua));
   const afterAllow = kind === 'denied' && ios && S.locAfterAsk;
-  const title = { denied: t(afterAllow ? 'loc.allowed.ios' : ios ? 'loc.denied.ios' : 'loc.denied.title'), fail: t('loc.fail.title'), insecure: t('loc.insecure'), none: t('loc.none') }[kind] || t('loc.fail.title');
+  const title = {
+    denied: t(afterAllow ? 'loc.allowed.ios' : ios ? 'loc.denied.ios' : 'loc.denied.title'),
+    unavailable: t('loc.unavail.title'),
+    timeout: t('loc.timeout.title'),
+    fail: t('loc.fail.title'),
+    insecure: t('loc.insecure'),
+    none: t('loc.none'),
+  }[kind] || t('loc.fail.title');
   const steps = [];
-  if (inApp) steps.push(t('loc.step.inapp'));
+  if (inApp && (kind === 'denied' || kind === 'unavailable' || kind === 'fail')) steps.push(t('loc.step.inapp'));
   if (kind === 'denied' || kind === 'fail') {
     if (ios && afterAllow) steps.push(t('loc.step.iosNever'), t('loc.step.ios1'), t('loc.step.ios0'), t('loc.step.ios4'));
     else if (ios) steps.push(t('loc.step.ios0'), t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'), t('loc.step.ios4'));
     else if (android) steps.push(t('loc.step.and1'), t('loc.step.and2'));
     else steps.push(t('loc.step.pc'));
   }
+  if (kind === 'unavailable') steps.push(t('loc.unavail'), t('loc.step.outside'));
+  if (kind === 'timeout') steps.push(t('loc.timeout'), t('loc.step.outside'));
   if (kind === 'fail') steps.push(t('loc.step.outside'));
   if (!fromRoute) S.place = null;
   $('toast').hidden = true;
+  const manual = (kind === 'denied' || kind === 'unavailable' || kind === 'timeout' || kind === 'fail')
+    ? `<p class="sub">${esc(t('loc.manual'))}</p>${startFields()}` : '';
   openSheet(`<h2>📍 ${esc(title)}</h2>${steps.length ? `<ol class="help">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-    <button class="btn primary wide" data-act="${fromRoute && S.route ? 'usemyloc' : 'retryloc'}">${esc(t('loc.retry'))}</button>
+    ${manual}
+    <button class="btn primary wide" data-act="${fromRoute && S.route ? 'usemyloc' : 'retryloc'}">${esc(t('loc.use'))}</button>
     <a class="btn wide" href="check.html">${esc(t('loc.check'))}</a>
     ${fromRoute && S.route ? `<button class="btn wide" data-act="backroute">← ${esc(S.route.dest.name)}</button>` : ''}
     ${S.locErr ? `<p class="small muted" style="margin-top:12px">${esc(t('loc.details'))}: ${esc(['', 'PERMISSION_DENIED', 'POSITION_UNAVAILABLE', 'TIMEOUT'][S.locErr.code] || S.locErr.code)} · ${S.locErr.after}s${S.locErr.msg ? ' · ' + esc(S.locErr.msg) : ''}</p>` : ''}`);
@@ -329,11 +349,16 @@ function onPosition(pos) {
   meEl.classList.remove('stale');
   drawAccuracy();
   updateHeading();
+  syncLocCta();
   if (first && (S.mode === 'wait' || (S.mode === 'shown' && !S.keepView && !map.getBounds().contains(c)))) {
-    if (S.helpOpen) closeSheet();
-    setMode('follow');
-    S.flyingUntil = Date.now() + 1400;
-    map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 16), duration: 1200 });
+    const routing = S.route && S.route.dest;
+    if (S.helpOpen && !routing) closeSheet();
+    if (routing) setMode('shown');
+    else {
+      setMode('follow');
+      S.flyingUntil = Date.now() + 1400;
+      map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 16), duration: 1200 });
+    }
   } else if (Date.now() < (S.flyingUntil || 0)) {
     // let the first jump to the user finish
   } else if (S.mode === 'follow' && !S.nav) {
@@ -346,12 +371,16 @@ function onPosition(pos) {
   else if (S.place && !S.route) updatePlaceDistance();
 }
 
-function whenLocated(timeoutMs = 20000) {
-  if (S.me) return Promise.resolve(S.me);
-  if (!startWatch()) return Promise.resolve(null);
+function waitForFix(timeoutMs = 22000) {
+  if (startCoord()) return Promise.resolve(startCoord());
   return new Promise((res) => {
-    S.waiters.push(res);
-    setTimeout(() => { const i = S.waiters.indexOf(res); if (i >= 0) { S.waiters.splice(i, 1); res(null); } }, timeoutMs);
+    const done = () => { clearTimeout(timer); res(startCoord()); };
+    const timer = setTimeout(() => {
+      const i = S.waiters.indexOf(done);
+      if (i >= 0) S.waiters.splice(i, 1);
+      res(startCoord());
+    }, timeoutMs);
+    S.waiters.push(done);
   });
 }
 
@@ -427,15 +456,14 @@ function updateHeading() {
 function locate() {
   startCompass(true, true);
   if (S.me && Date.now() - S.me.time < 120000) {
-    startWatch();
+    if (typeof S.watchId !== 'number') requestLocation({ quiet: true });
     setMode('follow');
     map.flyTo({ center: S.me.c, zoom: Math.max(map.getZoom(), 16) });
     return;
   }
-  // No (fresh) position yet: ask again from scratch, so a stuck or failed attempt never blocks this.
-  if (!startWatch(true)) return;
-  setMode('wait');
-  toast(t('loc.wait'), 6000);
+  // Ask from this tap. A request that is already in flight is replaced, so a
+  // stuck prompt cannot block the next one.
+  requestLocation();
 }
 
 $('locBtn').onclick = async () => {
@@ -458,6 +486,16 @@ $('locBtn').onclick = async () => {
     toast(t('follow.on'), 1800);
   }
 };
+$('useLocBtn').onclick = () => locate();
+$('dirBtn').onclick = () => {
+  const dest = (S.route && S.route.dest) || S.place || null;
+  if (dest) planRoute(null, dest, { userPicked: false });
+  else {
+    clearCategory(true);
+    S.route = { mode: null, dest: null, userPicked: false, results: {}, errors: {}, data: null };
+    renderRoute();
+  }
+};
 $('northBtn').onclick = () => {
   if (S.mode === 'compass') setMode('follow');
   map.easeTo({ bearing: 0, pitch: 0, duration: 500 });
@@ -471,35 +509,22 @@ function setStyle(s) {
   syncMenu();
 }
 
-// Find the user as soon as the page opens. The first time, the browser asks for permission.
-function autoLocate() {
+// Do not call getCurrentPosition here. With no user gesture, Chrome reports
+// PERMISSION_DENIED at once when it will not show a prompt, and the old code
+// treated that as the user turning location off. A granted permission needs no
+// prompt, so it is safe to use immediately. Otherwise the Use my location button asks.
+function bootLocation() {
+  if (/[#&]p=/.test(location.hash)) S.keepView = true;
+  syncLocCta();
+  startCompass(false);
   if (!window.isSecureContext || !('geolocation' in navigator)) return;
-  const go = () => {
-    // A shared place link stays on that place; the blue dot still appears.
-    if (/[#&]p=/.test(location.hash)) { S.keepView = true; setMode('shown'); }
-    else { setMode('wait'); toast(t('loc.wait'), 4000); }
-    startWatch();
-    startCompass(false);
-  };
-  // Always ask, even when the browser says location is blocked: iPhones sometimes report
-  // "blocked" when they would still ask, and if it really is blocked the request fails at
-  // once (no question shown) and the help card explains how to turn it on.
-  go();
-  // If the person turns location on in Settings and comes back, find them without a tap.
-  if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: 'geolocation' }).then((p) => {
-      p.onchange = () => { if (p.state === 'granted' && !S.me) { if (S.helpOpen) closeSheet(); setMode('wait'); startWatch(true); } };
-    }).catch(() => {});
-  }
+  if (!(navigator.permissions && navigator.permissions.query)) return;
+  navigator.permissions.query({ name: 'geolocation' }).then((p) => {
+    if (p.state === 'granted') requestLocation({ quiet: true });
+    p.onchange = () => { if (p.state === 'granted' && !S.me) requestLocation({ quiet: true }); };
+  }).catch(() => {});
 }
-// Back in WayNow after changing a setting: try again by itself if location was blocked.
-document.addEventListener('visibilitychange', () => {
-  // Only while the help card is open, so it does not keep popping up for people who said no on purpose.
-  if (document.hidden || S.me || S.nav || !S.locDenied || !S.helpOpen) return;
-  setMode('wait');
-  startWatch(true);
-});
-autoLocate();
+bootLocation();
 
 // ---------- Search ----------
 const q = $('q'), results = $('results');
@@ -589,32 +614,36 @@ function nominatimToPlace(r) {
   };
 }
 
+async function geocodePlaces(text, signal) {
+  const [lon, lat] = biasPoint();
+  const lang = settings.lang === 'en' ? 'en' : 'default';
+  try {
+    const url = `${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=6&lang=${lang}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
+    return ((await fetchJson(url, 6000, signal)).features || []).map(photonToPlace);
+  } catch (err) {
+    if (signal && signal.aborted) throw err;
+    // Photon is down or slow: ask Nominatim instead (at most once a second).
+    await nominatimTurn();
+    if (signal && signal.aborted) throw new DOMException('aborted', 'AbortError');
+    const box = [lon - 1, lat + 1, lon + 1, lat - 1].map((x) => x.toFixed(4)).join(',');
+    const url = `${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=6&addressdetails=1&accept-language=${settings.lang}&viewbox=${box}`;
+    return (await fetchJson(url, 8000, signal)).map(nominatimToPlace);
+  }
+}
+
 async function runSearch(text) {
   if (searchCtl) searchCtl.abort();
   if (text.length < 2) { results.hidden = true; searchItems = []; return; }
   const cats = matchCategories(text).slice(0, 2).map((c) => ({ cat: c }));
   searchCtl = new AbortController();
-  const [lon, lat] = biasPoint();
-  const lang = settings.lang === 'en' ? 'en' : 'default';
   const ctl = searchCtl;
   let places = [];
   let failed = false;
   try {
-    const url = `${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=8&lang=${lang}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
-    places = ((await fetchJson(url, 6000, ctl.signal)).features || []).map(photonToPlace);
+    places = await geocodePlaces(text, ctl.signal);
   } catch {
     if (ctl.signal.aborted) return;
-    // Photon is down or slow: ask Nominatim instead (at most once a second).
-    try {
-      await nominatimTurn();
-      if (ctl.signal.aborted) return;
-      const box = [lon - 1, lat + 1, lon + 1, lat - 1].map((x) => x.toFixed(4)).join(',');
-      const url = `${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=8&addressdetails=1&accept-language=${settings.lang}&viewbox=${box}`;
-      places = (await fetchJson(url, 8000, ctl.signal)).map(nominatimToPlace);
-    } catch {
-      if (ctl.signal.aborted) return;
-      failed = true;
-    }
+    failed = true;
   }
   searchItems = [...cats, ...places];
   renderResults(failed);
@@ -774,12 +803,15 @@ function pickStart() {
 }
 
 map.on('click', (e) => {
-  if (S.picking && S.route) {
-    S.picking = false;
-    $('toast').hidden = true;
-    S.from = { name: t('route.mapstart'), c: [e.lngLat.lng, e.lngLat.lat] };
-    planRoute(S.route.mode, S.route.dest);
-    return;
+  if (S.picking || (S.route && S.route.needStart)) {
+    const feats = S.picking ? [] : map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: POI_LAYERS() });
+    const poi = feats.find((x) => x.properties && x.properties.name);
+    if (S.picking || !poi) {
+      S.picking = false;
+      $('toast').hidden = true;
+      setManualStart([e.lngLat.lng, e.lngLat.lat], t('route.mapstart'));
+      return;
+    }
   }
   if (S.nav || S.longPressed) { S.longPressed = false; return; }
   const feats = map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: POI_LAYERS() });
@@ -849,7 +881,7 @@ function renderPlace() {
   const away = S.me ? `<span id="placeAway">${esc(t('place.away', dist(haversine(S.me.c, p.c))))}</span>` : '';
   openSheet(`<h2>${esc(p.name)}</h2>
     <p class="sub">${esc(p.label || '')}${p.label && away ? ' · ' : ''}${away}</p>
-    <div class="btns"><button class="btn primary" data-act="walk">🚶 ${esc(t('walk'))}</button><button class="btn primary" data-act="drive">🚗 ${esc(t('drive'))}</button><button class="btn" data-act="share">↗ ${esc(t('place.share'))}</button></div>
+    <div class="btns"><button class="btn primary" data-act="walk">🚶 ${esc(t('walk'))}</button><button class="btn primary" data-act="bike">🚲 ${esc(t('bike'))}</button><button class="btn primary" data-act="drive">🚗 ${esc(t('drive'))}</button><button class="btn primary" data-act="transit">🚌 ${esc(t('transit'))}</button><button class="btn" data-act="share">↗ ${esc(t('place.share'))}</button></div>
     ${facts.length ? `<ul class="facts">${facts.map(([i, h]) => `<li><span>${i}</span><span>${h}</span></li>`).join('')}</ul>` : ''}`);
 }
 
@@ -931,68 +963,239 @@ function openFromHash() {
 }
 
 // ---------- Routes ----------
-async function planRoute(mode, dest) {
-  if (!dest) return;
-  if (!S.route || S.route.dest !== dest) S.from = null; // a new destination starts from "my location" again
-  S.route = { mode, dest, data: null };
-  renderRoute();
-  let from = S.from ? S.from.c : null;
-  if (!from) {
-    const me = await whenLocated(15000);
-    if (!S.route || S.route.dest !== dest || S.route.mode !== mode) return;
-    if (!me) { S.route.needStart = true; renderRoute(); return; }
-    from = me.c;
+function useMyLocation() {
+  S.from = null;
+  hideStartMarker();
+  // Call this before any await so the permission prompt is tied to the tap.
+  requestLocation();
+  if (S.route && S.route.dest) planRoute(S.route.userPicked ? S.route.mode : null, S.route.dest, { userPicked: !!S.route.userPicked, alreadyAsked: true });
+}
+
+function showStartMarker(c) {
+  if (!S.startMarker) {
+    const el = document.createElement('div');
+    el.className = 'pin start';
+    el.innerHTML = '<span>▶</span>';
+    S.startMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4] });
   }
-  try {
-    const data = await fetchRoute(mode, from, dest.c);
-    if (!S.route || S.route.dest !== dest || S.route.mode !== mode) return;
-    setRouteData(data);
-    renderRoute();
+  S.startMarker.setLngLat(c).addTo(map);
+}
+
+function hideStartMarker() {
+  if (S.startMarker) S.startMarker.remove();
+}
+
+function setManualStart(c, name) {
+  S.from = { name, c, manual: true };
+  S.route && (S.route.needStart = false);
+  showStartMarker(c);
+  if (S.mode === 'follow' || S.mode === 'compass') setMode('shown');
+  map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 15), duration: 700 });
+  const input = document.getElementById('fromQ');
+  if (input) input.value = name;
+  toast(t('route.startset'), 2500);
+  if (S.route && S.route.dest) planRoute(S.route.userPicked ? S.route.mode : null, S.route.dest, { userPicked: !!S.route.userPicked });
+  else if (S.route) renderRoute();
+}
+
+function chooseStart(place) {
+  if (!place) return;
+  S.startHits = [];
+  const box = document.getElementById('fromSug');
+  if (box) box.innerHTML = '';
+  setManualStart(place.c, place.name);
+}
+
+function chooseDest(place) {
+  if (!place) return;
+  S.destHits = [];
+  showDestMarker(place);
+  S.place = place;
+  planRoute(S.route && S.route.userPicked ? S.route.mode : null, place, { userPicked: !!(S.route && S.route.userPicked) });
+}
+
+function showDestMarker(place) {
+  if (!S.destMarker) {
+    const el = document.createElement('div');
+    el.className = 'pin dest';
+    el.innerHTML = '<span>📍</span>';
+    S.destMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4] });
+  }
+  S.destMarker.setLngLat(place.c).addTo(map);
+}
+
+let endCtl = { from: null, to: null };
+function onEndpointType(which, text) {
+  const box = document.getElementById(which === 'from' ? 'fromSug' : 'toSug');
+  if (!box) return;
+  clearTimeout(S[which + 'Timer']);
+  const qtext = text.trim();
+  if (qtext.length < 2) { box.innerHTML = ''; if (which === 'from') S.startHits = []; else S.destHits = []; return; }
+  S[which + 'Timer'] = setTimeout(async () => {
+    if (endCtl[which]) endCtl[which].abort();
+    const ctl = endCtl[which] = new AbortController();
+    try {
+      const places = await geocodePlaces(qtext, ctl.signal);
+      if (ctl.signal.aborted) return;
+      if (which === 'from') S.startHits = places; else S.destHits = places;
+      const act = which === 'from' ? 'sugfrom' : 'sugto';
+      box.innerHTML = places.length
+        ? places.map((p, i) => `<button type="button" class="result" data-act="${act}" data-i="${i}"><span class="ic">${iconFor(p.kind)}</span><div><b>${esc(p.name)}</b><small>${esc(p.address || p.label || '')}</small></div></button>`).join('')
+        : `<div class="result"><span class="ic">🔎</span><div>${esc(t('search.none'))}</div></div>`;
+    } catch (err) {
+      if (ctl.signal.aborted || (err && err.name === 'AbortError')) return;
+      box.innerHTML = `<div class="result"><span class="ic">🔎</span><div>${esc(t('search.fail'))}</div></div>`;
+    }
+  }, 320);
+}
+
+async function planRoute(mode, dest, opts = {}) {
+  if (!dest) return;
+  const token = (S.planToken = (S.planToken || 0) + 1);
+  const userPicked = opts.userPicked ?? !!mode;
+  S.route = {
+    mode: userPicked ? mode : null,
+    dest,
+    userPicked,
+    results: {},
+    errors: {},
+    data: null,
+    token,
+  };
+  if (S.from) showStartMarker(S.from.c);
+  renderRoute();
+  if (!startCoord()) {
+    if (!opts.alreadyAsked) requestLocation();
+    await waitForFix(22000);
+    if (!S.route || S.route.token !== token) return;
+    if (!startCoord()) { S.route.needStart = true; renderRoute(); return; }
+  }
+  await loadModes(token, startCoord(), dest.c);
+}
+
+async function loadModes(token, from, to) {
+  await Promise.all(MODES.map(async (mode) => {
+    try {
+      const norm = await fetchRoute(mode, from, to);
+      if (!S.route || S.route.token !== token) return;
+      S.route.results[mode] = norm;
+      S.route.errors[mode] = null;
+    } catch {
+      if (!S.route || S.route.token !== token) return;
+      S.route.errors[mode] = true;
+    }
+    if (!S.route || S.route.token !== token) return;
+    publishRoute(false);
+  }));
+  if (!S.route || S.route.token !== token) return;
+  S.route.ready = true;
+  publishRoute(true);
+}
+
+function publishRoute(finalPass) {
+  const r = S.route;
+  if (!r) return;
+  const best = fastestMode(r.results);
+  let show = r.userPicked ? r.mode : best;
+  if (show && !r.results[show]) {
+    if (r.errors[show] || finalPass) show = best;
+    else { renderRoute(); return; }
+  }
+  if (show && r.results[show]) {
+    const changed = r.mode !== show || !r.data;
+    r.mode = show;
+    r.error = null;
+    r.needStart = false;
+    setRouteData(r.results[show]);
+    drawRoute();
+    if (changed || finalPass) fitRoute();
+  } else if (finalPass && !r.data) {
+    r.error = t('route.fail');
+    drawRoute();
+  }
+  renderRoute();
+}
+
+function selectMode(mode) {
+  if (!S.route) return;
+  S.route.mode = mode;
+  S.route.userPicked = true;
+  const hit = S.route.results[mode];
+  if (hit) {
+    S.route.error = null;
+    S.route.needStart = false;
+    setRouteData(hit);
     drawRoute();
     fitRoute();
-  } catch {
-    if (S.route && S.route.dest === dest) { S.route.error = t('route.fail'); renderRoute(); }
+  } else if (S.route.errors[mode]) {
+    S.route.data = null;
+    S.route.coords = null;
+    S.route.steps = [];
+    S.route.error = mode === 'transit' ? t('route.transit.none') : t('route.fail');
+    drawRoute();
   }
+  renderRoute();
 }
 
 async function fetchRoute(mode, from, to) {
+  if (mode === 'transit') return fetchTransit(from, to);
   const url = `${ROUTER[mode]}${from[0].toFixed(6)},${from[1].toFixed(6)};${to[0].toFixed(6)},${to[1].toFixed(6)}?overview=full&geometries=geojson&steps=true`;
   const j = await fetchJson(url, 20000);
   if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.code || 'NoRoute');
-  return j.routes[0];
+  const route = j.routes[0];
+  return {
+    duration: route.duration,
+    distance: route.distance,
+    coords: route.geometry.coordinates,
+    steps: route.legs.flatMap((l) => l.steps),
+  };
 }
 
-function setRouteData(route) {
-  const steps = route.legs.flatMap((l) => l.steps);
-  const coords = route.geometry.coordinates;
-  // Where each step starts, in metres along the drawn line.
+async function fetchTransit(from, to) {
+  const url = `${TRANSIT}?fromPlace=${from[1].toFixed(5)},${from[0].toFixed(5)}&toPlace=${to[1].toFixed(5)},${to[0].toFixed(5)}&numItineraries=3`;
+  const j = await fetchJson(url, 20000);
+  const list = (j.itineraries || []).slice().sort((a, b) => a.duration - b.duration);
+  if (!list.length) throw new Error('NoRoute');
+  return transitItinerary(list[0]);
+}
+
+function setRouteData(norm) {
+  const steps = norm.steps || [];
+  const coords = norm.coords || [];
   const starts = [];
   let along = 0;
-  for (const s of steps) { starts.push(along); along += s.distance; }
-  const lineLen = lineLength(coords);
+  for (const s of steps) { starts.push(along); along += s.distance || 0; }
+  const lineLen = coords.length > 1 ? lineLength(coords) : 0;
   const scale = along > 0 ? lineLen / along : 1;
-  S.route.data = route;
+  S.route.data = { duration: norm.duration, distance: norm.distance };
   S.route.steps = steps;
   S.route.coords = coords;
   S.route.stepStarts = starts.map((x) => x * scale);
-  S.route.total = lineLen;
+  S.route.total = lineLen || norm.distance || 0;
   S.route.error = null;
+  S.route.needStart = false;
 }
 
 function drawRoute() {
   const src = map.getSource('route');
   if (!src) return;
-  src.setData(S.route && S.route.coords ? { type: 'Feature', properties: { mode: S.route.mode }, geometry: { type: 'LineString', coordinates: S.route.coords } } : empty());
+  const coords = S.route && S.route.coords;
+  src.setData(coords && coords.length >= 2 ? { type: 'Feature', properties: { mode: S.route.mode }, geometry: { type: 'LineString', coordinates: coords } } : empty());
 }
 
 function fitRoute() {
-  if (!S.route || !S.route.coords) return;
-  const b = new maplibregl.LngLatBounds();
-  S.route.coords.forEach((c) => b.extend(c));
-  const sh = sheet.hidden ? 0 : sheet.getBoundingClientRect().height;
-  const wide = innerWidth >= 800;
-  if (S.mode === 'follow' || S.mode === 'compass') setMode('shown');
-  map.fitBounds(b, { padding: { top: 130, bottom: wide ? 60 : sh + 30, left: wide ? 460 : 40, right: 70 }, maxZoom: 17, bearing: 0, pitch: 0, duration: 900 });
+  if (!S.route || !S.route.coords || S.route.coords.length < 2) return;
+  const token = S.route.token;
+  cancelAnimationFrame(fitRoute.frame);
+  fitRoute.frame = requestAnimationFrame(() => {
+    if (!S.route || S.route.token !== token || !S.route.coords || S.route.coords.length < 2) return;
+    const b = new maplibregl.LngLatBounds();
+    S.route.coords.forEach((c) => b.extend(c));
+    const sh = sheet.hidden ? 0 : sheet.getBoundingClientRect().height;
+    const wide = innerWidth >= 800;
+    if (S.mode === 'follow' || S.mode === 'compass') setMode('shown');
+    map.fitBounds(b, { padding: { top: 130, bottom: wide ? 80 : Math.max(sh + 24, 220), left: wide ? 460 : 36, right: 56 }, maxZoom: 16, bearing: 0, pitch: 0, duration: 700 });
+  });
 }
 
 function clearRoute() {
@@ -1008,30 +1211,103 @@ function arrowSvg(step) {
   return `<svg viewBox="0 0 24 24" style="transform:rotate(${a}deg)"><path d="M12 21V4M6 10l6-6 6 6"/></svg>`;
 }
 
-function renderRoute() {
+function startFields() {
+  const fromName = S.from ? S.from.name : '';
+  const toName = S.route && S.route.dest ? S.route.dest.name : '';
+  return `<div class="ends">
+      <label>${esc(t('route.fromlabel'))}<input id="fromQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(!fromName && S.me ? t('route.from') : t('route.startph'))}" value="${esc(fromName)}"></label>
+      <div id="fromSug" class="sug"></div>
+      <label>${esc(t('route.tolabel'))}<input id="toQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(t('route.destph'))}" value="${esc(toName)}"></label>
+      <div id="toSug" class="sug"></div>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn primary" data-act="usemyloc">📍 ${esc(t('loc.use'))}</button>
+      <button type="button" class="btn" data-act="pickstart">${esc(t('route.pickstart'))}</button>
+    </div>`;
+}
+
+function modeButtons() {
   const r = S.route;
-  if (!r) return;
-  const modes = `<div class="modes"><button data-act="mode" data-mode="walk" aria-pressed="${r.mode === 'walk'}">🚶 ${esc(t('walk'))}</button><button data-act="mode" data-mode="drive" aria-pressed="${r.mode === 'drive'}">🚗 ${esc(t('drive'))}</button></div>`;
-  const head = `<h2>${esc(r.dest.name)}</h2>${modes}`;
-  if (r.error) { openSheet(`${head}<p class="err">${esc(r.error)}</p><button class="btn" data-act="back">← ${esc(r.dest.name)}</button>`); return; }
-  if (r.needStart && !r.data) {
-    openSheet(`${head}<p class="err">${esc(t(S.locDenied ? 'route.noloc.denied' : 'route.noloc'))}</p>
-      <button class="btn primary wide" data-act="pickstart">📍 ${esc(t('route.pickstart'))}</button>
-      <div class="btns" style="margin-top:8px"><button class="btn" data-act="usemyloc">${esc(t('loc.retry'))}</button><button class="btn" data-act="lochelp">${esc(t('route.howloc'))}</button></div>`);
-    return;
+  const best = fastestMode(r.results || {});
+  return `<div class="modes" id="modeStrip">${MODES.map((m) => {
+    const hit = r.results && r.results[m];
+    const err = r.errors && r.errors[m];
+    const time = hit ? dur(hit.duration) : (err ? '—' : '…');
+    const tag = hit && m === best ? `<span class="tag">${esc(t('route.fastest'))}</span>` : '';
+    return `<button type="button" data-act="mode" data-mode="${m}" aria-pressed="${r.mode === m}" class="${hit && m === best ? 'fastest' : ''}">${MODE_ICON[m]} ${esc(t(m))}<small>${esc(time)}</small>${tag}</button>`;
+  }).join('')}</div>`;
+}
+
+function stepSentence(step) {
+  if (!step) return '';
+  if (step.note === 'stairs') return t('route.stairs');
+  if (step.note === 'elevator') return t('route.elevator');
+  if (step.transit) {
+    let mode = t('mode.' + step.transit.mode);
+    if (mode.startsWith('mode.')) mode = String(step.transit.mode || '').toLowerCase();
+    const towards = step.transit.headsign || step.transit.to || '';
+    return t('route.take', mode, step.transit.line || '', towards).replace(/\s{2,}/g, ' ').trim();
   }
-  if (!r.data) { openSheet(`${head}<p class="loading">${esc(S.me || S.from ? t('route.loading') : t('route.needloc'))}</p>`); return; }
+  return instruction(step, settings.lang);
+}
+
+function stepIcon(step) {
+  if (step.transit) {
+    const emoji = { BUS: '🚌', TRAM: '🚊', SUBWAY: '🚇', RAIL: '🚆', FERRY: '⛴️', TROLLEYBUS: '🚎' }[step.transit.mode] || '🚌';
+    return `<span class="ic">${emoji}</span>`;
+  }
+  return `<span class="arrow">${arrowSvg(step)}</span>`;
+}
+
+function transitOutLink() {
+  const from = startCoord();
+  const to = S.route && S.route.dest && S.route.dest.c;
+  if (!from || !to) return '';
+  const href = `https://www.google.com/maps/dir/?api=1&origin=${from[1]},${from[0]}&destination=${to[1]},${to[0]}&travelmode=transit`;
+  return `<p class="small"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t('route.transit.out'))}</a></p>`;
+}
+
+function routeBody() {
+  const r = S.route;
+  if (!r.dest) return `<p class="sub">${esc(t('route.typeboth'))}</p>`;
+  if (r.needStart && !r.data) {
+    const key = S.locKind === 'denied' ? 'route.noloc.denied' : S.locKind === 'timeout' ? 'route.noloc.timeout' : S.locKind === 'unavailable' ? 'route.noloc.unavail' : 'route.noloc';
+    return `<p class="err">${esc(t(key))}</p><button type="button" class="btn" data-act="lochelp">${esc(t('route.howloc'))}</button>`;
+  }
+  if (!r.data && !r.error) return `<p class="loading">${esc(startCoord() ? t('route.loading') : t('route.needloc'))}</p>`;
+  if (!r.data && r.error) {
+    const link = r.errors && r.errors.transit ? transitOutLink() : '';
+    return `<p class="err">${esc(r.error)}</p>${link}`;
+  }
   const d = r.data;
   const arrive = new Date(Date.now() + d.duration * 1000);
   const far = r.mode === 'walk' && d.distance > 15000 ? `<p class="small muted">${esc(t('route.far'))}</p>` : '';
-  const steps = r.steps.map((s) => `<li><span class="arrow">${arrowSvg(s)}</span><span>${esc(instruction(s, settings.lang))}</span><span class="dist">${s.distance > 0 ? esc(dist(s.distance)) : ''}</span></li>`).join('');
-  openSheet(`${head}
-    <div class="route-sum"><strong>${esc(dur(d.duration))}</strong><span>${esc(dist(d.distance))}</span><span class="muted">${esc(t('route.arrive', clock(arrive)))}</span></div>
-    <p class="from">${S.from
-      ? `${esc(t('route.frommap'))} · <a href="#" data-act="usemyloc">${esc(t('route.usemyloc'))}</a>`
-      : `${esc(t('route.from'))} · <a href="#" data-act="pickstart">${esc(t('route.pickstart'))}</a>`}</p>${far}
-    ${S.from ? `<p class="small muted">${esc(t('route.nolive'))}</p>` : `<button class="btn primary wide" data-act="start">▶ ${esc(t('route.start'))}</button>`}
-    <details><summary class="small muted" style="margin-top:10px;cursor:pointer">${esc(t('route.steps'))}</summary><ol class="steps">${steps}</ol></details>`);
+  const steps = (r.steps || []).map((s) => `<li>${stepIcon(s)}<span>${esc(stepSentence(s))}</span><span class="dist">${s.distance > 0 ? esc(dist(s.distance)) : ''}</span></li>`).join('');
+  const live = S.me && !S.from;
+  const transitFail = r.errors && r.errors.transit && !r.results.transit ? transitOutLink() : '';
+  const modeErr = r.error ? `<p class="err">${esc(r.error)}</p>${r.mode === 'transit' ? transitOutLink() : ''}` : '';
+  return `${modeErr}<div class="route-sum"><strong>${esc(dur(d.duration))}</strong><span>${esc(dist(d.distance))}</span><span class="muted">${esc(t('route.arrive', clock(arrive)))}</span></div>
+    <p class="from">${esc(S.from ? t('route.frommap') : t('route.from'))}</p>${far}
+    ${live && r.coords && r.coords.length >= 2 ? `<button class="btn primary wide" data-act="start">▶ ${esc(t('route.start'))}</button>` : `<p class="small muted">${esc(t('route.nolive'))}</p>`}
+    ${transitFail}
+    <details open><summary class="small muted" style="margin-top:10px;cursor:pointer">${esc(t('route.steps'))}</summary><ol class="steps">${steps}</ol></details>
+    <p class="small muted">${esc(t('route.credit'))} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a></p>`;
+}
+
+function renderRoute() {
+  const r = S.route;
+  if (!r) return;
+  const fromEl = document.getElementById('fromQ');
+  const toEl = document.getElementById('toQ');
+  const typing = document.activeElement === fromEl || document.activeElement === toEl;
+  if (typing && document.getElementById('routeBody') && document.getElementById('modeStrip')) {
+    document.getElementById('modeStrip').outerHTML = modeButtons();
+    document.getElementById('routeBody').innerHTML = routeBody();
+    return;
+  }
+  const title = r.dest ? r.dest.name : t('directions');
+  openSheet(`<h2>${esc(title)}</h2>${startFields()}${r.dest ? modeButtons() : ''}<div id="routeBody">${routeBody()}</div>`);
+  if (S.from) showStartMarker(S.from.c);
 }
 
 // ---------- Turn-by-turn navigation ----------
@@ -1094,7 +1370,7 @@ function onNavPosition(force) {
   if (!n || !r || !S.me) return;
   const pos = S.me.c;
   const near = nearestOnLine(pos, r.coords);
-  const walk = r.mode === 'walk';
+  const walk = r.mode === 'walk' || r.mode === 'transit';
   // Arrived?
   if (haversine(pos, r.dest.c) < (walk ? 20 : 35) || (r.total - near.along < (walk ? 15 : 30) && near.dist < 40)) {
     if (!n.arrived) { n.arrived = true; speak(t('nav.arrived')); }
@@ -1145,20 +1421,20 @@ function updateNav() {
   const toTurn = Math.max(0, r.stepStarts[next] - along);
   $('navArrow').innerHTML = arrowSvg(step);
   $('navDist').textContent = dist(toTurn);
-  $('navText').textContent = instruction(step, settings.lang);
+  $('navText').textContent = stepSentence(step);
   const after = r.steps[next + 1];
   const gap = after ? r.stepStarts[next + 1] - r.stepStarts[next] : Infinity;
-  if (!n.rerouting) $('navThen').textContent = after && gap < 120 ? t('nav.then', instruction(after, settings.lang)) : '';
+  if (!n.rerouting) $('navThen').textContent = after && gap < 120 ? t('nav.then', stepSentence(after)) : '';
   const left = Math.max(0, r.total - along);
   const secs = r.data.duration * (left / (r.total || 1));
   $('navEta').textContent = clock(new Date(Date.now() + secs * 1000));
   $('navLeft').textContent = t('nav.left', dur(secs), dist(left));
   // Spoken prompts: when a new turn comes up, and again just before it.
-  const walk = r.mode === 'walk';
+  const walk = r.mode === 'walk' || r.mode === 'transit';
   const far = walk ? 60 : 400, soon = walk ? 15 : 80;
   const key = next;
   n.spoken[key] = n.spoken[key] || {};
-  const text = instruction(step, settings.lang);
+  const text = stepSentence(step);
   if (next !== n.idx) {
     n.idx = next;
     if (toTurn > far * 1.5) { /* announced later */ } else if (toTurn > soon) { speak(t('nav.in', dist(toTurn), text)); n.spoken[key].far = true; }
@@ -1169,7 +1445,7 @@ function updateNav() {
 
 function camera(pos) {
   if (!S.nav || S.nav.free) return;
-  const walk = S.route.mode === 'walk';
+  const walk = S.route.mode === 'walk' || S.route.mode === 'transit';
   const h = currentHeading();
   const topH = $('navTop').getBoundingClientRect().height;
   map.easeTo({
