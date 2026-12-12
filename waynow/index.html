@@ -6,7 +6,7 @@
 <title>WayNow: map, places and directions · EDUW</title>
 <meta name="description" content="A free map of every road, restaurant and shop. See where you are and which way your phone points, and get walking or driving directions.">
 <meta name="theme-color" content="#0d0f14">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org https://routing.openstreetmap.de; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org https://routing.openstreetmap.de https://eduw.knoel99-morcik.workers.dev; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="site.webmanifest">
@@ -59,6 +59,7 @@
   <form method="dialog">
     <h2>WayNow <span class="by">by <a href="https://eduw.knoel99-morcik.workers.dev" target="_blank" rel="noopener">EDUW</a></span></h2>
     <p class="muted" data-t="about.lead">A free map of every road, restaurant and shop, with walking and driving directions.</p>
+    <div class="row account"><span data-t="set.account">EDUW Account</span><div class="eduw-account" id="eduw-account"></div></div>
     <div class="row"><span data-t="set.lang">Language</span><div class="seg" data-set="lang"><button type="button" value="en">English</button><button type="button" value="hu">Magyar</button></div></div>
     <div class="row"><span data-t="set.units">Distance</span><div class="seg" data-set="units"><button type="button" value="km">km</button><button type="button" value="mi">miles</button></div></div>
     <div class="row"><span data-t="set.style">Map</span><div class="seg" data-set="style"><button type="button" value="liberty" data-t="style.light">Light</button><button type="button" value="dark" data-t="style.dark">Dark</button></div></div>
@@ -72,7 +73,7 @@
       </ul>
     </details>
     <details><summary data-t="privacy.title">Privacy and data</summary>
-      <p class="small" data-t="privacy.body">Your location stays on your phone; it is only used to draw the map and plan routes. Searches go to Photon (Komoot), place details to Nominatim, and routes to the FOSSGIS routing service, all built on OpenStreetMap. Nothing is saved on a server and there are no ads or trackers.</p>
+      <p class="small" data-t="privacy.body">Your location stays on your phone; it is only used to draw the map and plan routes. Searches go to Photon (Komoot), place details to Nominatim, and routes to the FOSSGIS routing service, all built on OpenStreetMap. Nothing is saved on a server and there are no ads or trackers. Signing in with your EDUW Account is optional: EDUW only notes that you used WayNow, never your location or routes.</p>
     </details>
     <p class="small muted"><span data-t="credits">Map data</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · <a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS</a></p>
     <p class="small muted"><span data-t="safety">Always watch the road and follow traffic signs. Directions can be wrong.</span></p>
@@ -83,5 +84,7 @@
 <noscript><p class="noscript">WayNow needs JavaScript to show the map.</p></noscript>
 <script src="vendor/maplibre-gl.js"></script>
 <script type="module" src="js/app.js"></script>
+<script src="js/eduw-account.js"></script>
+<script src="js/eduw-mount.js"></script>
 </body>
 </html>

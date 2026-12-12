@@ -149,3 +149,12 @@ body.navigating .top, body.navigating .sheet { display: none; }
 }
 .locate[data-mode="shown"] { color: var(--me); }
 .recenter { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--safe-b)); z-index: 8; }
+
+/* EDUW Account row in the menu */
+.menu .row.account { flex-wrap: wrap; }
+.menu .row.account > span { white-space: nowrap; }
+.eduw-account { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
+.eduw-account .btn { white-space: nowrap; padding: 8px 14px; }
+.eduw-who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.eduw-tier { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--line); margin-left: 4px; }
+.eduw-note { font-size: 12px; color: var(--muted); }
