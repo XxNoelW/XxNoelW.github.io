@@ -55,6 +55,36 @@
 <div id="banner" class="banner" role="status" hidden></div>
 <main id="main">
   <div class="wrap">
+    <nav class="tabs" role="tablist" data-i18n-aria="tabs.label" aria-label="Nézet">
+      <button type="button" role="tab" id="tabList" aria-selected="true" aria-controls="panelList" data-i18n="tabs.list">Előfizetéseid</button>
+      <button type="button" role="tab" id="tabRec" aria-selected="false" aria-controls="panelRec"><span data-i18n="tabs.rec">Ajánlott</span> <span class="tab-badge" data-i18n="rec.badge">Tagoknak</span></button>
+    </nav>
+    <section id="panelRec" class="rec" role="tabpanel" aria-labelledby="tabRec" hidden>
+      <h1 data-i18n="rec.title">Ajánlott előfizetések</h1>
+      <p class="muted" data-i18n="rec.lead">Írd be, milyen előfizetést keresel, és mennyit költenél rá havonta. Megmutatjuk, mi illik a legjobban az árkeretedbe.</p>
+      <div id="recLocked" class="rec-locked" hidden>
+        <p class="rec-locked-title" data-i18n="rec.lockedTitle">Ez az EDUW-tagok funkciója</p>
+        <p data-i18n="rec.lockedBody">Az ajánló bármelyik EDUW-tagsággal jár (Plus, Max vagy Ultra). Jelentkezz be EDUW-fiókkal, és válassz tagságot ugyanazzal az e-maillel.</p>
+        <a class="btn btn-primary" id="recUpgrade" href="https://eduw.knoel99-morcik.workers.dev/account/upgrade?site=substop" data-i18n="rec.lockedCta">Tagságok megtekintése</a>
+      </div>
+      <form id="recForm" class="rec-form" novalidate autocomplete="off">
+        <label class="field" for="recQuery">
+          <span data-i18n="rec.query">Milyen előfizetést keresel?</span>
+          <input id="recQuery" name="q" type="text" maxlength="80" data-i18n-placeholder="rec.queryPh" placeholder="pl. zene, filmek, felhő tárhely, VPN">
+        </label>
+        <div class="rec-row">
+          <label class="field" for="recMin"><span data-i18n="rec.min">Legalább (havonta)</span><input id="recMin" name="min" type="text" inputmode="decimal" placeholder="0"></label>
+          <label class="field" for="recMax"><span data-i18n="rec.max">Legfeljebb (havonta)</span><input id="recMax" name="max" type="text" inputmode="decimal" placeholder="4000"></label>
+          <label class="field" for="recCurrency"><span data-i18n="form.currency">Pénznem</span>
+            <select id="recCurrency" name="currency"><option value="HUF">HUF</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option></select>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="rec.go">Keresés</button>
+      </form>
+      <p id="recStatus" class="muted rec-status" role="status"></p>
+      <div id="recResults" class="rec-results"></div>
+    </section>
+    <div id="panelList" role="tabpanel" aria-labelledby="tabList">
     <div id="stats" class="stats"></div>
     <div class="list-head">
       <div>
@@ -68,6 +98,7 @@
       <h2 data-i18n="app.emptyTitle">Még nincs a listán semmi</h2>
       <p data-i18n="app.emptyBody">Adj hozzá egy előfizetést vagy próbaidőt. Ingyenes csomagban 5 fér el.</p>
       <button type="button" id="emptyAdd" class="btn btn-primary"><span data-add-label>Hozzáadás</span></button>
+    </div>
     </div>
   </div>
 </main>

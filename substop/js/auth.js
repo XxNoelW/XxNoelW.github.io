@@ -32,7 +32,7 @@
       if (!data || typeof data.token !== "string" || typeof data.email !== "string") return null;
       if (!/^[A-Za-z0-9_-]{20,200}$/.test(data.token)) return null;
       if (!data.email) return null;
-      return { token: data.token, email: data.email, pro: data.pro === true };
+      return { token: data.token, email: data.email, pro: data.pro === true, member: data.member === true };
     } catch (err) {
       return null;
     }
@@ -42,7 +42,8 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       token: session.token,
       email: session.email,
-      pro: session.pro === true
+      pro: session.pro === true,
+      member: session.member === true
     }));
   }
 
@@ -84,6 +85,13 @@
   // Pro only: keeps SubStop's server copy up to date, so it can email you a day before a charge.
   function syncReminders(token, subs) {
     return request("PUT", "/api/reminders", { subs: subs }, token);
+  }
+
+  // EDUW members: best-fit subscriptions for a kind of service and a monthly price range.
+  function recommend(token, query) {
+    var qs = Object.keys(query).filter(function (k) { return query[k] != null && query[k] !== ""; })
+      .map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(query[k]); }).join("&");
+    return request("GET", "/api/recommend?" + qs, null, token);
   }
 
   function b64url(bytes) {
@@ -147,6 +155,7 @@
     clear: clear,
     logout: logout,
     me: me,
-    syncReminders: syncReminders
+    syncReminders: syncReminders,
+    recommend: recommend
   };
 });

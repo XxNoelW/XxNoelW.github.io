@@ -538,6 +538,7 @@
       updatePermButton();
       updateDateLabel();
       renderDynamic();
+      renderRec();
       refreshOpenDialogCopy();
     }
   }
@@ -562,7 +563,123 @@
     });
   }
 
+  // ---------- Recommended tab (EDUW members) ----------
+  var MEMBER_URL = "https://eduw.knoel99-morcik.workers.dev/account/upgrade?site=substop";
+  var lastRec = null;
+
+  function isMember() {
+    var session = Auth ? Auth.load() : null;
+    return !!(session && session.member);
+  }
+
+  function showTab(which) {
+    var rec = which === "rec";
+    document.getElementById("tabList").setAttribute("aria-selected", rec ? "false" : "true");
+    document.getElementById("tabRec").setAttribute("aria-selected", rec ? "true" : "false");
+    document.getElementById("panelList").hidden = rec;
+    document.getElementById("panelRec").hidden = !rec;
+    var hash = rec ? "#ajanlott" : "";
+    if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+    if (rec) renderRec();
+  }
+
+  function renderRec() {
+    if (!document.getElementById("panelRec")) return;
+    var member = isMember();
+    document.getElementById("recLocked").hidden = member;
+    document.getElementById("recForm").hidden = !member;
+    if (!member) {
+      lastRec = null;
+      document.getElementById("recStatus").textContent = "";
+      document.getElementById("recResults").textContent = "";
+      return;
+    }
+    if (lastRec) drawRec(lastRec);
+  }
+
+  function recNumber(id) {
+    var raw = document.getElementById(id).value.trim().replace(/\s/g, "").replace(",", ".");
+    if (!raw) return "";
+    var n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? String(n) : "";
+  }
+
+  function onRecSubmit(event) {
+    event.preventDefault();
+    var status = document.getElementById("recStatus");
+    var q = document.getElementById("recQuery").value.trim();
+    if (q.length < 2) {
+      status.textContent = t("rec.needQuery");
+      document.getElementById("recQuery").focus();
+      return;
+    }
+    var session = Auth ? Auth.load() : null;
+    if (!session || !session.member) { renderRec(); return; }
+    var button = document.querySelector("#recForm button[type=submit]");
+    button.disabled = true;
+    status.textContent = t("rec.loading");
+    Auth.recommend(session.token, { q: q, min: recNumber("recMin"), max: recNumber("recMax"), currency: document.getElementById("recCurrency").value })
+      .then(function (data) {
+        lastRec = data;
+        drawRec(data);
+      })
+      .catch(function (err) {
+        if (err && err.code === "member_required") {
+          var cur = Auth.load();
+          if (cur) Auth.save({ token: cur.token, email: cur.email, pro: cur.pro, member: false });
+          renderRec();
+          return;
+        }
+        status.textContent = err && err.unreachable ? t("auth.unreachable") : t("rec.failed");
+      })
+      .then(function () { button.disabled = false; });
+  }
+
+  function drawRec(data) {
+    var status = document.getElementById("recStatus");
+    var box = document.getElementById("recResults");
+    box.textContent = "";
+    var results = data && Array.isArray(data.results) ? data.results : [];
+    if (!results.length) {
+      status.textContent = t(data && data.categories && data.categories.length ? "rec.noneInRange" : "rec.noneKind");
+      return;
+    }
+    status.textContent = t("rec.found", { n: results.length });
+    results.forEach(function (item) {
+      var money = item.price === 0 ? t("rec.free") : Logic.formatMoney(item.price, item.currency, lang) + " " + t("pro.per");
+      var add = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: t("rec.add") });
+      add.addEventListener("click", function () { addFromRec(item); });
+      var link = el("a", { class: "btn btn-ghost btn-sm", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("rec.site") });
+      box.append(el("article", { class: "rec-card" + (item.best ? " is-best" : "") },
+        item.best ? el("p", { class: "rec-best", text: t("rec.best") }) : null,
+        el("div", { class: "rec-head" },
+          el("h2", { class: "rec-name", text: item.name + " · " + item.plan }),
+          el("p", { class: "rec-price", text: (item.price === 0 ? "" : "≈ ") + money })),
+        el("p", { class: "rec-cat muted", text: item.category && item.category[lang] ? item.category[lang] : "" }),
+        el("p", { class: "rec-why", text: item[lang] || item.en || "" }),
+        el("div", { class: "rec-actions" }, link, item.price > 0 ? add : null)));
+    });
+    box.append(el("p", { class: "hint", text: t("rec.disclaimer", { year: data.checked || "" }) }));
+  }
+
+  function addFromRec(item) {
+    if (!Logic.canAdd(loadDB().subs, subLimit())) {
+      openUpsell();
+      return;
+    }
+    showTab("list");
+    openForm(null);
+    document.getElementById("name").value = item.name + " " + item.plan;
+    var price = String(item.price);
+    document.getElementById("price").value = lang === "hu" ? price.replace(".", ",") : price;
+    document.getElementById("currency").value = item.currency;
+  }
+
   function bindApp() {
+    document.getElementById("tabList").addEventListener("click", function () { showTab("list"); });
+    document.getElementById("tabRec").addEventListener("click", function () { showTab("rec"); });
+    document.getElementById("recForm").addEventListener("submit", onRecSubmit);
+    if (location.hash === "#ajanlott") showTab("rec");
     ["addBtn", "emptyAdd"].forEach(function (id) {
       document.getElementById(id).addEventListener("click", onAddClick);
     });
@@ -616,6 +733,7 @@
   }
 
   function renderAccount() {
+    renderRec();
     if (!Auth) return;
     var session = Auth.load();
     var open = document.getElementById("authOpen");
@@ -645,7 +763,8 @@
     var pending = Auth.eduwFinish();
     if (!pending) return;
     pending.then(function (result) {
-      Auth.save({ token: result.token, email: result.email, pro: result.pro === true });
+      Auth.save({ token: result.token, email: result.email, pro: result.pro === true, member: result.member === true });
+      renderRec();
       renderAccount();
       if (document.getElementById("stats")) renderDynamic();
       syncReminders();
@@ -664,7 +783,8 @@
     Auth.me(token).then(function (me) {
       var current = Auth.load();
       if (!current || current.token !== token || !me || !me.email) return;
-      Auth.save({ token: token, email: me.email, pro: me.pro === true });
+      Auth.save({ token: token, email: me.email, pro: me.pro === true, member: me.member === true });
+      renderRec();
       renderAccount();
       if (document.getElementById("stats")) renderDynamic();
       syncReminders();

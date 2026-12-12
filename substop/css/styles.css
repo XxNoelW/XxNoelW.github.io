@@ -546,3 +546,27 @@ dialog::backdrop { background: rgba(28, 25, 21, 0.46); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Tabs: your list / recommended (EDUW members) */
+.tabs { display: flex; gap: 6px; margin: 8px 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); width: fit-content; max-width: 100%; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.tab-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--gold); color: var(--pro); margin-left: 4px; }
+.rec h1 { margin-bottom: 4px; }
+.rec-form { display: grid; gap: 12px; margin: 16px 0 8px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.rec-row { display: grid; grid-template-columns: 1fr 1fr 110px; gap: 10px; align-items: end; }
+@media (max-width: 560px) { .rec-row { grid-template-columns: 1fr 1fr; } .rec-row .field:last-child { grid-column: 1 / -1; } }
+.rec-form .btn { justify-self: start; }
+.rec-status { min-height: 1.4em; }
+.rec-results { display: grid; gap: 12px; }
+.rec-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.rec-card.is-best { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft); }
+.rec-best { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--green-deep); text-transform: uppercase; letter-spacing: .04em; }
+.rec-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.rec-name { margin: 0; font-size: 1.1rem; }
+.rec-price { margin: 0; font-weight: 700; white-space: nowrap; }
+.rec-cat { margin: 2px 0 6px; font-size: 0.88rem; }
+.rec-why { margin: 0 0 10px; }
+.rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rec-locked { margin: 16px 0; padding: 18px; border: 1px solid var(--amber-line); border-radius: 18px; background: var(--amber-bg); }
+.rec-locked-title { margin: 0 0 6px; font-weight: 700; }

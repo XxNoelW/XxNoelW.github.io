@@ -28,7 +28,7 @@ function makeEnv(reply: Reply, alive: string[] = []) {
     exchange: async (body: unknown) => { calls.push(body); return reply; },
     seen: async (id: string, site: string) => { seen.push([id, site]); },
     exists: async (id: string) => alive.includes(id),
-    plan: async (id: string) => ({ tier: null, unlocks: id.startsWith("PRO") ? ["substop"] : [], ultra: false }),
+    plan: async (id: string) => ({ tier: id.startsWith("MEM") ? "plus" : null, unlocks: id.startsWith("PRO") || id.startsWith("MEM") ? ["substop"] : [], ultra: false, member: id.startsWith("MEM") }),
     notify: async () => ({ sent: true }),
   };
   return { env: { DB, ACCOUNTS } as unknown as Env, calls, seen, DB };
@@ -130,5 +130,25 @@ test("free vs Pro: /api/me says pro, and only Pro can save reminders", async () 
       body: JSON.stringify({ subs: [{ id: "a", name: "Netflix", price: 4990, currency: "HUF", cycle: "monthly", nextCharge: "2026-12-12" }] }) }), env, ctx);
     assert.equal(put.status, pro ? 200 : 403);
   }
+  await settle();
+});
+
+test("Recommended tab: only EDUW members get suggestions", async () => {
+  for (const [id, member] of [["PRO2", false], ["MEM1", true]] as const) {
+    const { env } = makeEnv(acct(id, `${id}@example.com`));
+    const login = await worker.fetch(post(good), env, ctx);
+    const { token, member: loginMember } = await login.json() as { token: string; member: boolean };
+    assert.equal(loginMember, member);
+    const res = await worker.fetch(new Request("https://api/api/recommend?q=zene&max=4000&currency=HUF", { headers: { Authorization: `Bearer ${token}` } }), env, ctx);
+    assert.equal(res.status, member ? 200 : 403);
+    const data = await res.json() as { error?: string; results?: { name: string; currency: string; best: boolean }[] };
+    if (member) {
+      assert.ok(data.results && data.results.length > 0);
+      assert.equal(data.results![0].currency, "HUF");
+      assert.equal(data.results![0].best, true);
+    } else assert.equal(data.error, "member_required");
+  }
+  const anon = await worker.fetch(new Request("https://api/api/recommend?q=zene"), makeEnv({}).env, ctx);
+  assert.equal(anon.status, 401);
   await settle();
 });

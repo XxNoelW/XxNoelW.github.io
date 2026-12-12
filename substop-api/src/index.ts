@@ -1,5 +1,6 @@
 import { newSessionToken, sha256Hex } from "./password.ts";
 import { deleteSubstopUser } from "./delete-user.ts";
+import { CATALOG_CHECKED, recommend } from "./recommend.ts";
 import { ApiError } from "./errors.ts";
 import { parseReminders, saveReminders, sendDueReminders } from "./reminders.ts";
 
@@ -78,6 +79,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, path: st
     if (request.method !== "GET") throw new ApiError(405, "method_not_allowed");
     return me(request, env, ctx);
   }
+  if (path === "/api/recommend") {
+    if (request.method !== "GET") throw new ApiError(405, "method_not_allowed");
+    return getRecommendations(request, env);
+  }
   throw new ApiError(404, "not_found");
 }
 
@@ -145,7 +150,7 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
     ).bind(crypto.randomUUID(), user.id, await sha256Hex(token), now + SESSION_MS, now),
   ]);
   console.log(JSON.stringify({ message: "eduw login ok" }));
-  return json({ token, email: user.email, pro: await hasPro(env, account.id) }, 200, request);
+  return json({ token, email: user.email, ...(await planFlags(env, account.id)) }, 200, request);
 }
 
 async function logout(request: Request, env: Env): Promise<Response> {
@@ -172,18 +177,36 @@ async function me(request: Request, env: Env, ctx: ExecutionContext): Promise<Re
   }
   // Counts as a visit on the PayHub Accounts tab (same visit within 30 minutes).
   if (row.eduw_id) ctx.waitUntil(env.ACCOUNTS.seen(row.eduw_id, "substop").catch(() => {}));
-  return json({ email: row.email, pro: await hasPro(env, row.eduw_id) }, 200, request);
+  return json({ email: row.email, ...(await planFlags(env, row.eduw_id)) }, 200, request);
 }
 
 // SubStop Pro: bought on its own, or included in EDUW Plus, Max or Ultra.
-async function hasPro(env: Env, eduwId: string | null): Promise<boolean> {
-  if (!eduwId) return false;
+// member: any EDUW membership (Plus, Max or Ultra) — unlocks the Recommended tab.
+async function planFlags(env: Env, eduwId: string | null): Promise<{ pro: boolean; member: boolean }> {
+  if (!eduwId) return { pro: false, member: false };
   try {
     const plan = await env.ACCOUNTS.plan(eduwId);
-    return !!plan?.unlocks?.includes("substop");
+    return { pro: !!plan?.unlocks?.includes("substop"), member: !!plan?.member };
   } catch {
-    return false;
+    return { pro: false, member: false };
   }
+}
+
+async function hasPro(env: Env, eduwId: string | null): Promise<boolean> {
+  return (await planFlags(env, eduwId)).pro;
+}
+
+// GET /api/recommend?q=zene&min=0&max=4000&currency=HUF — EDUW members only.
+async function getRecommendations(request: Request, env: Env): Promise<Response> {
+  const user = await sessionUser(request, env);
+  if (!(await planFlags(env, user.eduw_id)).member) throw new ApiError(403, "member_required");
+  const params = new URL(request.url).searchParams;
+  const num = (v: string | null) => {
+    const n = v ? Number(String(v).replace(",", ".")) : NaN;
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  const found = recommend(params.get("q") || "", { min: num(params.get("min")), max: num(params.get("max")), currency: params.get("currency") || "USD" });
+  return json({ ...found, checked: CATALOG_CHECKED }, 200, request);
 }
 
 async function sessionUser(request: Request, env: Env): Promise<{ id: string; eduw_id: string | null }> {
