@@ -6,7 +6,7 @@
 <title>WayNow: map, places and directions · EDUW</title>
 <meta name="description" content="A free map of every road, restaurant and shop. See where you are and which way your phone points, and get walking or driving directions.">
 <meta name="theme-color" content="#0d0f14">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org https://routing.openstreetmap.de https://eduw.knoel99-morcik.workers.dev; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org https://routing.openstreetmap.de https://api.transitous.org https://eduw.knoel99-morcik.workers.dev; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="site.webmanifest">
@@ -22,6 +22,7 @@
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>
     <input id="q" type="search" enterkeyhint="search" data-ph="search.ph" placeholder="Search places and addresses" aria-label="Search">
     <button type="button" class="icon-btn" id="clearQ" hidden aria-label="Clear" data-aria="clear">✕</button>
+    <button type="button" class="icon-btn" id="dirBtn" aria-label="Directions" data-aria="directions"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
     <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" data-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </form>
   <div class="results" id="results" hidden role="listbox"></div>
@@ -34,6 +35,7 @@
   <button class="fab" id="styleBtn" aria-label="Map style" data-aria="style"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
   <button class="fab locate" id="locBtn" aria-label="Show my location" data-aria="locate" data-mode="off"><svg viewBox="0 0 24 24"><path class="ring" d="M12 4v2M12 18v2M4 12h2M18 12h2"/><circle cx="12" cy="12" r="6"/><circle class="dot" cx="12" cy="12" r="2.5"/><path class="cone" d="M12 2 9 9h6z"/></svg></button>
 </div>
+<button class="btn primary loc-cta" id="useLocBtn" type="button" data-t="loc.use">Use my location</button>
 
 <!-- Bottom sheet: place, nearby list, route -->
 <section class="sheet" id="sheet" hidden aria-live="polite">
@@ -58,7 +60,7 @@
 <dialog class="menu" id="menu">
   <form method="dialog">
     <h2>WayNow <span class="by">by <a href="https://eduw.knoel99-morcik.workers.dev" target="_blank" rel="noopener">EDUW</a></span></h2>
-    <p class="muted" data-t="about.lead">A free map of every road, restaurant and shop, with walking and driving directions.</p>
+    <p class="muted" data-t="about.lead">A free map of every road, restaurant and shop, with walking, cycling, driving and public transport directions.</p>
     <div class="row account"><span data-t="set.account">EDUW Account</span><div class="eduw-account" id="eduw-account"></div></div>
     <div class="row"><span data-t="set.lang">Language</span><div class="seg" data-set="lang"><button type="button" value="en">English</button><button type="button" value="hu">Magyar</button></div></div>
     <div class="row"><span data-t="set.units">Distance</span><div class="seg" data-set="units"><button type="button" value="km">km</button><button type="button" value="mi">miles</button></div></div>
@@ -66,17 +68,17 @@
     <div class="row"><span data-t="set.voice">Spoken directions</span><div class="seg" data-set="voice"><button type="button" value="on" data-t="on">On</button><button type="button" value="off" data-t="off">Off</button></div></div>
     <details><summary data-t="help.title">How to use</summary>
       <ul class="help">
-        <li data-t="help.1">The map finds you by itself when it opens (allow location when asked). Tap the location button again to make the map turn with your phone.</li>
+        <li data-t="help.1">Tap Use my location and allow the prompt (the browser only asks after you tap). Tap the round location button again to make the map turn with your phone.</li>
         <li data-t="help.2">Tap a category, such as Restaurants, to see the places around you.</li>
-        <li data-t="help.3">Tap any place on the map, or press and hold anywhere, then choose Walk or Drive.</li>
+        <li data-t="help.3">Tap any place on the map, or press and hold anywhere, then choose Walk, Bike, Drive or Transit. Or tap Directions and type a start and a destination.</li>
         <li data-t="help.4">Press Start for turn-by-turn directions with voice.</li>
       </ul>
       <p class="small"><a href="check.html" data-t="loc.check">Run a location check</a></p>
     </details>
     <details><summary data-t="privacy.title">Privacy and data</summary>
-      <p class="small" data-t="privacy.body">Your location stays on your phone; it is only used to draw the map and plan routes. Searches go to Photon (Komoot), place details to Nominatim, and routes to the FOSSGIS routing service, all built on OpenStreetMap. Nothing is saved on a server and there are no ads or trackers. Signing in with your EDUW Account is optional: EDUW only notes that you used WayNow, never your location or routes.</p>
+      <p class="small" data-t="privacy.body">Your location stays on your phone; it is only used to draw the map and plan routes. Searches go to Photon (Komoot), place details to Nominatim, walking, cycling and driving routes to the FOSSGIS routing service, and public transport to Transitous. All of them are built on open data. Nothing is saved on a server and there are no ads or trackers. Signing in with your EDUW Account is optional: EDUW only notes that you used WayNow, never your location or routes.</p>
     </details>
-    <p class="small muted"><span data-t="credits">Map data</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · <a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS</a></p>
+    <p class="small muted"><span data-t="credits">Map data</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · <a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">Nominatim</a> · <a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a></p>
     <p class="small muted"><span data-t="safety">Always watch the road and follow traffic signs. Directions can be wrong.</span></p>
     <button class="btn wide" value="close" data-t="close">Close</button>
   </form>

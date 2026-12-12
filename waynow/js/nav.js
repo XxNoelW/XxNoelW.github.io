@@ -172,6 +172,115 @@ export function photonAddress(p) {
   return [street, p.postcode && p.city ? `${p.postcode} ${p.city}` : p.city || p.district, p.country].filter(Boolean).join(', ');
 }
 
+/**
+ * Google-encoded polyline to [lon, lat] pairs.
+ * Transitous / MOTIS v6 sends precision 6; the value is on each geometry.
+ */
+export function decodePolyline(encoded, precision = 5) {
+  const factor = 10 ** precision;
+  const coords = [];
+  let index = 0, lat = 0, lng = 0;
+  const n = encoded ? encoded.length : 0;
+  while (index < n) {
+    let result = 0, shift = 0, byte = 0;
+    do {
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && index <= n);
+    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+    result = 0;
+    shift = 0;
+    do {
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && index <= n);
+    lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+    coords.push([lng / factor, lat / factor]);
+  }
+  return coords;
+}
+
+const MOTIS_MANEUVER = {
+  DEPART: { type: 'depart', modifier: 'straight' },
+  HARD_LEFT: { type: 'turn', modifier: 'sharp left' },
+  LEFT: { type: 'turn', modifier: 'left' },
+  SLIGHTLY_LEFT: { type: 'turn', modifier: 'slight left' },
+  CONTINUE: { type: 'continue', modifier: 'straight' },
+  SLIGHTLY_RIGHT: { type: 'turn', modifier: 'slight right' },
+  RIGHT: { type: 'turn', modifier: 'right' },
+  HARD_RIGHT: { type: 'turn', modifier: 'sharp right' },
+  CIRCLE_CLOCKWISE: { type: 'roundabout', modifier: 'right' },
+  CIRCLE_COUNTERCLOCKWISE: { type: 'roundabout', modifier: 'left' },
+  ELEVATOR: { type: 'continue', modifier: 'straight' },
+  STAIRS: { type: 'continue', modifier: 'straight' },
+  UTURN_LEFT: { type: 'turn', modifier: 'uturn' },
+  UTURN_RIGHT: { type: 'turn', modifier: 'uturn' },
+};
+
+/** Fastest successful mode, or null. `results` maps a mode name to { duration }. */
+export function fastestMode(results) {
+  let best = null;
+  let time = Infinity;
+  for (const [mode, route] of Object.entries(results || {})) {
+    if (route && Number.isFinite(route.duration) && route.duration < time) {
+      best = mode;
+      time = route.duration;
+    }
+  }
+  return best;
+}
+
+/**
+ * One Transitous / MOTIS itinerary as the same shape OSRM routes use here:
+ * { duration (s), distance (m), coords: [[lon, lat]], steps }.
+ * A transit step carries `transit`; stairs and elevators carry `note`.
+ */
+export function transitItinerary(itin) {
+  const steps = [];
+  const coords = [];
+  let distance = 0;
+  for (const leg of itin.legs || []) {
+    const geom = leg.legGeometry;
+    const line = geom && geom.points ? decodePolyline(geom.points, geom.precision || 6) : [];
+    if (line.length) {
+      const last = coords[coords.length - 1];
+      const same = last && last[0] === line[0][0] && last[1] === line[0][1];
+      coords.push(...(same ? line.slice(1) : line));
+    }
+    const legDist = Number(leg.distance) > 0 ? Number(leg.distance) : (line.length > 1 ? lineLength(line) : 0);
+    distance += legDist;
+    const personal = leg.mode === 'WALK' || leg.mode === 'BIKE' || leg.mode === 'CAR';
+    if (personal && leg.steps && leg.steps.length) {
+      for (const s of leg.steps) {
+        const maneuver = MOTIS_MANEUVER[s.relativeDirection] || { type: 'continue', modifier: 'straight' };
+        const step = { distance: Number(s.distance) || 0, name: s.streetName || '', maneuver: { ...maneuver } };
+        if (s.relativeDirection === 'STAIRS') step.note = 'stairs';
+        if (s.relativeDirection === 'ELEVATOR') step.note = 'elevator';
+        steps.push(step);
+      }
+    } else if (personal) {
+      steps.push({ distance: legDist, name: '', maneuver: { type: 'continue', modifier: 'straight' } });
+    } else {
+      steps.push({
+        distance: legDist,
+        name: '',
+        maneuver: { type: 'continue', modifier: 'straight' },
+        transit: {
+          mode: leg.mode || '',
+          line: leg.routeShortName || leg.displayName || '',
+          headsign: leg.headsign || '',
+          from: (leg.from && leg.from.name) || '',
+          to: (leg.to && leg.to.name) || '',
+        },
+      });
+    }
+  }
+  if (steps.length) steps.push({ distance: 0, name: '', maneuver: { type: 'arrive' } });
+  return { duration: Number(itin.duration) || 0, distance, coords, steps };
+}
+
 /** Only http(s) links are shown, so a bad tag can never become a javascript: link. */
 export function safeUrl(u) {
   if (!u) return null;
