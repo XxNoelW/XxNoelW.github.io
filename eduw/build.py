@@ -139,7 +139,7 @@ def legal(filename, title, body):
 
 C = contact_html()
 legal("terms.html", "Terms of Service", f"""
-<p>These terms apply to the EDUW websites (FirmaDesk, SubStop, OraNow, PriceHunt, WayNow, Adlist and future EDUW sites) and to EDUW memberships (“we”, “us”). By using the websites or buying a membership, you agree to these terms.</p>
+<p>These terms apply to the EDUW websites (FirmaDesk, SubStop, OraNow, PriceHunt, WayNow, Adlist, Agentlist and future EDUW sites) and to EDUW memberships (“we”, “us”). By using the websites or buying a membership, you agree to these terms.</p>
 <h2>1. Purchases and payment</h2>{RESELLER}
 <p>Prices are shown on our <a href="pricing.html">pricing page</a> in US dollars. Taxes are calculated and collected by Paddle where applicable.</p>
 <h2>2. Subscriptions</h2>
@@ -148,7 +148,7 @@ If we change a membership price, we will tell you in advance, and you can cancel
 <h2>3. Membership benefits</h2>
 <p>Membership benefits (discounts on EDUW subscriptions, early access, extra features and Max-only websites) apply while your subscription is active and only to EDUW websites and services. Discounts apply to EDUW's own subscriptions and cannot be combined with other offers unless we say so. We may add, change or retire individual features and websites over time; if a change significantly reduces what your plan includes, you may cancel and request a refund for the current month.</p>
 <h2>4. Free apps</h2>
-<p>The EDUW apps can be used for free. We work to keep them available and accurate, but information they show (for example prices in PriceHunt, directions in WayNow or bell times in OraNow) may be incomplete or out of date; always check important details at the source.</p>
+<p>The EDUW apps can be used for free. We work to keep them available and accurate, but information they show (for example prices in PriceHunt or Agentlist, directions in WayNow or bell times in OraNow) may be incomplete or out of date; always check important details at the source.</p>
 <h2>5. Acceptable use</h2>
 <p>Don't misuse our services: no illegal activity, no attempts to break, overload or scrape our systems, and no sharing or reselling of paid membership access.</p>
 <p>Ads on Adlist must link to your own game, website or app and must be honest: no scams, malware, adult content, hate or illegal products. We may remove any ad that breaks these rules, and ads reported by several visitors are hidden until checked.</p>
@@ -165,6 +165,7 @@ legal("privacy.html", "Privacy Policy", f"""
 <ul>
 <li><strong>Membership purchases:</strong> your email address, the plan you bought, the amount and the date. Card numbers, PayPal details and billing address are collected and processed by our reseller Paddle.com, not by us; see <a href="https://www.paddle.com/legal/privacy" rel="noopener">Paddle's privacy policy</a>.</li>
 <li><strong>App data:</strong> several EDUW apps (such as SubStop and OraNow) keep your data in your own browser by default. If you turn on an optional account or sync, the data you sync is stored so it can appear on your other devices.</li>
+<li><strong>Ads (Adlist):</strong> ads you post (title, description, tags, link and the name you choose) are public. We keep which EDUW Account posted them so you can edit or delete them; deleting your EDUW Account deletes your ads. When someone reports an ad we store a one-way code made from their IP address, only to count each person once.</li>
 <li><strong>Location (WayNow):</strong> WayNow uses your phone's location and compass only on your device, to show where you are and plan routes. Your location is never saved. To plan a route, the start and end points are sent to the routing service; searches and place details are sent to OpenStreetMap-based services (Photon, Nominatim).</li>
 <li><strong>Technical data:</strong> basic logs (such as IP address and browser type) kept by our hosting providers for security and reliability.</li>
 </ul>
