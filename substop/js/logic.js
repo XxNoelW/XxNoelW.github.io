@@ -3,7 +3,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SubStopLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  var FREE_LIMIT = 3;
+  var FREE_LIMIT = 5;
   var CURRENCIES = ["HUF", "EUR", "USD", "GBP"];
   var CYCLES = ["monthly", "yearly", "trial"];
 

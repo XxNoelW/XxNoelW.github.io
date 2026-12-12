@@ -1,4 +1,8 @@
 import { newSessionToken, sha256Hex } from "./password.ts";
+import { deleteSubstopUser } from "./delete-user.ts";
+import { CATALOG_CHECKED, recommend } from "./recommend.ts";
+import { ApiError } from "./errors.ts";
+import { parseReminders, saveReminders, sendDueReminders } from "./reminders.ts";
 
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -26,20 +30,9 @@ const MESSAGES: Record<string, string> = {
   use_eduw: "A SubStopba most EDUW-fiókkal lehet belépni.",
   eduw_failed: "Az EDUW-belépés nem sikerült. Próbáld újra.",
   eduw_unverified: "Előbb erősítsd meg az e-mail-címed az EDUW-fiókodban.",
+  pro_required: "Ehhez SubStop Pro kell.",
 };
 
-class ApiError extends Error {
-  status: number;
-  code: string;
-  headers: Headers;
-
-  constructor(status: number, code: string, headers?: Headers) {
-    super(code);
-    this.status = status;
-    this.code = code;
-    this.headers = headers ?? new Headers();
-  }
-}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -61,6 +54,10 @@ export default {
       return json({ error: "internal_error", message: MESSAGES.internal_error }, 500, request);
     }
   },
+  // Every morning: SubStop Pro emails for charges tomorrow.
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(sendDueReminders(env));
+  },
 } satisfies ExportedHandler<Env>;
 
 async function route(request: Request, env: Env, ctx: ExecutionContext, path: string): Promise<Response> {
@@ -74,9 +71,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, path: st
     if (request.method !== "POST") throw new ApiError(405, "method_not_allowed");
     return logout(request, env);
   }
+  if (path === "/api/reminders") {
+    if (request.method !== "PUT") throw new ApiError(405, "method_not_allowed");
+    return putReminders(request, env);
+  }
   if (path === "/api/me") {
     if (request.method !== "GET") throw new ApiError(405, "method_not_allowed");
     return me(request, env, ctx);
+  }
+  if (path === "/api/recommend") {
+    if (request.method !== "GET") throw new ApiError(405, "method_not_allowed");
+    return getRecommendations(request, env);
   }
   throw new ApiError(404, "not_found");
 }
@@ -113,11 +118,17 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
     // Same (verified) email already has a SubStop account: link them, keep its data.
     const existing = await env.DB.prepare("SELECT id, email, eduw_id FROM users WHERE email_normalized = ?").bind(email).first<{ id: string; email: string; eduw_id: string | null }>();
     if (existing) {
-      // Already linked to a different EDUW Account: never hand it over.
-      if (existing.eduw_id && existing.eduw_id !== account.id) throw new ApiError(409, "eduw_failed");
-      await env.DB.prepare("UPDATE users SET eduw_id = ? WHERE id = ? AND eduw_id IS NULL").bind(account.id, existing.id).run();
-      user = { id: existing.id, email: existing.email };
-    } else {
+      // Linked to a different EDUW Account: never hand it over while that account
+      // exists. If it was deleted, its leftovers go and this person starts fresh.
+      if (existing.eduw_id && existing.eduw_id !== account.id) {
+        if (await env.ACCOUNTS.exists(existing.eduw_id)) throw new ApiError(409, "eduw_failed");
+        await deleteSubstopUser(env, existing.id);
+      } else {
+        await env.DB.prepare("UPDATE users SET eduw_id = ? WHERE id = ? AND eduw_id IS NULL").bind(account.id, existing.id).run();
+        user = { id: existing.id, email: existing.email };
+      }
+    }
+    if (!user) {
       const id = crypto.randomUUID();
       try {
         await env.DB.prepare(
@@ -139,7 +150,7 @@ async function eduwLogin(request: Request, env: Env): Promise<Response> {
     ).bind(crypto.randomUUID(), user.id, await sha256Hex(token), now + SESSION_MS, now),
   ]);
   console.log(JSON.stringify({ message: "eduw login ok" }));
-  return json({ token, email: user.email }, 200, request);
+  return json({ token, email: user.email, ...(await planFlags(env, account.id)) }, 200, request);
 }
 
 async function logout(request: Request, env: Env): Promise<Response> {
@@ -166,12 +177,60 @@ async function me(request: Request, env: Env, ctx: ExecutionContext): Promise<Re
   }
   // Counts as a visit on the PayHub Accounts tab (same visit within 30 minutes).
   if (row.eduw_id) ctx.waitUntil(env.ACCOUNTS.seen(row.eduw_id, "substop").catch(() => {}));
-  return json({ email: row.email }, 200, request);
+  return json({ email: row.email, ...(await planFlags(env, row.eduw_id)) }, 200, request);
 }
 
-async function readJson(request: Request): Promise<unknown> {
+// SubStop Pro: bought on its own, or included in EDUW Plus, Max or Ultra.
+// member: any EDUW membership (Plus, Max or Ultra) — unlocks the Recommended tab.
+async function planFlags(env: Env, eduwId: string | null): Promise<{ pro: boolean; member: boolean }> {
+  if (!eduwId) return { pro: false, member: false };
+  try {
+    const plan = await env.ACCOUNTS.plan(eduwId);
+    return { pro: !!plan?.unlocks?.includes("substop"), member: !!plan?.member };
+  } catch {
+    return { pro: false, member: false };
+  }
+}
+
+async function hasPro(env: Env, eduwId: string | null): Promise<boolean> {
+  return (await planFlags(env, eduwId)).pro;
+}
+
+// GET /api/recommend?q=zene&min=0&max=4000&currency=HUF — EDUW members only.
+async function getRecommendations(request: Request, env: Env): Promise<Response> {
+  const user = await sessionUser(request, env);
+  if (!(await planFlags(env, user.eduw_id)).member) throw new ApiError(403, "member_required");
+  const params = new URL(request.url).searchParams;
+  const num = (v: string | null) => {
+    const n = v ? Number(String(v).replace(",", ".")) : NaN;
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  const found = recommend(params.get("q") || "", { min: num(params.get("min")), max: num(params.get("max")), currency: params.get("currency") || "USD" });
+  return json({ ...found, checked: CATALOG_CHECKED }, 200, request);
+}
+
+async function sessionUser(request: Request, env: Env): Promise<{ id: string; eduw_id: string | null }> {
+  const token = bearerToken(request);
+  if (!token) throw new ApiError(401, "unauthorized");
+  const row = await env.DB.prepare(
+    `SELECT users.id AS id, users.eduw_id AS eduw_id FROM sessions JOIN users ON users.id = sessions.user_id
+     WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
+  ).bind(await sha256Hex(token), Date.now()).first<{ id: string; eduw_id: string | null }>();
+  if (!row) throw new ApiError(401, "unauthorized");
+  return row;
+}
+
+async function putReminders(request: Request, env: Env): Promise<Response> {
+  const user = await sessionUser(request, env);
+  const subs = parseReminders(await readJson(request, 120_000));
+  if (!(await hasPro(env, user.eduw_id))) throw new ApiError(403, "pro_required");
+  await saveReminders(env, user.id, subs);
+  return json({ ok: true, count: subs.length }, 200, request);
+}
+
+async function readJson(request: Request, limit = BODY_LIMIT): Promise<unknown> {
   const raw = await request.text();
-  if (raw.length > BODY_LIMIT) throw new ApiError(413, "body_too_large");
+  if (raw.length > limit) throw new ApiError(413, "body_too_large");
   if (!raw.trim()) throw new ApiError(400, "invalid_json");
   try {
     return JSON.parse(raw) as unknown;
@@ -240,7 +299,7 @@ function corsHeaders(request: Request): Headers {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Vary", "Origin");
   }
-  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   headers.set("Access-Control-Max-Age", "86400");
   return headers;

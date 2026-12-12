@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "substop-api",
   "account_id": "46f626d52e6a1fa511c2cfa40cc2b602",
-  "main": "src/index.ts",
+  "main": "src/entry.ts",
   "compatibility_date": "2026-11-07",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
@@ -19,6 +19,8 @@
   // EDUW Account lives in the "payhub" worker. SubStop's server asks it
   // directly (private, not over the internet) to turn a sign-in code into a
   // person, and to count visits for the PayHub Accounts tab.
+  // Every morning (about 7–8 am Budapest): SubStop Pro "you are charged tomorrow" emails.
+  "triggers": { "crons": ["17 6 * * *"] },
   "services": [
     { "binding": "ACCOUNTS", "service": "payhub", "entrypoint": "Accounts" }
   ],

@@ -1,6 +1,7 @@
 (function () {
   var KEY = "substop.v1";
-  var PRO_PAYMENT_LINK = "https://buy.stripe.com/test_fZu8wOeI1eRW7uj5OX9EI00";
+  // SubStop Pro is bought on the EDUW Account page (EDUW Plus, Max and Ultra include it too).
+  var PRO_UPGRADE_URL = "https://eduw.knoel99-morcik.workers.dev/account/upgrade?site=substop";
   var Logic = window.SubStopLogic;
   var I18n = window.SubStopI18n;
   var Auth = window.SubStopAuth;
@@ -69,11 +70,35 @@
       }));
       db.notified = notified;
       db.lang = storedLang;
+      syncReminders();
       return true;
     } catch (err) {
       showToast(t("err.save"));
       return false;
     }
+  }
+
+  // Pro comes from the EDUW Account plan (checked by SubStop's server on every visit).
+  function isPro() {
+    var session = Auth ? Auth.load() : null;
+    return !!(session && session.pro);
+  }
+
+  function subLimit() {
+    return isPro() ? Infinity : Logic.FREE_LIMIT;
+  }
+
+  var syncTimer = null;
+  function syncReminders() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      var session = Auth ? Auth.load() : null;
+      if (!session || !session.pro) return;
+      var subs = loadDB().subs.map(function (sub) {
+        return { id: sub.id, name: sub.name, price: sub.price, currency: sub.currency, cycle: sub.cycle, nextCharge: sub.nextCharge };
+      });
+      Auth.syncReminders(session.token, subs).catch(function () {});
+    }, 600);
   }
 
   function currentSubs() {
@@ -134,7 +159,7 @@
   }
 
   function updateAddLabels() {
-    var full = !Logic.canAdd(loadDB().subs);
+    var full = !Logic.canAdd(loadDB().subs, subLimit());
     var label = t(full ? "app.addFull" : "app.add");
     document.querySelectorAll("[data-add-label]").forEach(function (node) {
       node.textContent = label;
@@ -157,14 +182,7 @@
   }
 
   function proCheckoutUrl() {
-    var session = signedInSession();
-    if (!session) return PRO_PAYMENT_LINK;
-    var params = new URLSearchParams();
-    params.set("prefilled_email", session.email);
-    var ref = String(session.email).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-    if (ref.length > 200) ref = ref.slice(0, 200);
-    if (ref) params.set("client_reference_id", ref);
-    return PRO_PAYMENT_LINK + "?" + params.toString();
+    return PRO_UPGRADE_URL;
   }
 
   function openProCheckout() {
@@ -214,8 +232,8 @@
 
     var slots = el("article", { class: "stat" },
       el("p", { class: "stat-label", text: t("app.slots") }),
-      el("p", { class: "stat-value", text: subs.length + " / " + Logic.FREE_LIMIT }),
-      el("p", { class: "stat-note", text: t("app.slotsHint") })
+      el("p", { class: "stat-value", text: isPro() ? String(subs.length) : subs.length + " / " + Logic.FREE_LIMIT }),
+      el("p", { class: "stat-note", text: t(isPro() ? "app.slotsPro" : "app.slotsHint") })
     );
     var watch = el("article", { class: "stat" },
       el("p", { class: "stat-label", text: t("app.attention") }),
@@ -430,7 +448,7 @@
   }
 
   function onAddClick() {
-    if (!Logic.canAdd(loadDB().subs)) {
+    if (!Logic.canAdd(loadDB().subs, subLimit())) {
       openUpsell();
       return;
     }
@@ -445,7 +463,7 @@
       return;
     }
     var db = loadDB();
-    if (!editingId && !Logic.canAdd(db.subs)) {
+    if (!editingId && !Logic.canAdd(db.subs, subLimit())) {
       document.getElementById("formDialog").close();
       openUpsell();
       return;
@@ -520,6 +538,7 @@
       updatePermButton();
       updateDateLabel();
       renderDynamic();
+      renderRec();
       refreshOpenDialogCopy();
     }
   }
@@ -544,7 +563,123 @@
     });
   }
 
+  // ---------- Recommended tab (EDUW members) ----------
+  var MEMBER_URL = "https://eduw.knoel99-morcik.workers.dev/account/upgrade?site=substop";
+  var lastRec = null;
+
+  function isMember() {
+    var session = Auth ? Auth.load() : null;
+    return !!(session && session.member);
+  }
+
+  function showTab(which) {
+    var rec = which === "rec";
+    document.getElementById("tabList").setAttribute("aria-selected", rec ? "false" : "true");
+    document.getElementById("tabRec").setAttribute("aria-selected", rec ? "true" : "false");
+    document.getElementById("panelList").hidden = rec;
+    document.getElementById("panelRec").hidden = !rec;
+    var hash = rec ? "#ajanlott" : "";
+    if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+    if (rec) renderRec();
+  }
+
+  function renderRec() {
+    if (!document.getElementById("panelRec")) return;
+    var member = isMember();
+    document.getElementById("recLocked").hidden = member;
+    document.getElementById("recForm").hidden = !member;
+    if (!member) {
+      lastRec = null;
+      document.getElementById("recStatus").textContent = "";
+      document.getElementById("recResults").textContent = "";
+      return;
+    }
+    if (lastRec) drawRec(lastRec);
+  }
+
+  function recNumber(id) {
+    var raw = document.getElementById(id).value.trim().replace(/\s/g, "").replace(",", ".");
+    if (!raw) return "";
+    var n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? String(n) : "";
+  }
+
+  function onRecSubmit(event) {
+    event.preventDefault();
+    var status = document.getElementById("recStatus");
+    var q = document.getElementById("recQuery").value.trim();
+    if (q.length < 2) {
+      status.textContent = t("rec.needQuery");
+      document.getElementById("recQuery").focus();
+      return;
+    }
+    var session = Auth ? Auth.load() : null;
+    if (!session || !session.member) { renderRec(); return; }
+    var button = document.querySelector("#recForm button[type=submit]");
+    button.disabled = true;
+    status.textContent = t("rec.loading");
+    Auth.recommend(session.token, { q: q, min: recNumber("recMin"), max: recNumber("recMax"), currency: document.getElementById("recCurrency").value })
+      .then(function (data) {
+        lastRec = data;
+        drawRec(data);
+      })
+      .catch(function (err) {
+        if (err && err.code === "member_required") {
+          var cur = Auth.load();
+          if (cur) Auth.save({ token: cur.token, email: cur.email, pro: cur.pro, member: false });
+          renderRec();
+          return;
+        }
+        status.textContent = err && err.unreachable ? t("auth.unreachable") : t("rec.failed");
+      })
+      .then(function () { button.disabled = false; });
+  }
+
+  function drawRec(data) {
+    var status = document.getElementById("recStatus");
+    var box = document.getElementById("recResults");
+    box.textContent = "";
+    var results = data && Array.isArray(data.results) ? data.results : [];
+    if (!results.length) {
+      status.textContent = t(data && data.categories && data.categories.length ? "rec.noneInRange" : "rec.noneKind");
+      return;
+    }
+    status.textContent = t("rec.found", { n: results.length });
+    results.forEach(function (item) {
+      var money = item.price === 0 ? t("rec.free") : Logic.formatMoney(item.price, item.currency, lang) + " " + t("pro.per");
+      var add = el("button", { type: "button", class: "btn btn-ghost btn-sm", text: t("rec.add") });
+      add.addEventListener("click", function () { addFromRec(item); });
+      var link = el("a", { class: "btn btn-ghost btn-sm", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("rec.site") });
+      box.append(el("article", { class: "rec-card" + (item.best ? " is-best" : "") },
+        item.best ? el("p", { class: "rec-best", text: t("rec.best") }) : null,
+        el("div", { class: "rec-head" },
+          el("h2", { class: "rec-name", text: item.name + " · " + item.plan }),
+          el("p", { class: "rec-price", text: (item.price === 0 ? "" : "≈ ") + money })),
+        el("p", { class: "rec-cat muted", text: item.category && item.category[lang] ? item.category[lang] : "" }),
+        el("p", { class: "rec-why", text: item[lang] || item.en || "" }),
+        el("div", { class: "rec-actions" }, link, item.price > 0 ? add : null)));
+    });
+    box.append(el("p", { class: "hint", text: t("rec.disclaimer", { year: data.checked || "" }) }));
+  }
+
+  function addFromRec(item) {
+    if (!Logic.canAdd(loadDB().subs, subLimit())) {
+      openUpsell();
+      return;
+    }
+    showTab("list");
+    openForm(null);
+    document.getElementById("name").value = item.name + " " + item.plan;
+    var price = String(item.price);
+    document.getElementById("price").value = lang === "hu" ? price.replace(".", ",") : price;
+    document.getElementById("currency").value = item.currency;
+  }
+
   function bindApp() {
+    document.getElementById("tabList").addEventListener("click", function () { showTab("list"); });
+    document.getElementById("tabRec").addEventListener("click", function () { showTab("rec"); });
+    document.getElementById("recForm").addEventListener("submit", onRecSubmit);
+    if (location.hash === "#ajanlott") showTab("rec");
     ["addBtn", "emptyAdd"].forEach(function (id) {
       document.getElementById(id).addEventListener("click", onAddClick);
     });
@@ -598,6 +733,7 @@
   }
 
   function renderAccount() {
+    renderRec();
     if (!Auth) return;
     var session = Auth.load();
     var open = document.getElementById("authOpen");
@@ -610,6 +746,8 @@
     if (register) register.hidden = signedIn;
     email.hidden = !signedIn;
     logout.hidden = !signedIn;
+    var proLink = document.getElementById("proLink");
+    if (proLink) proLink.textContent = signedIn && session.pro ? "Pro ✓" : t("app.proLink");
     if (signedIn) {
       email.textContent = session.email;
       email.title = session.email;
@@ -625,8 +763,11 @@
     var pending = Auth.eduwFinish();
     if (!pending) return;
     pending.then(function (result) {
-      Auth.save({ token: result.token, email: result.email });
+      Auth.save({ token: result.token, email: result.email, pro: result.pro === true, member: result.member === true });
+      renderRec();
       renderAccount();
+      if (document.getElementById("stats")) renderDynamic();
+      syncReminders();
       showToast(t("auth.loggedIn"));
     }).catch(function (err) {
       showToast(authMessage(err && err.code ? err.code : "eduw_failed"));
@@ -642,8 +783,11 @@
     Auth.me(token).then(function (me) {
       var current = Auth.load();
       if (!current || current.token !== token || !me || !me.email) return;
-      Auth.save({ token: token, email: me.email });
+      Auth.save({ token: token, email: me.email, pro: me.pro === true, member: me.member === true });
+      renderRec();
       renderAccount();
+      if (document.getElementById("stats")) renderDynamic();
+      syncReminders();
     }).catch(function (err) {
       var current = Auth.load();
       if (!current || current.token !== token) return;

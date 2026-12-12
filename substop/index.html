@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SubStop — Soha ne fizess elfelejtett előfizetésért</title>
-<meta name="description" content="Soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani. A SubStop listázza a díjakat és a próbaidőket, kiemeli az 1–3 napon belüli terheléseket, és emlékeztet. Ingyenes 3 tételig.">
+<meta name="description" content="Soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani. A SubStop listázza a díjakat és a próbaidőket, kiemeli az 1–3 napon belüli terheléseket, és emlékeztet. Ingyenes 5 tételig.">
 <meta name="theme-color" content="#f3efe6">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://xxnoelw.github.io/substop/">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="SubStop előfizetés-figyelő: soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SubStop — Soha ne fizess elfelejtett előfizetésért">
-<meta name="twitter:description" content="Soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani. Ingyenes 3 előfizetésig, Pro 990 Ft/hó.">
+<meta name="twitter:description" content="Soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani. Ingyenes 5 előfizetésig, Pro $10/hó.">
 <meta name="twitter:image" content="https://xxnoelw.github.io/substop/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -39,7 +39,7 @@
   "description": "Soha ne fizess olyan előfizetésért, amit elfelejtettél lemondani. Lista, havi költés, és emlékeztető 1–3 nappal a terhelés előtt.",
   "offers": [
     { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "HUF" },
-    { "@type": "Offer", "name": "Pro", "price": "990", "priceCurrency": "HUF" }
+    { "@type": "Offer", "name": "Pro", "price": "10", "priceCurrency": "USD" }
   ]
 }
 </script>
@@ -72,7 +72,7 @@
 <div id="proSuccess" class="banner is-success" role="status" hidden>
   <div class="banner-copy">
     <p class="banner-title" data-pro-success-title data-i18n="pro.successTitle">Köszönjük!</p>
-    <p class="banner-detail" data-pro-success-body data-i18n="pro.successBody">A tesztfizetés sikerült. A Pro automatikus feloldása még nincs bekötve, ezért a listakorlát egyelőre megmarad.</p>
+    <p class="banner-detail" data-pro-success-body data-i18n="pro.successBody">A Pro be van kapcsolva: korlátlan lista és e-mail-emlékeztető.</p>
   </div>
 </div>
 <main id="main">
@@ -86,7 +86,7 @@
         <a class="btn btn-ghost" href="#how" data-i18n="hero.secondary">Így működik</a>
       </div>
       <ul class="trust">
-        <li data-i18n="trust.1">3 előfizetés ingyen</li>
+        <li data-i18n="trust.1">5 előfizetés ingyen</li>
         <li data-i18n="trust.2">A lista ezen az eszközön marad</li>
         <li data-i18n="trust.3">Figyelmeztetés 1–3 nappal előtte</li>
         <li data-i18n="trust.4">Naptáremlékeztető (.ics)</li>
@@ -142,14 +142,14 @@
 
   <section class="section wrap" id="pricing">
     <p class="kicker" data-i18n="pricing.kicker">Árak</p>
-    <h2 data-i18n="pricing.title">Ingyenes háromig. Pro, ha kinőtted.</h2>
-    <p class="section-lead" data-i18n="pricing.lead">A Pro havi 990 forint a korlátlan listáért. A gomb a Stripe tesztfizetésére visz — valódi pénz nem kerül levonásra.</p>
+    <h2 data-i18n="pricing.title">Ingyenes ötig. Pro, ha kinőtted.</h2>
+    <p class="section-lead" data-i18n="pricing.lead">A Pro havi 10 dollár: korlátlan lista és e-mail 1 nappal a terhelés előtt. Az EDUW Plus, Max és Ultra tagság is tartalmazza.</p>
     <div class="plans">
       <article class="plan">
         <h3 data-i18n="free.name">Ingyenes</h3>
         <p class="price">0 Ft</p>
         <ul>
-          <li data-i18n="free.f1">Legfeljebb 3 előfizetés</li>
+          <li data-i18n="free.f1">Legfeljebb 5 előfizetés</li>
           <li data-i18n="free.f2">Havi költés és terhelési sorrend</li>
           <li data-i18n="free.f3">Sáv, böngészős értesítés és .ics</li>
           <li data-i18n="free.f4">Az adatok a böngésződben maradnak</li>
@@ -159,17 +159,17 @@
       <article class="plan plan-pro">
         <div class="plan-head">
           <h3 data-i18n="pro.name">Pro</h3>
-          <span class="badge" data-i18n="pro.soon">Teszt mód</span>
+          <span class="badge" data-i18n="pro.soon">EDUW</span>
         </div>
-        <p class="price">990 Ft <span data-i18n="pro.per">/ hó</span></p>
+        <p class="price">$10 <span data-i18n="pro.per">/ hó</span></p>
         <ul>
           <li data-i18n="pro.f1">Korlátlan előfizetés</li>
           <li data-i18n="pro.f2">Minden, ami az ingyenesben van</li>
-          <li data-i18n="pro.f3">Tesztfizetés Stripe-on keresztül</li>
+          <li data-i18n="pro.f3">E-mail 1 nappal a terhelés előtt</li>
         </ul>
         <div class="pro-checkout">
-          <button type="button" class="btn btn-primary js-pro-checkout" data-i18n="pro.cta">Tovább a fizetéshez</button>
-          <p class="hint pro-test-note" data-i18n="pro.testMode">Teszt mód: valódi pénz nem kerül levonásra.</p>
+          <button type="button" class="btn btn-primary js-pro-checkout" data-i18n="pro.cta">Pro feloldása</button>
+          <p class="hint pro-test-note" data-i18n="pro.testMode">Az EDUW-fiókoddal fizetsz. Bármikor lemondható.</p>
         </div>
       </article>
     </div>
@@ -197,7 +197,7 @@
       </details>
       <details>
         <summary data-i18n="faq.q5">Mi történik a negyedik tételnél?</summary>
-        <p data-i18n="faq.a5">Az ingyenes csomag 3 előfizetésnél megáll, a negyedik nem menthető. A Pro havi 990 forint és korlátlan; a gomb a Stripe tesztfizetésére visz. A Pro automatikus feloldása még nincs bekötve.</p>
+        <p data-i18n="faq.a5">Az ingyenes csomag 5 előfizetésnél megáll. A Pro havi 10 dollár: korlátlan lista, és e-mailt kapsz 1 nappal minden terhelés előtt. Az EDUW Plus, Max és Ultra tagság is tartalmazza.</p>
       </details>
       <details>
         <summary data-i18n="faq.q6">Milyen pénznemek közül választhatok?</summary>
