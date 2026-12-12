@@ -266,7 +266,7 @@ function locationHelp(kind, fromRoute = false) {
   const steps = [];
   if (inApp) steps.push(t('loc.step.inapp'));
   if (kind === 'denied' || kind === 'fail') {
-    if (ios) steps.push(t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'), t('loc.step.ios4'));
+    if (ios) steps.push(t('loc.step.ios0'), t('loc.step.ios1'), t('loc.step.ios2'), t('loc.step.ios3'), t('loc.step.ios4'));
     else if (android) steps.push(t('loc.step.and1'), t('loc.step.and2'));
     else steps.push(t('loc.step.pc'));
   }
@@ -441,10 +441,24 @@ function autoLocate() {
     startWatch();
     startCompass(false);
   };
+  // Always ask, even when the browser says location is blocked: iPhones sometimes report
+  // "blocked" when they would still ask, and if it really is blocked the request fails at
+  // once (no question shown) and the help card explains how to turn it on.
+  go();
+  // If the person turns location on in Settings and comes back, find them without a tap.
   if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state !== 'denied') go(); }).catch(go);
-  } else go();
+    navigator.permissions.query({ name: 'geolocation' }).then((p) => {
+      p.onchange = () => { if (p.state === 'granted' && !S.me) { if (S.helpOpen) closeSheet(); setMode('wait'); startWatch(true); } };
+    }).catch(() => {});
+  }
 }
+// Back in WayNow after changing a setting: try again by itself if location was blocked.
+document.addEventListener('visibilitychange', () => {
+  // Only while the help card is open, so it does not keep popping up for people who said no on purpose.
+  if (document.hidden || S.me || S.nav || !S.locDenied || !S.helpOpen) return;
+  setMode('wait');
+  startWatch(true);
+});
 autoLocate();
 
 // ---------- Search ----------
