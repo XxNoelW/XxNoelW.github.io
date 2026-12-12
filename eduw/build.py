@@ -23,9 +23,6 @@ APPS = [
     ("PriceHunt", "Price comparison", "https://pricehunt.knoel99-morcik.workers.dev",
      "Type any real product and pick your country. PriceHunt works out exactly which product you mean and lists the shops selling it, cheapest first, with prices in US dollars.",
      "Shoppers who want the best price before they buy."),
-    ("WayNow", "Maps & directions", "https://xxnoelw.github.io/waynow/",
-     "A free map of every road, restaurant and shop. See where you are and which way your phone points, find places nearby, and get walking or driving directions with spoken turn-by-turn guidance.",
-     "Anyone finding their way on foot or by car, at home or abroad."),
     ("Adlist", "Ads for games & sites", "https://adlist.knoel99-morcik.workers.dev",
      "Discover new games, websites and apps from creators. Search with tags like #indie game and Adlist shows the closest matches first. Creators can post their own ads with Adlist Pro.",
      "Players looking for something new, and creators who want people to find their game or site."),
@@ -100,7 +97,7 @@ apps = "".join(f"""<div class="card"><span class="tag">{html.escape(tag)}</span>
 <a class="go" href="{url}" rel="noopener">Open {name} →</a></div>""" for name, tag, url, what, who in APPS)
 
 faq = [
-    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt, WayNow, Adlist and Agentlist, with more on the way. The apps themselves are free to use."),
+    ("What is EDUW?", "EDUW is a growing family of simple web apps for students, teams and everyday life: FirmaDesk, SubStop, OraNow, PriceHunt, Adlist and Agentlist, with more on the way. The apps themselves are free to use."),
     ("What do memberships give me?", "Each EDUW site has a paid plan (SubStop Pro, Timetable Plus, Super Company, Cheap Search Pro and Adlist Pro). Plus includes SubStop Pro and Timetable Plus; Max includes every site plan; Ultra adds unlimited PriceHunt searches, more FirmaDesk AI and priority support. Members also get discounts and early access. Sign in with your EDUW Account on any site and your plan unlocks automatically. Benefits apply while your subscription is active."),
     ("How do I cancel?", "Use the “manage subscription” link in your receipt email, or contact us. You keep your benefits until the end of the month you already paid for, and you won't be charged again."),
     ("Who handles my payment?", "Payments are processed by Paddle.com, our online reseller and Merchant of Record. Paddle charges your card or PayPal, adds the right tax for your country and sends your receipt and invoice. We never see your card details."),
@@ -111,7 +108,7 @@ faq_html = "".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape
 page("index.html", "EDUW: simple apps for school, teams and life", f"""
 <header class="hero"><div class="wrap">
 <h1>Simple apps for <em>school, teams and life</em></h1>
-<p>EDUW brings together FirmaDesk, SubStop, OraNow, PriceHunt, WayNow and Adlist: free tools that organize your company, your subscriptions, your timetable, your shopping and your trips, and help you discover new games and sites. Join a membership to get more out of all of them.</p>
+<p>EDUW brings together FirmaDesk, SubStop, OraNow, PriceHunt, Adlist and Agentlist: tools that organize your company, your subscriptions, your timetable and your shopping, help you discover new games and sites, and find the right AI for your work. Join a membership to get more out of all of them.</p>
 <div class="btns"><a class="btn" href="#apps">Explore the apps</a><a class="btn ghost" href="pricing.html">See memberships</a></div>
 </div></header>
 <section id="apps"><div class="wrap"><h2>The EDUW apps</h2><p class="lead">Each app does one job well. All of them work in your browser, on your phone or computer.</p>
@@ -121,7 +118,7 @@ page("index.html", "EDUW: simple apps for school, teams and life", f"""
 <section id="faq"><div class="wrap"><h2>Questions</h2>{faq_html}</div></section>
 <section id="contact"><div class="wrap"><h2>Contact</h2>
 <p class="lead">Questions about EDUW, a membership or an order? Contact us via {contact_html()}. We usually reply within 2 business days.</p></div></section>
-""", "EDUW: FirmaDesk, SubStop, OraNow, PriceHunt, WayNow and Adlist. Simple apps for school, teams and life, with Plus, Max and Ultra memberships.")
+""", "EDUW: FirmaDesk, SubStop, OraNow, PriceHunt, Adlist and Agentlist. Simple apps for school, teams and life, with Plus, Max and Ultra memberships.")
 
 # ---------- Pricing ----------
 page("pricing.html", "Pricing · EDUW", f"""
