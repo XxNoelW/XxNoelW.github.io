@@ -23,6 +23,7 @@ A free map of every road, restaurant and shop, part of EDUW. It shows where you 
   - Tilts and turns the map in your direction of travel.
   - Plans a new route when you leave the planned one, and tells you when you have arrived.
 - **Settings:** language, km or miles, light or dark map, voice on or off. They are remembered in the browser.
+- **EDUW Account (optional):** sign in from the menu with the one EDUW Account used on every EDUW site. EDUW only notes that you used WayNow; your location and routes are never sent to EDUW.
 - **Installable:** you can add it to your home screen. The app itself opens offline; map tiles need the internet.
 
 ## Free services it uses (no keys)
