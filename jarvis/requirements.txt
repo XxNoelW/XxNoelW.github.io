@@ -1,5 +1,6 @@
-# Jarvis — local screen agent
+# Jarvis — screen agent with a desktop app and phone link
 # From this folder: pip install -r requirements.txt
+# Most people don't need this: download Jarvis.exe from the website instead.
 
 pyautogui>=0.9.54
 pyperclip>=1.9.0
@@ -10,3 +11,11 @@ Pillow>=10.0.0
 # (PyGetWindow). Without them, Jarvis falls back to taskkill / pkill / osascript.
 psutil>=5.9.0
 PyGetWindow>=0.0.9
+
+# Desktop app window (jarvis_app.py) and its pairing QR code
+pywebview>=5.0
+qrcode>=7.4
+
+# Phone link: encrypted messages through a public MQTT relay
+paho-mqtt>=2.0
+cryptography>=42.0
