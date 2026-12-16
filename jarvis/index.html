@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Jarvis is a screen agent that runs on your own PC. Tell it a goal: it looks at the screen, makes one move, and checks the result. No cloud, no API key.">
+<meta name="description" content="Jarvis is a desktop app that uses your PC for you. Connect a free AI model or a plan you already have, tell it a goal, and command it from your phone with a pairing code.">
 <meta name="theme-color" content="#03070d">
 <meta name="color-scheme" content="dark">
-<title>Jarvis // local screen agent</title>
+<title>Jarvis // your PC, on command</title>
 <link rel="canonical" href="https://xxnoelw.github.io/jarvis/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2303070d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2337d6ff' stroke-width='2' stroke-dasharray='5 3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2337d6ff'/%3E%3C/svg%3E">
 <style>
@@ -262,11 +262,10 @@
       JARVIS
     </a>
     <nav aria-label="Sections">
-      <a href="#protocol">Protocol</a>
-      <a href="#safeguards">Safeguards</a>
-      <a href="#remote">Remote</a>
       <a href="#install">Install</a>
-      <a href="#models">Models</a>
+      <a href="#providers">AI providers</a>
+      <a href="#remote">Phone</a>
+      <a href="#safeguards">Safeguards</a>
       <a href="#faq">Diagnostics</a>
     </nav>
     <span class="status-dot">Online</span>
@@ -277,18 +276,18 @@
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
-        <p class="kicker">Local screen agent</p>
+        <p class="kicker">Desktop app · phone link</p>
         <h1>Your PC.<br><span class="glow">On command.</span></h1>
-        <p class="lede">Tell Jarvis what you want done. It looks at your screen, makes one move with the mouse or keyboard, then checks the result before the next one. The AI runs on your own computer: no cloud, no API key, no subscription.</p>
+        <p class="lede">Download the Jarvis app, connect a free AI model or a plan you already pay for, and tell it what to do. It looks at your screen, makes one move with the mouse or keyboard, then checks the result. Pair your phone with a code and command your PC from anywhere, as long as it's on.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="jarvis.py" download>↓ Download jarvis.py</a>
-          <a class="btn" href="#install">Install in 5 steps</a>
+          <a class="btn btn-primary" href="https://github.com/XxNoelW/XxNoelW.github.io/releases/download/jarvis-app/Jarvis.exe">↓ Download Jarvis.exe</a>
+          <a class="btn" href="#install">Set up in 3 steps</a>
         </div>
         <div class="readouts">
-          <div class="readout"><b>AI model</b><span>On your PC</span></div>
-          <div class="readout"><b>API key</b><span>None</span></div>
+          <div class="readout"><b>AI model</b><span>Free or your plan</span></div>
+          <div class="readout"><b>Phone</b><span>Anywhere, encrypted</span></div>
           <div class="readout"><b>Kill switch</b><span>Screen corner</span></div>
-          <div class="readout"><b>Remote</b><span>Phone ready</span></div>
+          <div class="readout"><b>System</b><span>Windows 10 / 11</span></div>
         </div>
       </div>
 
@@ -330,32 +329,166 @@
         </svg>
         <div class="hud-label hl-1">Vision<small>Screen 1024 px</small></div>
         <div class="hud-label hl-2">Loop<small>1 action / look</small></div>
-        <div class="hud-label hl-3">Server<small>localhost:11434</small></div>
+        <div class="hud-label hl-3">Link<small>Encrypted relay</small></div>
         <div class="hud-label hl-4">Limit<small>25 steps / goal</small></div>
       </div>
     </div>
 
     <figure class="terminal reveal" style="margin-top:3.5rem">
-      <figcaption class="terminal-bar"><span>jarvis.py --safe</span><span class="rec">Live demo</span></figcaption>
+      <figcaption class="terminal-bar"><span>Jarvis chat · ask first</span><span class="rec">Example</span></figcaption>
       <pre class="term" id="term" aria-label="Example session: Jarvis opens Notepad and types hello"></pre>
     </figure>
   </div>
 
-  <!-- 01 PROTOCOL -->
+  <!-- 01 INSTALL -->
+  <section id="install">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">01</span><p class="sec-tag">Install · Windows 10 / 11</p><h2>Online in three steps.</h2></div>
+      <p class="intro reveal">No Python, no terminal. One download, then you're in a chat.</p>
+      <ol class="steps">
+        <li class="reveal"><span class="n">1</span><div class="panel">
+          <h3>Download Jarvis.exe</h3>
+          <p>About 30 MB. Save it anywhere, for example your Desktop.</p>
+          <p><a class="btn btn-primary" href="https://github.com/XxNoelW/XxNoelW.github.io/releases/download/jarvis-app/Jarvis.exe">↓ Download Jarvis.exe</a></p>
+        </div></li>
+        <li class="reveal"><span class="n">2</span><div class="panel">
+          <h3>Open it</h3>
+          <p>Windows may show <strong>“Windows protected your PC”</strong>, because Jarvis is new and not signed by a big company. Click <strong>More info</strong>, then <strong>Run anyway</strong>. You only do this once.</p>
+        </div></li>
+        <li class="reveal"><span class="n">3</span><div class="panel">
+          <h3>Connect an AI and say what to do</h3>
+          <p>The app opens on <strong>AI provider</strong>. The quickest free start: pick <strong>OpenRouter</strong>, press <strong>Connect with OpenRouter</strong> and sign in. Then go to <strong>Chat</strong> and type something like <em>“open Notepad and type hello”</em>.</p>
+        </div></li>
+      </ol>
+      <div class="grid-2" style="margin-top:1.4rem">
+        <article class="panel reveal">
+          <span class="label">Tip</span>
+          <h3>Keep it ready for your phone</h3>
+          <p>In the <strong>Phone</strong> tab, tick <strong>Start Jarvis in the taskbar when I sign in</strong>. When you're done at the PC, minimize the window instead of closing it: closing it stops Jarvis, and then your phone can't reach it.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">For tinkerers</span>
+          <h3>Prefer the Python script?</h3>
+          <p>Save <a href="jarvis.py" download>jarvis.py</a>, <a href="providers.py" download>providers.py</a> and <a href="requirements.txt" download>requirements.txt</a> in one folder, then run <code>pip install -r requirements.txt</code>. Commands are in the <a href="#commands">command deck</a>. Works on Windows, macOS and Linux.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 PROVIDERS -->
+  <section id="providers">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">02</span><p class="sec-tag">AI providers</p><h2>Bring any brain.</h2></div>
+      <p class="intro reveal">Pick where the thinking happens. Switch any time in the <strong>AI provider</strong> tab. Keys are saved encrypted with your Windows account and never leave your PC except to the provider you picked.</p>
+      <div class="grid-4">
+        <article class="panel model pick reveal">
+          <span class="badge green">Free models</span>
+          <p class="tag">OpenRouter</p>
+          <p>Hundreds of models with one account. Press <strong>Connect</strong> and sign in, no copying keys. <code>openrouter/free</code> picks a free model that can see.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge green">Free models</span>
+          <p class="tag">OpenCode Zen</p>
+          <p>OpenCode's model service. Paste your Zen key. Models ending in <code>-free</code> cost nothing.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge green">Free tier</span>
+          <p class="tag">Google Gemini</p>
+          <p>Paste a key from Google AI Studio. Gemini models can see screenshots well.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge">Your plan</span>
+          <p class="tag">ChatGPT Plus / Pro</p>
+          <p>Press <strong>Sign in with ChatGPT</strong> and use the plan you already pay for. No API key.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge amber">Pay per use</span>
+          <p class="tag">OpenAI API</p>
+          <p>An API key from platform.openai.com. You pay for what you use.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge amber">Pay per use</span>
+          <p class="tag">Anthropic (Claude)</p>
+          <p>Needs a Claude API key. Claude Pro / Max plans can't be used by other apps: that's Anthropic's rule, not ours.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge green">Free · private</span>
+          <p class="tag">On this PC (Ollama)</p>
+          <p>Runs on your own computer, nothing leaves it. Install <a href="https://ollama.com/download">Ollama</a> and run <code>ollama pull qwen3-vl:2b-instruct</code>. Slower without a graphics card.</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge">Anything else</span>
+          <p class="tag">OpenAI-compatible</p>
+          <p>Any server that speaks the OpenAI chat format: LM Studio, Groq, a company server. Paste its address and key.</p>
+        </article>
+      </div>
+      <div class="grid-2" style="margin-top:1.2rem">
+        <article class="panel warn reveal">
+          <span class="label">It has to see</span>
+          <h3>Pick a model with eyes</h3>
+          <p>Jarvis sends screenshots, so the model must understand images. In the app, <strong>Show models</strong> marks those with 👁, and <strong>Test it</strong> sends a test picture before you rely on it.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">Free has limits</span>
+          <h3>Rate limits happen</h3>
+          <p>Free models allow only so many requests a day or minute. If Jarvis says it hit a limit, wait a bit, pick another free model, or switch provider.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 REMOTE -->
+  <section id="remote">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">03</span><p class="sec-tag">Phone link</p><h2>Command it from your phone.</h2></div>
+      <p class="intro reveal">Works from anywhere, on Wi-Fi or mobile data, with nothing to install on the phone. It only works while your PC is on and Jarvis is open (minimized to the taskbar is fine).</p>
+      <div class="grid-3">
+        <article class="panel reveal">
+          <span class="label">01 · Turn on</span>
+          <h3>Switch on the phone link</h3>
+          <p>In the Jarvis app, open the <strong>Phone</strong> tab and flip <strong>Phone link</strong> on. You get a QR code and a 16-character code.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">02 · Pair</span>
+          <h3>Scan or type the code</h3>
+          <p>Scan the QR code with your phone's camera. Or open <a href="app/">xxnoelw.github.io/jarvis/app</a> in your phone's browser and type the code. The phone remembers it.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">03 · Command</span>
+          <h3>Chat and watch</h3>
+          <p>Send a goal and watch each step arrive. <strong>Stop</strong> ends it. The <strong>⋯</strong> button shows your PC screen. With ask-first on, you approve each move from the phone.</p>
+        </article>
+      </div>
+      <div class="grid-2" style="margin-top:1.2rem">
+        <article class="panel alert reveal">
+          <span class="label">Keep it secret</span>
+          <h3>The code is the key</h3>
+          <p>Anyone with the code can control your PC, like a password. Don't share it. Shared it by mistake? Press <strong>New code</strong> in the Phone tab and old phones stop working right away.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">Private by design</span>
+          <h3>End-to-end encrypted</h3>
+          <p>Phone and PC talk through a free public relay server, but every message is locked with your code first. The relay only passes along scrambled data it can't read. No router setup, no open ports.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 PROTOCOL -->
   <section id="protocol">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">01</span><p class="sec-tag">Protocol</p><h2>Look. Act. Look again.</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">04</span><p class="sec-tag">Protocol</p><h2>Look. Act. Look again.</h2></div>
       <p class="intro reveal">Jarvis doesn't plan the whole job up front. It makes one move at a time, so every new screenshot shows whether the last move worked.</p>
       <div class="grid-3 loop">
         <article class="panel reveal">
           <span class="icon">◉</span><span class="step-no">STEP 01</span>
           <h3>Scan</h3>
-          <p>Jarvis takes a screenshot and shrinks it to 1024 pixels wide, so a small AI model can read it fast even without a graphics card.</p>
+          <p>Jarvis takes a screenshot and shrinks it to 1024 pixels wide, so even small and free models read it fast.</p>
         </article>
         <article class="panel reveal">
           <span class="icon">◈</span><span class="step-no">STEP 02</span>
           <h3>Decide</h3>
-          <p>The AI model on your PC picks exactly one next move. If its answer is garbled, Jarvis asks again (twice by default) without using up a step.</p>
+          <p>The AI you picked chooses exactly one next move. If its answer is garbled, Jarvis asks again (twice by default) without using up a step.</p>
         </article>
         <article class="panel reveal">
           <span class="icon">▶</span><span class="step-no">STEP 03</span>
@@ -367,10 +500,10 @@
     </div>
   </section>
 
-  <!-- 02 CAPABILITIES -->
+  <!-- 05 CAPABILITIES -->
   <section id="capabilities">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">02</span><p class="sec-tag">Capabilities</p><h2>What it can do on your screen.</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">05</span><p class="sec-tag">Capabilities</p><h2>What it can do on your screen.</h2></div>
       <div class="grid-4">
         <div class="panel cap reveal"><span class="act">open_app</span><h3>Launch apps</h3><p>By name, such as “Notepad” or “Chrome”.</p></div>
         <div class="panel cap reveal"><span class="act">open_url</span><h3>Open websites</h3><p>Straight in your default browser.</p></div>
@@ -381,24 +514,23 @@
         <div class="panel cap reveal"><span class="act">scroll</span><h3>Scroll</h3><p>Up or down through pages.</p></div>
         <div class="panel cap reveal"><span class="act">done / fail</span><h3>Report back</h3><p>Says what it did, or why it couldn’t.</p></div>
       </div>
-      <p class="intro reveal" style="margin:1.6rem 0 0">Runs on <strong>Windows</strong>, <strong>macOS</strong> and <strong>Linux</strong> (X11 desktops; Wayland blocks screenshots).</p>
     </div>
   </section>
 
-  <!-- 03 SAFEGUARDS -->
+  <!-- 06 SAFEGUARDS -->
   <section id="safeguards">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">03</span><p class="sec-tag">Safeguards</p><h2>You stay in control.</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">06</span><p class="sec-tag">Safeguards</p><h2>You stay in control.</h2></div>
       <div class="grid-2">
         <article class="panel alert reveal">
           <span class="label">Always on</span>
           <h3>Corner kill switch</h3>
-          <p>Fling the mouse into any corner of the screen and Jarvis stops right away, even mid-click or mid-typing.</p>
+          <p>Fling the mouse into any corner of the screen and Jarvis stops right away, even mid-click or mid-typing. The <strong>Stop</strong> button works on the PC and the phone.</p>
         </article>
         <article class="panel warn reveal">
           <span class="label">Optional</span>
           <h3>Ask-first mode</h3>
-          <p>Start with <code>--safe</code> and Jarvis shows every click, keystroke and website before it happens. Press <code>y</code> to allow it. Anything else skips it.</p>
+          <p>Tick <strong>Ask me before every click and keystroke</strong> under the chat box, and Jarvis shows each move first. Press <strong>Allow</strong> or <strong>Skip</strong>, on the PC or on your phone.</p>
         </article>
         <article class="panel reveal">
           <span class="label">Automatic</span>
@@ -408,120 +540,7 @@
         <article class="panel reveal">
           <span class="label">Built in</span>
           <h3>Hands off the system</h3>
-          <p>Jarvis refuses to close Explorer, core Windows processes, Python or the AI server, even if a name matches.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 REMOTE -->
-  <section id="remote">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">04</span><p class="sec-tag">Remote link</p><h2>Command it from your phone.</h2></div>
-      <p class="intro reveal">Jarvis can host a small chat page from your PC. Type a goal on your phone, and watch each step come in while the PC does the work.</p>
-      <div class="grid-3">
-        <article class="panel reveal">
-          <span class="label">01 · Start</span>
-          <h3>Turn on the remote</h3>
-          <p>Run this on the PC. When Windows asks, allow Python on <strong>private</strong> networks only.</p>
-          <div class="code"><pre id="c-remote">python jarvis.py --remote --lan</pre><button type="button" data-copy="c-remote">Copy</button></div>
-        </article>
-        <article class="panel reveal">
-          <span class="label">02 · Pair</span>
-          <h3>Open the phone link</h3>
-          <p>Jarvis prints a <code>phone/tablet</code> link. Open it on your phone (same Wi-Fi) and bookmark it. It stays the same between runs.</p>
-        </article>
-        <article class="panel reveal">
-          <span class="label">03 · Command</span>
-          <h3>Chat and watch</h3>
-          <p>Send a goal. <strong>Stop</strong> ends it after the current step. <strong>Screen</strong> shows a live view of the PC. Add <code>--safe</code> to approve each move from the phone.</p>
-        </article>
-      </div>
-      <div class="grid-2" style="margin-top:1.2rem">
-        <article class="panel alert reveal">
-          <span class="label">Keep it secret</span>
-          <h3>The link is the key</h3>
-          <p>Anyone with the link can control your PC. Don’t share it. Need a fresh one? Run with <code>--new-token</code> and old links stop working instantly.</p>
-        </article>
-        <article class="panel warn reveal">
-          <span class="label">Away from home</span>
-          <h3>Don’t open router ports</h3>
-          <p>To reach the PC from outside your Wi-Fi, put both devices on a private network like Tailscale and use the PC’s Tailscale address in the link.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 INSTALL -->
-  <section id="install">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">05</span><p class="sec-tag">Install · Windows</p><h2>Online in five steps.</h2></div>
-      <p class="intro reveal">One-time setup. After the AI model is downloaded, everything stays on your machine.</p>
-      <ol class="steps">
-        <li class="reveal"><span class="n">1</span><div class="panel">
-          <h3>Install Python 3.10 or newer</h3>
-          <p>Get it from <a href="https://www.python.org/downloads/windows/">python.org</a>. On the first installer screen, tick <strong>“Add python.exe to PATH”</strong>.</p>
-          <div class="code"><pre id="c-py">python --version</pre><button type="button" data-copy="c-py">Copy</button></div>
-        </div></li>
-        <li class="reveal"><span class="n">2</span><div class="panel">
-          <h3>Install Ollama and keep it running</h3>
-          <p>Ollama is the free app that runs the AI model locally. Get it from <a href="https://ollama.com/download">ollama.com/download</a>, open it, and leave it running. Version 0.12.7 or newer is needed for the default model.</p>
-          <div class="code"><pre id="c-ol">ollama --version</pre><button type="button" data-copy="c-ol">Copy</button></div>
-        </div></li>
-        <li class="reveal"><span class="n">3</span><div class="panel">
-          <h3>Download the AI model</h3>
-          <p>About 2 GB. Fits comfortably on a 16 GB PC with no graphics card.</p>
-          <div class="code"><pre id="c-pull">ollama pull qwen3-vl:2b-instruct</pre><button type="button" data-copy="c-pull">Copy</button></div>
-        </div></li>
-        <li class="reveal"><span class="n">4</span><div class="panel">
-          <h3>Get Jarvis and its packages</h3>
-          <p>Save <a href="jarvis.py" download>jarvis.py</a> and <a href="requirements.txt" download>requirements.txt</a> in one folder, open a terminal there, and run:</p>
-          <div class="code"><pre id="c-pip">pip install -r requirements.txt</pre><button type="button" data-copy="c-pip">Copy</button></div>
-        </div></li>
-        <li class="reveal"><span class="n">5</span><div class="panel">
-          <h3>Bring it online</h3>
-          <p>Start a chat prompt, or give it a goal right away.</p>
-          <div class="code"><pre id="c-run">python jarvis.py open Notepad and type hello</pre><button type="button" data-copy="c-run">Copy</button></div>
-        </div></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 06 MODELS -->
-  <section id="models">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">06</span><p class="sec-tag">AI models</p><h2>Pick your brain.</h2></div>
-      <p class="intro reveal">Three presets. Switch with <code>--preset</code>, or use any other Ollama vision model with <code>--model</code>.</p>
-      <div class="grid-3">
-        <article class="panel model pick reveal">
-          <span class="badge">Fast · default</span>
-          <p class="tag">qwen3-vl:2b-instruct</p>
-          <p>The best place to start. Runs well on a 4-core PC.</p>
-          <div class="meters">
-            <div class="meter">Speed<i style="--v:70%"></i></div>
-            <div class="meter">Smarts<i style="--v:60%"></i></div>
-          </div>
-          <p class="mono" style="font-size:.78rem">~2 GB · waits up to 180 s</p>
-        </article>
-        <article class="panel model reveal">
-          <span class="badge green">Tiny · fastest</span>
-          <p class="tag">moondream</p>
-          <p>Quickest replies, but makes more mistakes. Works on older Ollama.</p>
-          <div class="meters">
-            <div class="meter">Speed<i style="--v:92%"></i></div>
-            <div class="meter">Smarts<i style="--v:35%"></i></div>
-          </div>
-          <p class="mono" style="font-size:.78rem">~1.7 GB · waits up to 120 s</p>
-        </article>
-        <article class="panel model reveal">
-          <span class="badge amber">Quality · slower</span>
-          <p class="tag">qwen3-vl:4b-instruct</p>
-          <p>Sharper decisions, longer waits on a CPU. Still fine with 16 GB.</p>
-          <div class="meters">
-            <div class="meter">Speed<i style="--v:42%"></i></div>
-            <div class="meter">Smarts<i style="--v:85%"></i></div>
-          </div>
-          <p class="mono" style="font-size:.78rem">~3.3 GB · waits up to 300 s</p>
+          <p>Jarvis refuses to close Explorer, core Windows processes, itself or the AI server, even if a name matches.</p>
         </article>
       </div>
     </div>
@@ -530,35 +549,36 @@
   <!-- 07 COMMANDS -->
   <section id="commands">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">07</span><p class="sec-tag">Command deck</p><h2>Ready-to-copy commands.</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">07</span><p class="sec-tag">Command deck · script</p><h2>For the Python script.</h2></div>
+      <p class="intro reveal">Only needed if you run <code>jarvis.py</code> yourself. The script uses the provider you picked in the app, or Ollama if there's no app.</p>
       <div class="grid-2" style="margin-bottom:2rem">
         <div class="panel reveal"><span class="label">Chat prompt</span><p>Type goals one after another. <code>quit</code> exits.</p>
           <div class="code"><pre id="e1">python jarvis.py</pre><button type="button" data-copy="e1">Copy</button></div></div>
         <div class="panel reveal"><span class="label">Ask before acting</span><p>Approve every move with <code>y</code>.</p>
           <div class="code"><pre id="e2">python jarvis.py --safe "open Notepad and type a shopping list"</pre><button type="button" data-copy="e2">Copy</button></div></div>
-        <div class="panel reveal"><span class="label">Fastest model</span><p>When the default feels slow.</p>
-          <div class="code"><pre id="e3">python jarvis.py --preset tiny "close Notepad"</pre><button type="button" data-copy="e3">Copy</button></div></div>
-        <div class="panel reveal"><span class="label">Phone + approvals</span><p>Remote control with ask-first mode on.</p>
-          <div class="code"><pre id="e4">python jarvis.py --remote --lan --safe</pre><button type="button" data-copy="e4">Copy</button></div></div>
+        <div class="panel reveal"><span class="label">Free online model</span><p>Use OpenRouter's free picker. Set <code>JARVIS_API_KEY</code> first, or connect in the app.</p>
+          <div class="code"><pre id="e3">python jarvis.py --provider openrouter --model openrouter/free "close Notepad"</pre><button type="button" data-copy="e3">Copy</button></div></div>
+        <div class="panel reveal"><span class="label">Local model</span><p>Ollama on this PC, fastest preset.</p>
+          <div class="code"><pre id="e4">python jarvis.py --provider ollama --preset tiny</pre><button type="button" data-copy="e4">Copy</button></div></div>
       </div>
       <div class="table-scroll reveal">
         <table>
           <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
           <tbody>
+            <tr><td>--provider · JARVIS_PROVIDER</td><td><code>ollama</code>, <code>openrouter</code>, <code>opencode</code>, <code>chatgpt</code>, <code>openai</code>, <code>anthropic</code>, <code>gemini</code> or <code>custom</code>.</td></tr>
+            <tr><td>JARVIS_API_KEY</td><td>Key for an online provider. The app can save keys instead.</td></tr>
+            <tr><td>JARVIS_BASE_URL</td><td>Server address for the <code>custom</code> provider.</td></tr>
+            <tr><td>--model · JARVIS_MODEL</td><td>Any model name. Beats the preset.</td></tr>
+            <tr><td>--preset · JARVIS_PRESET</td><td>Ollama only: <code>fast</code> (default), <code>tiny</code> or <code>quality</code>.</td></tr>
             <tr><td>--safe · JARVIS_SAFE</td><td>Ask before every click, keystroke and website.</td></tr>
-            <tr><td>--preset · JARVIS_PRESET</td><td><code>fast</code> (default), <code>tiny</code> or <code>quality</code>.</td></tr>
-            <tr><td>--model · JARVIS_MODEL</td><td>Any Ollama model name. Beats the preset.</td></tr>
-            <tr><td>--timeout · JARVIS_TIMEOUT</td><td>Seconds to wait for the AI each step (minimum 10).</td></tr>
-            <tr><td>--max-steps · JARVIS_MAX_STEPS</td><td>Moves per goal. Default 25, maximum 100.</td></tr>
-            <tr><td>--remote / --lan</td><td>Chat page on this PC / also reachable from your phone.</td></tr>
+            <tr><td>--timeout · JARVIS_TIMEOUT</td><td>Seconds to wait for the AI each step.</td></tr>
+            <tr><td>--max-steps · JARVIS_MAX_STEPS</td><td>Moves per goal. Default 25.</td></tr>
+            <tr><td>--remote / --lan</td><td>Chat page on this PC / also reachable from a phone on the same Wi-Fi.</td></tr>
             <tr><td>--port · JARVIS_PORT</td><td>Chat page port. Default 8765.</td></tr>
-            <tr><td>--new-token</td><td>Make a new secret phone link. Old ones stop working.</td></tr>
-            <tr><td>--no-browser</td><td>Don’t open the chat page on the PC at start.</td></tr>
-            <tr><td>--list-presets</td><td>Show the three models and exit.</td></tr>
+            <tr><td>--new-token</td><td>Make a new secret chat page link. Old ones stop working.</td></tr>
             <tr><td>JARVIS_IMG_WIDTH</td><td>Screenshot width sent to the AI. Default 1024.</td></tr>
-            <tr><td>JARVIS_JSON_RETRIES</td><td>Extra tries after a garbled answer. Default 2, up to 5.</td></tr>
-            <tr><td>JARVIS_STEP_DELAY</td><td>Pause after each move, in seconds. Default 1.</td></tr>
-            <tr><td>OLLAMA_URL</td><td>Where the AI server lives. Default <code>http://localhost:11434</code>.</td></tr>
+            <tr><td>JARVIS_JSON_RETRIES</td><td>Extra tries after a garbled answer. Default 2.</td></tr>
+            <tr><td>OLLAMA_URL</td><td>Where Ollama lives. Default <code>http://localhost:11434</code>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -570,32 +590,32 @@
     <div class="wrap">
       <div class="sec-head reveal"><span class="sec-num">08</span><p class="sec-tag">Diagnostics</p><h2>When something’s off.</h2></div>
       <div class="faq">
-        <details class="reveal"><summary>It says “still thinking” for ages</summary><div>
-          <p>Reading a screenshot is heavy work for a PC without a graphics card, and the very first step also loads the model. Try the tiny model with <code>--preset tiny</code>, or give it more time with <code>--timeout 300</code>.</p>
+        <details class="reveal"><summary>Windows says it “protected my PC”</summary><div>
+          <p>That's SmartScreen. It warns about new apps that aren't signed by a big company. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Only download Jarvis.exe from this page.</p>
         </div></details>
-        <details class="reveal"><summary>It can’t reach the AI server</summary><div>
-          <p>Open the Ollama app and leave it running. Check it with <code>ollama --version</code>. If you run Ollama on another port, set <code>OLLAMA_URL</code>.</p>
+        <details class="reveal"><summary>It says “rate limit” or “out of credit”</summary><div>
+          <p>Free models allow only so many requests. Wait a few minutes, choose another free model with <strong>Show models</strong>, or switch provider. Paid providers need credit on your account.</p>
         </div></details>
-        <details class="reveal"><summary>“Model not found” or the download fails</summary><div>
-          <p>Run the <code>ollama pull</code> line for your preset. The fast and quality models need Ollama 0.12.7 or newer. On an older version, update it or use <code>moondream</code> with <code>--preset tiny</code>.</p>
+        <details class="reveal"><summary>The model doesn't understand the screen</summary><div>
+          <p>Pick a model marked 👁 in <strong>Show models</strong>, then press <strong>Test it</strong>. Text-only models can't see screenshots.</p>
         </div></details>
-        <details class="reveal"><summary>My phone can’t open the chat page</summary><div>
-          <p>Start Jarvis with <code>--lan</code> and put the phone on the same Wi-Fi as the PC, not mobile data or a guest network. If it still times out, Windows Firewall is blocking Python: allow it on private networks, or mark your Wi-Fi as Private.</p>
+        <details class="reveal"><summary>My phone says “PC offline”</summary><div>
+          <p>The PC must be on and awake, Jarvis must be open (minimized is fine, closed is not), and <strong>Phone link</strong> must be on in the Phone tab. There, a green dot means the relay is connected. Some school or work networks block the relay: try mobile data.</p>
+        </div></details>
+        <details class="reveal"><summary>Can I use my Claude Pro or Max plan?</summary><div>
+          <p>No. Anthropic doesn't let other apps use those plans. Use a Claude API key, or a free option like OpenRouter. A ChatGPT Plus or Pro plan does work.</p>
         </div></details>
         <details class="reveal"><summary>Clicks land in the wrong spot</summary><div>
-          <p>Jarvis already corrects for Windows display scaling and multiple monitors. If clicks still miss, set that screen’s scale to 100% in Display settings and try again.</p>
+          <p>Jarvis already corrects for Windows display scaling and multiple monitors. If clicks still miss, set that screen’s scale to 100% in Display settings and try again. Bigger models aim better too.</p>
         </div></details>
         <details class="reveal"><summary>It won’t close an app</summary><div>
-          <p>Use the name you see in Task Manager, like <code>notepad</code> or <code>chrome</code>, and make sure the packages from <code>requirements.txt</code> are installed. System programs are protected on purpose.</p>
-        </div></details>
-        <details class="reveal"><summary>It stopped with “not a valid action”</summary><div>
-          <p>The AI gave three unusable answers in a row, so Jarvis stopped rather than waste steps. This happens more with the tiny model. Switch to <code>fast</code>, or allow more retries with <code>JARVIS_JSON_RETRIES</code> (up to 5).</p>
-        </div></details>
-        <details class="reveal"><summary>Mac or Linux?</summary><div>
-          <p>The same script works. On macOS, allow your terminal under Accessibility and Screen Recording. On Linux, use an X11 session and install <code>scrot</code> and <code>xclip</code>.</p>
+          <p>Use the name you see in Task Manager, like <code>notepad</code> or <code>chrome</code>. System programs are protected on purpose.</p>
         </div></details>
         <details class="reveal"><summary>Where do my screenshots go?</summary><div>
-          <p>Only to the AI server on your own computer (<code>localhost</code>), unless you point <code>OLLAMA_URL</code> somewhere else. This website just hosts the download.</p>
+          <p>To the AI provider you picked, so it can decide the next move. With Ollama they never leave your PC. Screens you view on your phone travel encrypted through the relay. This website just hosts the download.</p>
+        </div></details>
+        <details class="reveal"><summary>Mac or Linux?</summary><div>
+          <p>The desktop app is for Windows. The <code>jarvis.py</code> script works on all three. On macOS, allow your terminal under Accessibility and Screen Recording. On Linux, use an X11 session and install <code>scrot</code> and <code>xclip</code>.</p>
         </div></details>
       </div>
     </div>
@@ -604,8 +624,8 @@
 
 <footer>
   <div class="wrap">
-    <span>Jarvis // runs on your machine</span>
-    <span><a href="jarvis.py" download>jarvis.py</a> · <a href="requirements.txt" download>requirements.txt</a></span>
+    <span>Jarvis // your PC, on command</span>
+    <span><a href="https://github.com/XxNoelW/XxNoelW.github.io/releases/download/jarvis-app/Jarvis.exe">Jarvis.exe</a> · <a href="app/">Phone page</a> · <a href="jarvis.py" download>jarvis.py</a> · <a href="requirements.txt" download>requirements.txt</a></span>
   </div>
 </footer>
 
@@ -638,11 +658,11 @@
     ["p", "jarvis> open Notepad and type hello"],
     ["", "[1] Notepad is not open. Launch it."],
     ["a", "    -> open_app {'name': 'Notepad'}"],
-    ["dim", "    thinking with the local model, timeout 180s"],
+    ["dim", "    thinking with openrouter/free"],
     ["ok", "    = opened Notepad"],
     ["", "[2] The page is focused. Type the word."],
     ["a", "    -> type {'text': 'hello'}"],
-    ["q", "    [safe] type 'hello'  Run it? [y/N] y"],
+    ["q", "    Jarvis wants to: type 'hello'   [Allow]"],
     ["ok", "    = typed 'hello'"],
     ["", "[3] The text is on screen."],
     ["ok", "    -> done: opened Notepad and typed hello"]
