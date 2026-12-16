@@ -1,0 +1,60 @@
+# Builds the Jarvis desktop app (Jarvis.exe) and puts it on the
+# "jarvis-app" release, so the website's download button always gets
+# the newest version.
+name: Build Jarvis desktop app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "jarvis/*.py"
+      - "jarvis/app_ui.html"
+      - "jarvis/requirements.txt"
+      - ".github/workflows/jarvis-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jarvis-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r jarvis/requirements.txt pyinstaller
+
+      - name: Check the code compiles
+        run: python -m py_compile jarvis/jarvis.py jarvis/providers.py jarvis/relay.py jarvis/jarvis_app.py
+
+      - name: Build Jarvis.exe
+        run: >
+          python -m PyInstaller --noconfirm --onefile --windowed --name Jarvis
+          --paths jarvis
+          --add-data "jarvis/app_ui.html;."
+          --hidden-import psutil
+          --hidden-import pygetwindow
+          jarvis/jarvis_app.py
+
+      - name: Publish to the jarvis-app release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view jarvis-app >/dev/null 2>&1; then
+            gh release create jarvis-app --title "Jarvis desktop app" \
+              --notes "Download Jarvis.exe, run it, pick an AI provider. Rebuilt automatically when the Jarvis code changes." \
+              --latest=false
+          fi
+          gh release upload jarvis-app dist/Jarvis.exe --clobber
