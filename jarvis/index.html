@@ -3,433 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Jarvis looks at your screen, chooses one next action, and does it. The vision model runs on your own computer. Setup for Windows, safety notes, and the script to download.">
-<meta name="theme-color" content="#0e0c0a">
+<meta name="description" content="Jarvis is a screen agent that runs on your own PC. Tell it a goal: it looks at the screen, makes one move, and checks the result. No cloud, no API key.">
+<meta name="theme-color" content="#03070d">
 <meta name="color-scheme" content="dark">
-<title>Jarvis — a local screen agent</title>
+<title>Jarvis // local screen agent</title>
 <link rel="canonical" href="https://xxnoelw.github.io/jarvis/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23110e0b'/%3E%3Crect x='6' y='7' width='20' height='14' rx='2' fill='none' stroke='%23f0a202' stroke-width='2'/%3E%3Ccircle cx='22' cy='22' r='3' fill='%238fd0b8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2303070d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2337d6ff' stroke-width='2' stroke-dasharray='5 3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2337d6ff'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0e0c0a;
-    --bg-raise: #16130f;
-    --card: #1c1814;
-    --card-2: #241f1a;
-    --line: rgba(244, 236, 220, 0.12);
-    --line-strong: rgba(244, 236, 220, 0.22);
-    --text: #f4ecdc;
-    --muted: #c4b8a6;
-    --amber: #f0a202;
-    --amber-2: #ffd27a;
-    --amber-ink: #2a1c04;
-    --teal: #8fd0b8;
-    --coral: #e7a18f;
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", ui-sans-serif, sans-serif;
-    --mono: "Cascadia Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
-    --max: 1080px;
-    --header: 4.25rem;
-    --radius: 18px;
+    --bg: #03070d;
+    --bg-2: #061020;
+    --panel: rgba(8, 24, 44, 0.62);
+    --panel-solid: #071527;
+    --line: rgba(55, 214, 255, 0.18);
+    --line-strong: rgba(55, 214, 255, 0.45);
+    --cyan: #37d6ff;
+    --cyan-soft: #8fe9ff;
+    --amber: #ffb547;
+    --red: #ff4d5e;
+    --green: #4dffb0;
+    --text: #d8f3ff;
+    --muted: #7fa3b8;
+    --glow: 0 0 12px rgba(55, 214, 255, 0.55), 0 0 32px rgba(55, 214, 255, 0.18);
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --radius: 4px;
   }
-
-  *, *::before, *::after { box-sizing: border-box; }
+  * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background:
-      radial-gradient(900px 420px at 100% -10%, rgba(240, 162, 2, 0.16), transparent 55%),
-      radial-gradient(700px 380px at -10% 8%, rgba(143, 208, 184, 0.08), transparent 50%),
+      radial-gradient(ellipse 80% 60% at 70% -10%, rgba(55, 214, 255, 0.14), transparent 60%),
+      radial-gradient(ellipse 60% 50% at -10% 40%, rgba(40, 90, 255, 0.10), transparent 60%),
       var(--bg);
     color: var(--text);
-    font-family: var(--sans);
-    font-size: 1.05rem;
-    line-height: 1.6;
+    font: 16px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  img { max-width: 100%; }
-  figure { margin: 0; }
-  a { color: var(--amber-2); text-underline-offset: 0.18em; }
-  a:hover { color: var(--text); }
-  :focus-visible {
-    outline: 2px solid var(--amber);
-    outline-offset: 3px;
+  /* HUD grid and scanlines */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(55, 214, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(55, 214, 255, 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 85%);
+    pointer-events: none; z-index: -1;
   }
-  .skip {
-    position: absolute;
-    left: 1rem;
-    top: -4rem;
-    background: var(--amber);
-    color: var(--amber-ink);
-    padding: 0.5rem 0.8rem;
-    border-radius: 8px;
-    z-index: 20;
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+    pointer-events: none; z-index: 50; opacity: 0.35;
   }
-  .skip:focus { top: 0.75rem; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { color: var(--cyan-soft); text-shadow: var(--glow); }
+  code, .mono { font-family: var(--mono); }
+  code {
+    font-size: 0.88em; color: var(--cyan-soft);
+    background: rgba(55, 214, 255, 0.08); border: 1px solid var(--line);
+    padding: 0.05em 0.4em; border-radius: 3px;
+  }
+  .wrap { width: min(1160px, 100% - 2.5rem); margin: 0 auto; }
 
-  .wrap { width: min(var(--max), calc(100% - 2rem)); margin: 0 auto; }
-  .hero-grid > *,
-  .loop > *,
-  .feature-list > *,
-  .models > *,
-  .example,
-  .timeline li,
-  .codeblock,
-  .terminal,
-  .table-scroll,
-  .safety-band,
-  .safety-band article {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: rgba(14, 12, 10, 0.86);
+  /* header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(3, 7, 13, 0.78);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(16px);
   }
-  .header-inner {
-    min-height: var(--header);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 0;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    color: var(--text);
-    text-decoration: none;
-    font-weight: 650;
-    letter-spacing: 0.01em;
-  }
-  .brand svg { display: block; }
-  .nav { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
-  .nav a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.95rem;
-  }
-  .nav a:hover { color: var(--text); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 0.7rem; font: 600 0.95rem var(--mono); letter-spacing: 0.32em; color: var(--text); }
+  .brand svg { filter: drop-shadow(0 0 6px rgba(55, 214, 255, 0.7)); }
+  nav { display: flex; gap: 1.4rem; font: 0.75rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--cyan); }
+  .status-dot { display: inline-flex; align-items: center; gap: 0.45rem; font: 0.7rem var(--mono); letter-spacing: 0.18em; color: var(--green); }
+  .status-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.8s ease-in-out infinite; }
+  @media (max-width: 860px) { nav { display: none; } }
 
-  .hero { padding: 3.5rem 0 2.5rem; }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 2.5rem;
-    align-items: center;
+  /* hero */
+  .hero { padding: clamp(3rem, 8vw, 6rem) 0 4rem; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 3rem; align-items: center; }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
+  .kicker { font: 0.75rem var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); margin: 0 0 1rem; }
+  .kicker::before { content: "▸ "; }
+  h1 {
+    font: 700 clamp(2.6rem, 6.5vw, 4.6rem)/1.02 var(--sans);
+    letter-spacing: -0.02em; margin: 0 0 1.2rem;
   }
-  .eyebrow {
-    margin: 0 0 0.8rem;
-    color: var(--amber);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; }
-  h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.02; margin: 0 0 1rem; }
-  h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; margin: 0 0 0.6rem; }
-  h3 { font-size: 1.25rem; margin: 0 0 0.35rem; }
-  .lede { margin: 0; color: var(--muted); font-size: 1.15rem; max-width: 38rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+  h1 .glow { color: var(--cyan); text-shadow: var(--glow); }
+  .lede { font-size: 1.15rem; color: #b6d7e6; max-width: 36rem; margin: 0 0 2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-bottom: 2.2rem; }
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.9rem;
-    padding: 0.55rem 1.1rem;
-    border-radius: 999px;
-    text-decoration: none;
-    font-weight: 650;
-    border: 1px solid transparent;
+    position: relative; display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.85rem 1.4rem; font: 600 0.82rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+    border: 1px solid var(--cyan); color: var(--cyan); background: rgba(55, 214, 255, 0.06);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
   }
-  .btn-primary { background: var(--amber); color: var(--amber-ink); }
-  .btn-primary:hover { background: var(--amber-2); color: var(--amber-ink); }
-  .btn-ghost { border-color: var(--line-strong); color: var(--text); background: transparent; }
-  .btn-ghost:hover { border-color: var(--amber); color: var(--text); }
-  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
-  .facts li {
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 999px;
-    padding: 0.35rem 0.75rem;
-    color: var(--muted);
-    font-size: 0.92rem;
-  }
+  .btn:hover { background: rgba(55, 214, 255, 0.16); color: #fff; text-shadow: none; box-shadow: var(--glow); }
+  .btn-primary { background: var(--cyan); color: #001018; }
+  .btn-primary:hover { background: var(--cyan-soft); color: #001018; }
+  .readouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; max-width: 30rem; }
+  .readout { border-left: 2px solid var(--cyan); padding: 0.35rem 0.8rem; background: linear-gradient(90deg, rgba(55, 214, 255, 0.08), transparent); }
+  .readout b { display: block; font: 0.65rem var(--mono); letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; font-weight: 400; }
+  .readout span { font: 600 0.95rem var(--mono); color: var(--text); }
 
-  .terminal {
-    background: #100e0c;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-  .terminal-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.75rem 0.9rem;
-    background: #1a1612;
-    border-bottom: 1px solid var(--line);
-    color: var(--muted);
-    font-family: var(--mono);
-    font-size: 0.78rem;
-  }
-  .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: #3a342c; }
-  .dot:nth-child(1) { background: #e07a5f; }
-  .dot:nth-child(2) { background: #f0a202; }
-  .dot:nth-child(3) { background: #8fd0b8; }
-  .terminal-bar span { margin-left: 0.4rem; }
-  .session {
-    margin: 0;
-    padding: 1rem 1rem 1.15rem;
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    line-height: 1.55;
-    white-space: pre;
-    overflow-x: auto;
-    max-width: 100%;
-    color: #efe6d6;
-  }
-  .session .cmt { color: var(--muted); }
-  .session .act { color: var(--teal); }
-  .session .ask { color: var(--coral); }
-  .session .ok { color: var(--amber-2); }
+  /* reactor HUD */
+  .hud { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; margin: 0 auto; }
+  .hud svg { width: 100%; height: 100%; overflow: visible; }
+  .spin { transform-origin: 250px 250px; animation: spin 40s linear infinite; }
+  .spin-rev { transform-origin: 250px 250px; animation: spin 26s linear infinite reverse; }
+  .spin-fast { transform-origin: 250px 250px; animation: spin 9s linear infinite; }
+  .core { animation: pulse 2.6s ease-in-out infinite; transform-origin: 250px 250px; }
+  .sweep { transform-origin: 250px 250px; animation: spin 5s linear infinite; }
+  .hud-label { position: absolute; font: 0.66rem var(--mono); letter-spacing: 0.2em; color: var(--cyan); text-transform: uppercase; text-shadow: var(--glow); }
+  .hud-label small { display: block; color: var(--muted); letter-spacing: 0.12em; text-shadow: none; }
+  .hl-1 { top: 6%; left: 0; } .hl-2 { top: 10%; right: 0; text-align: right; }
+  .hl-3 { bottom: 8%; left: 2%; } .hl-4 { bottom: 4%; right: 0; text-align: right; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes blink { 50% { opacity: 0; } }
 
-  section { padding: 2.6rem 0; scroll-margin-top: calc(var(--header) + 0.75rem); }
-  .section-kicker { margin: 0 0 0.4rem; color: var(--teal); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-  .intro { margin: 0 0 1.5rem; color: var(--muted); max-width: 42rem; }
+  /* sections */
+  section { padding: clamp(3.5rem, 7vw, 5.5rem) 0; border-top: 1px solid var(--line); position: relative; }
+  .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 0 1.2rem; align-items: end; margin-bottom: 2.4rem; }
+  .sec-num { grid-row: span 2; font: 700 clamp(2.4rem, 5vw, 3.6rem)/1 var(--mono); color: transparent; -webkit-text-stroke: 1px var(--line-strong); }
+  .sec-tag { font: 0.72rem var(--mono); letter-spacing: 0.3em; color: var(--cyan); text-transform: uppercase; margin: 0; }
+  h2 { font: 700 clamp(1.7rem, 3.6vw, 2.5rem)/1.15 var(--sans); margin: 0.2rem 0 0; letter-spacing: -0.01em; }
+  .intro { color: #a9c8d8; max-width: 48rem; margin: -1rem 0 2.2rem; font-size: 1.05rem; }
+  h3 { font: 600 1.05rem/1.3 var(--sans); margin: 0 0 0.5rem; color: #fff; }
+  p { margin: 0 0 0.8rem; }
 
-  .loop {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+  /* bracketed panels */
+  .panel {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    padding: 1.5rem 1.5rem 1.3rem; border-radius: var(--radius);
+    backdrop-filter: blur(4px);
   }
-  .step {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.2rem 1.15rem 1.3rem;
-    min-width: 0;
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid var(--cyan);
+    filter: drop-shadow(0 0 4px rgba(55, 214, 255, 0.8));
   }
-  .step .num {
-    display: block;
-    font-family: var(--serif);
-    color: var(--amber);
-    font-size: 1.4rem;
-    margin-bottom: 0.4rem;
-  }
-  .step p { margin: 0; color: var(--muted); }
+  .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .panel p { color: #a9c8d8; }
+  .panel .label { font: 0.68rem var(--mono); letter-spacing: 0.24em; color: var(--cyan); text-transform: uppercase; margin-bottom: 0.7rem; display: block; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .steps li > * { min-width: 0; }
+  @media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; } }
 
-  .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
-  .feature-list li {
-    background: var(--bg-raise);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 1rem 1.05rem 1.05rem;
-  }
-  .feature-list strong { display: block; margin-bottom: 0.2rem; }
-  .feature-list p { margin: 0; color: var(--muted); }
+  /* loop diagram */
+  .loop { position: relative; }
+  .loop .panel { padding-top: 2.6rem; }
+  .loop .step-no { position: absolute; top: 0.9rem; right: 1.1rem; font: 700 0.8rem var(--mono); color: var(--muted); letter-spacing: 0.2em; }
+  .loop .icon { position: absolute; top: -18px; left: 1.4rem; width: 36px; height: 36px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--cyan); border-radius: 50%; color: var(--cyan); box-shadow: var(--glow); font: 700 0.9rem var(--mono); }
+  .loop-back { margin-top: 1.4rem; text-align: center; font: 0.75rem var(--mono); letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; }
+  .loop-back span { color: var(--cyan); }
 
-  .safety-band {
-    background: linear-gradient(180deg, rgba(240, 162, 2, 0.08), transparent 70%), var(--card);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    padding: 1.4rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-  .safety-band article {
-    background: rgba(0, 0, 0, 0.22);
-    border-radius: 16px;
-    padding: 1.1rem 1.1rem 1.15rem;
-  }
-  .safety-band p { margin: 0; color: var(--muted); }
-  main code {
-    font-family: var(--mono);
-    font-size: 0.9em;
-    color: var(--amber-2);
-  }
+  /* terminal */
+  .terminal { margin: 0; background: rgba(2, 8, 16, 0.92); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 0 40px rgba(55, 214, 255, 0.08), inset 0 0 40px rgba(55, 214, 255, 0.04); overflow: hidden; }
+  .terminal-bar { display: flex; justify-content: space-between; padding: 0.55rem 1rem; border-bottom: 1px solid var(--line); font: 0.7rem var(--mono); letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+  .terminal-bar .rec { color: var(--red); }
+  .terminal-bar .rec::before { content: "● "; animation: pulse 1.2s infinite; }
+  .term { margin: 0; padding: 1.1rem 1.2rem 1.3rem; min-height: 19.5rem; font: 0.84rem/1.7 var(--mono); color: #bfe6f5; white-space: pre-wrap; overflow-x: auto; }
+  .term .p { color: var(--cyan); } .term .a { color: var(--amber); } .term .ok { color: var(--green); } .term .dim { color: #557489; } .term .q { color: #ffd38a; }
+  .caret { display: inline-block; width: 0.6em; height: 1.05em; background: var(--cyan); vertical-align: -0.15em; animation: blink 1s steps(1) infinite; box-shadow: var(--glow); }
 
-  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
-  .timeline li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.9rem;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1rem;
-  }
-  .timeline .n {
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--amber);
-    color: var(--amber-ink);
-    font-weight: 750;
-  }
-  .timeline p { margin: 0.25rem 0 0; color: var(--muted); }
-  .codeblock {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.4rem;
-    margin-top: 0.75rem;
-    background: #100e0c;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0.35rem 0.35rem 0.35rem 0;
-  }
-  .codeblock pre {
-    flex: 1;
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: 0.5rem 0.4rem 0.5rem 0.9rem;
-    overflow-x: auto;
-    white-space: pre;
-    font-family: var(--mono);
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--amber-2);
-  }
-  .codeblock button {
-    flex: none;
-    margin-top: 0.25rem;
-    min-height: 2rem;
-    border: 1px solid var(--line-strong);
-    background: var(--card-2);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 0.2rem 0.6rem;
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-  .codeblock button:hover { border-color: var(--amber); }
+  /* capability chips */
+  .cap { display: flex; flex-direction: column; gap: 0.3rem; }
+  .cap .act { font: 600 0.78rem var(--mono); color: var(--cyan); letter-spacing: 0.08em; }
+  .cap p { margin: 0; font-size: 0.93rem; }
 
-  .models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
-  .model {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1rem;
-    min-width: 0;
-  }
-  .model.start { border-color: rgba(240, 162, 2, 0.7); box-shadow: inset 0 0 0 1px rgba(240, 162, 2, 0.25); }
-  .badge {
-    display: inline-block;
-    margin: 0 0 0.6rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(240, 162, 2, 0.16);
-    color: var(--amber-2);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .model p { margin: 0.35rem 0 0; color: var(--muted); }
-  .tag { font-family: var(--mono); font-size: 0.92rem; color: var(--text); word-break: break-word; }
+  /* warnings */
+  .panel.warn { border-color: rgba(255, 181, 71, 0.35); }
+  .panel.warn::before, .panel.warn::after { border-color: var(--amber); filter: drop-shadow(0 0 4px rgba(255, 181, 71, 0.8)); }
+  .panel.warn .label { color: var(--amber); }
+  .panel.alert { border-color: rgba(255, 77, 94, 0.35); }
+  .panel.alert::before, .panel.alert::after { border-color: var(--red); filter: drop-shadow(0 0 4px rgba(255, 77, 94, 0.8)); }
+  .panel.alert .label { color: var(--red); }
 
-  .examples { display: grid; gap: 0.7rem; }
-  .example {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: 0.8rem;
-    align-items: start;
-  }
-  .example p { margin: 0.35rem 0 0; color: var(--muted); }
+  /* install steps */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 1rem; }
+  .steps li { display: grid; grid-template-columns: 56px 1fr; gap: 1.2rem; align-items: start; }
+  .steps .n { width: 56px; height: 56px; display: grid; place-items: center; font: 700 1.1rem var(--mono); color: var(--cyan); border: 1px solid var(--line-strong); border-radius: 50%; position: relative; text-shadow: var(--glow); }
+  .steps .n::after { content: ""; position: absolute; inset: 5px; border: 1px dashed var(--line-strong); border-radius: 50%; }
 
-  .knobs { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
-  .knobs th, .knobs td {
-    text-align: left;
-    padding: 0.65rem 0.7rem;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
+  /* code blocks */
+  .code { position: relative; margin-top: 0.8rem; background: rgba(0, 6, 14, 0.85); border: 1px solid var(--line); border-left: 2px solid var(--cyan); border-radius: 3px; }
+  .code pre { margin: 0; padding: 0.8rem 5.5rem 0.8rem 1rem; font: 0.86rem/1.6 var(--mono); color: #c8f1ff; overflow-x: auto; white-space: pre; }
+  .code pre::before { content: "$ "; color: var(--muted); }
+  .code pre.plain::before { content: none; }
+  .code button {
+    position: absolute; top: 50%; right: 0.55rem; transform: translateY(-50%);
+    font: 0.66rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--cyan); background: rgba(55, 214, 255, 0.08); border: 1px solid var(--line-strong);
+    padding: 0.35rem 0.6rem; border-radius: 3px; cursor: pointer;
   }
-  .knobs th { color: var(--muted); font-weight: 600; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  .knobs td:first-child { font-family: var(--mono); font-size: 0.86rem; white-space: nowrap; }
-  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .code button:hover { background: rgba(55, 214, 255, 0.2); color: #fff; }
 
-  .faq { display: grid; gap: 0.55rem; }
-  details {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 0.85rem 1rem;
-  }
-  summary { cursor: pointer; font-weight: 650; }
-  summary:hover { color: var(--amber-2); }
-  details p { margin: 0.6rem 0 0; color: var(--muted); }
-  details ul { margin: 0.4rem 0 0; color: var(--muted); padding-left: 1.1rem; }
+  /* models */
+  .model .tag { font: 600 1rem var(--mono); color: #fff; margin: 0.2rem 0 0.6rem; word-break: break-all; }
+  .meters { display: grid; gap: 0.45rem; margin: 0.8rem 0 0.4rem; }
+  .meter { display: grid; grid-template-columns: 62px 1fr; gap: 0.7rem; align-items: center; font: 0.66rem var(--mono); letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .meter i { display: block; height: 6px; background: rgba(55, 214, 255, 0.1); border: 1px solid var(--line); position: relative; }
+  .meter i::after { content: ""; position: absolute; inset: 0; width: var(--v); background: linear-gradient(90deg, var(--cyan), var(--cyan-soft)); box-shadow: var(--glow); }
+  .model.pick { border-color: var(--line-strong); box-shadow: 0 0 30px rgba(55, 214, 255, 0.12); }
+  .badge { display: inline-block; font: 0.64rem var(--mono); letter-spacing: 0.2em; text-transform: uppercase; padding: 0.15rem 0.5rem; border: 1px solid currentColor; color: var(--cyan); }
+  .badge.amber { color: var(--amber); } .badge.green { color: var(--green); }
 
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 1.6rem 0 2.4rem;
-    color: var(--muted);
-  }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem; }
-  footer a { color: var(--text); }
+  /* table */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 0.68rem var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); background: rgba(55, 214, 255, 0.05); }
+  td:first-child { font-family: var(--mono); color: var(--cyan-soft); white-space: nowrap; font-size: 0.85rem; }
+  td { color: #a9c8d8; }
+  tr:last-child td { border-bottom: 0; }
 
-  .model .codeblock { flex-wrap: wrap; }
-  .model .codeblock pre { flex: 1 1 100%; }
-  .model .codeblock button { margin-left: auto; }
+  /* faq */
+  .faq { display: grid; gap: 0.7rem; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  details[open] { border-color: var(--line-strong); }
+  summary { cursor: pointer; list-style: none; padding: 1rem 1.2rem; font-weight: 600; display: flex; gap: 0.9rem; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "[+]"; font: 600 0.8rem var(--mono); color: var(--cyan); }
+  details[open] summary::before { content: "[−]"; }
+  details > div { padding: 0 1.2rem 1.1rem 3.3rem; color: #a9c8d8; }
 
-  @media (max-width: 900px) {
-    .hero-grid, .loop, .feature-list, .safety-band, .models, .example {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .header-inner {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 0.4rem 0;
-      gap: 0.3rem 0.75rem;
-    }
-    .nav a { font-size: 0.88rem; }
-    section { scroll-margin-top: 7.25rem; }
-    .hero { padding-top: 1.8rem; }
-    .session { font-size: 0.75rem; }
-    .knobs td:first-child { white-space: normal; }
-    .knobs, .knobs thead, .knobs tbody, .knobs tr, .knobs th, .knobs td { display: block; width: auto; }
-    .knobs thead { display: none; }
-    .knobs tr { border-bottom: 1px solid var(--line); padding: 0.15rem 0; }
-    .knobs td, .knobs th { border: 0; }
-    .knobs td:first-child { color: var(--amber-2); padding-bottom: 0; }
-  }
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; font: 0.75rem var(--mono); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
   @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
     html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
-<a class="skip" href="#loop">Skip to content</a>
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#top">
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2" y="4" width="22" height="16" rx="2" fill="none" stroke="#f0a202" stroke-width="2"/>
-        <circle cx="24" cy="24" r="4" fill="#8fd0b8"/>
-      </svg>
-      Jarvis
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Jarvis home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#37d6ff" stroke-width="2" stroke-dasharray="5 3"/><circle cx="16" cy="16" r="5" fill="#37d6ff"/></svg>
+      JARVIS
     </a>
-    <nav class="nav" aria-label="Page">
-      <a href="#loop">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#safety">Safety</a>
-      <a href="#setup">Setup</a>
-      <a href="#remote">Phone</a>
-      <a href="#examples">Examples</a>
-      <a href="#faq">FAQ</a>
+    <nav aria-label="Sections">
+      <a href="#protocol">Protocol</a>
+      <a href="#safeguards">Safeguards</a>
+      <a href="#remote">Remote</a>
+      <a href="#install">Install</a>
+      <a href="#models">Models</a>
+      <a href="#faq">Diagnostics</a>
     </nav>
+    <span class="status-dot">Online</span>
   </div>
 </header>
 
@@ -437,404 +277,326 @@
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
-        <p class="eyebrow">Local screen agent</p>
-        <h1>Look once. Act once. Look again.</h1>
-        <p class="lede">Jarvis takes a screenshot, asks a vision model on your own computer for a single next action, and performs it with the mouse and keyboard. It repeats that loop until the goal is done or it stops.</p>
+        <p class="kicker">Local screen agent</p>
+        <h1>Your PC.<br><span class="glow">On command.</span></h1>
+        <p class="lede">Tell Jarvis what you want done. It looks at your screen, makes one move with the mouse or keyboard, then checks the result before the next one. The AI runs on your own computer: no cloud, no API key, no subscription.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="jarvis.py" download>Download jarvis.py</a>
-          <a class="btn btn-ghost" href="#setup">Windows setup</a>
+          <a class="btn btn-primary" href="jarvis.py" download>↓ Download jarvis.py</a>
+          <a class="btn" href="#install">Install in 5 steps</a>
         </div>
-        <ul class="facts">
-          <li>No API key</li>
-          <li>Optional confirm before a click or keystroke</li>
-          <li>Corner of the screen aborts</li>
-          <li>Send it commands from your phone</li>
-        </ul>
+        <div class="readouts">
+          <div class="readout"><b>AI model</b><span>On your PC</span></div>
+          <div class="readout"><b>API key</b><span>None</span></div>
+          <div class="readout"><b>Kill switch</b><span>Screen corner</span></div>
+          <div class="readout"><b>Remote</b><span>Phone ready</span></div>
+        </div>
       </div>
-      <figure class="terminal">
-        <figcaption class="terminal-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>jarvis.py --safe</span></figcaption>
-        <pre class="session"><span class="cmt">jarvis&gt; open Notepad and type hello</span>
-[1] Notepad is not open. Launch it.
-    <span class="act">-&gt; open_app {'name': 'Notepad'}</span>
-    thinking with the local model — timeout 180s
-    still thinking... 10s / 180s
-    model replied in 18s
-    = opened Notepad
-[2] The page is focused. Type the word.
-    <span class="act">-&gt; type {'text': 'hello'}</span>
-    <span class="ask">[safe] type 'hello'</span>
-    <span class="ask">Run it? [y/N]</span> y
-    <span class="ok">= typed 'hello'</span></pre>
-      </figure>
+
+      <div class="hud" aria-hidden="true">
+        <svg viewBox="0 0 500 500">
+          <defs>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#e9fbff"/>
+              <stop offset="0.35" stop-color="#37d6ff"/>
+              <stop offset="1" stop-color="#37d6ff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#37d6ff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#37d6ff" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="#37d6ff">
+            <circle cx="250" cy="250" r="236" stroke-opacity="0.18"/>
+            <g class="spin"><circle cx="250" cy="250" r="220" stroke-width="2" stroke-dasharray="2 10" stroke-opacity="0.7"/></g>
+            <g class="spin-rev">
+              <circle cx="250" cy="250" r="196" stroke-width="10" stroke-opacity="0.22" stroke-dasharray="120 34 40 34"/>
+            </g>
+            <g class="spin-fast">
+              <path d="M250 82 A168 168 0 0 1 418 250" stroke-width="3" stroke-opacity="0.9"/>
+              <path d="M250 418 A168 168 0 0 1 82 250" stroke-width="3" stroke-opacity="0.9"/>
+            </g>
+            <circle cx="250" cy="250" r="150" stroke-opacity="0.35"/>
+            <g class="spin-rev"><circle cx="250" cy="250" r="128" stroke-width="16" stroke-opacity="0.16" stroke-dasharray="8 6"/></g>
+            <g class="spin"><circle cx="250" cy="250" r="104" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="60 20 10 20"/></g>
+            <g stroke-opacity="0.35">
+              <line x1="250" y1="0" x2="250" y2="60"/><line x1="250" y1="440" x2="250" y2="500"/>
+              <line x1="0" y1="250" x2="60" y2="250"/><line x1="440" y1="250" x2="500" y2="250"/>
+            </g>
+          </g>
+          <g class="sweep"><path d="M250 250 L250 100 A150 150 0 0 1 380 175 Z" fill="url(#sweepGrad)"/></g>
+          <circle class="core" cx="250" cy="250" r="70" fill="url(#coreGlow)"/>
+          <circle cx="250" cy="250" r="34" fill="#e9fbff" fill-opacity="0.9"/>
+          <text x="250" y="256" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="700" letter-spacing="4" fill="#03070d">AI</text>
+        </svg>
+        <div class="hud-label hl-1">Vision<small>Screen 1024 px</small></div>
+        <div class="hud-label hl-2">Loop<small>1 action / look</small></div>
+        <div class="hud-label hl-3">Server<small>localhost:11434</small></div>
+        <div class="hud-label hl-4">Limit<small>25 steps / goal</small></div>
+      </div>
     </div>
+
+    <figure class="terminal reveal" style="margin-top:3.5rem">
+      <figcaption class="terminal-bar"><span>jarvis.py --safe</span><span class="rec">Live demo</span></figcaption>
+      <pre class="term" id="term" aria-label="Example session: Jarvis opens Notepad and types hello"></pre>
+    </figure>
   </div>
 
-  <section id="loop">
+  <!-- 01 PROTOCOL -->
+  <section id="protocol">
     <div class="wrap">
-      <p class="section-kicker">How it works</p>
-      <h2>A short loop, on purpose.</h2>
-      <p class="intro">Jarvis does not write a long script in advance. Each pass is one look and one action, so the next screenshot can show whether that action worked.</p>
-      <div class="loop">
-        <article class="step">
-          <span class="num">01 — Screenshot</span>
-          <h3>See the screen</h3>
-          <p>The grab is shrunk to 1024 pixels wide by default, which keeps a small vision model usable on a CPU. The model’s coordinates refer to that image. Jarvis maps them back onto the real screen on both axes, including a monitor that sits to the left of the primary display.</p>
+      <div class="sec-head reveal"><span class="sec-num">01</span><p class="sec-tag">Protocol</p><h2>Look. Act. Look again.</h2></div>
+      <p class="intro reveal">Jarvis doesn't plan the whole job up front. It makes one move at a time, so every new screenshot shows whether the last move worked.</p>
+      <div class="grid-3 loop">
+        <article class="panel reveal">
+          <span class="icon">◉</span><span class="step-no">STEP 01</span>
+          <h3>Scan</h3>
+          <p>Jarvis takes a screenshot and shrinks it to 1024 pixels wide, so a small AI model can read it fast even without a graphics card.</p>
         </article>
-        <article class="step">
-          <span class="num">02 — Think</span>
-          <h3>One JSON action</h3>
-          <p>The picture goes to the local model server from the setup below. A status line stays on screen while it works, and a timeout stops a run that never answers. The reply has to be one action. A reply that is not valid is tried again a couple of times, and those tries do not spend one of the 25 steps.</p>
+        <article class="panel reveal">
+          <span class="icon">◈</span><span class="step-no">STEP 02</span>
+          <h3>Decide</h3>
+          <p>The AI model on your PC picks exactly one next move. If its answer is garbled, Jarvis asks again (twice by default) without using up a step.</p>
         </article>
-        <article class="step">
-          <span class="num">03 — Act</span>
-          <h3>Then look again</h3>
-          <p>The mouse and keyboard carry out a click, a key, or a typed string. Opening an app uses the system — the installed-app list on Windows, a desktop entry on Linux — instead of hunting the screen for an icon. Then Jarvis waits briefly and takes the next screenshot.</p>
+        <article class="panel reveal">
+          <span class="icon">▶</span><span class="step-no">STEP 03</span>
+          <h3>Execute</h3>
+          <p>Jarvis clicks, types or presses keys. Apps open through the system itself, not by hunting for icons. Then it pauses and looks again.</p>
+        </article>
+      </div>
+      <p class="loop-back reveal"><span>↻</span> Repeats until the goal is <span>done</span>, impossible, or 25 steps are used</p>
+    </div>
+  </section>
+
+  <!-- 02 CAPABILITIES -->
+  <section id="capabilities">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">02</span><p class="sec-tag">Capabilities</p><h2>What it can do on your screen.</h2></div>
+      <div class="grid-4">
+        <div class="panel cap reveal"><span class="act">open_app</span><h3>Launch apps</h3><p>By name, such as “Notepad” or “Chrome”.</p></div>
+        <div class="panel cap reveal"><span class="act">open_url</span><h3>Open websites</h3><p>Straight in your default browser.</p></div>
+        <div class="panel cap reveal"><span class="act">close_app</span><h3>Close apps</h3><p>Matches the real running program, never system ones.</p></div>
+        <div class="panel cap reveal"><span class="act">click</span><h3>Click</h3><p>Single, double or right click anywhere.</p></div>
+        <div class="panel cap reveal"><span class="act">type</span><h3>Type text</h3><p>Into whatever field is selected.</p></div>
+        <div class="panel cap reveal"><span class="act">hotkey</span><h3>Shortcuts</h3><p>Single keys and combos like Ctrl+L.</p></div>
+        <div class="panel cap reveal"><span class="act">scroll</span><h3>Scroll</h3><p>Up or down through pages.</p></div>
+        <div class="panel cap reveal"><span class="act">done / fail</span><h3>Report back</h3><p>Says what it did, or why it couldn’t.</p></div>
+      </div>
+      <p class="intro reveal" style="margin:1.6rem 0 0">Runs on <strong>Windows</strong>, <strong>macOS</strong> and <strong>Linux</strong> (X11 desktops; Wayland blocks screenshots).</p>
+    </div>
+  </section>
+
+  <!-- 03 SAFEGUARDS -->
+  <section id="safeguards">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">03</span><p class="sec-tag">Safeguards</p><h2>You stay in control.</h2></div>
+      <div class="grid-2">
+        <article class="panel alert reveal">
+          <span class="label">Always on</span>
+          <h3>Corner kill switch</h3>
+          <p>Fling the mouse into any corner of the screen and Jarvis stops right away, even mid-click or mid-typing.</p>
+        </article>
+        <article class="panel warn reveal">
+          <span class="label">Optional</span>
+          <h3>Ask-first mode</h3>
+          <p>Start with <code>--safe</code> and Jarvis shows every click, keystroke and website before it happens. Press <code>y</code> to allow it. Anything else skips it.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">Automatic</span>
+          <h3>Stops when stuck</h3>
+          <p>A goal ends after 25 steps, or as soon as the same move repeats four times in a row.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">Built in</span>
+          <h3>Hands off the system</h3>
+          <p>Jarvis refuses to close Explorer, core Windows processes, Python or the AI server, even if a name matches.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section id="features">
-    <div class="wrap">
-      <p class="section-kicker">Features</p>
-      <h2>Built for a small CPU-only PC.</h2>
-      <p class="intro">The default is sized for a machine like a 4-core mini PC with 16 GB of RAM and no graphics card, where a 7B vision model can spend minutes on a single glance.</p>
-      <ul class="feature-list">
-        <li>
-          <strong>A model you can swap</strong>
-          <p>Three presets: <code>fast</code> (the default), <code>tiny</code> (the quick one), and <code>quality</code>. A flag, <code>--model</code>, or <code>JARVIS_MODEL</code> selects any other tag your local server already has.</p>
-        </li>
-        <li>
-          <strong>A visible wait</strong>
-          <p>Each step prints which model it is calling and the timeout. Every five seconds it prints how long it has been thinking, so a quiet CPU does not look frozen.</p>
-        </li>
-        <li>
-          <strong>Two ways to start</strong>
-          <p><code>python jarvis.py</code> opens a <code>jarvis&gt;</code> prompt. <code>python jarvis.py open Notepad and type hello</code> runs one goal and exits.</p>
-        </li>
-        <li>
-          <strong>Close by a real name</strong>
-          <p>Quitting an app matches a running process and a window title. It does not invent <code>Name.exe</code> and hope Windows agrees. System processes, including the model server, are left alone.</p>
-        </li>
-        <li>
-          <strong>Bad replies stay cheap</strong>
-          <p>Invalid JSON gets its own small retry budget. After that, Jarvis stops, instead of burning the whole step limit on answers it cannot run.</p>
-        </li>
-        <li>
-          <strong>Straight errors</strong>
-          <p>A missing package names <code>requirements.txt</code>. A stopped model server, a tag you have not pulled, and a screenshot that Wayland blocked each get a specific message.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="safety">
-    <div class="wrap">
-      <p class="section-kicker">Safety</p>
-      <h2>You can make it ask first.</h2>
-      <p class="intro">The pointer failsafe is always on. Confirm mode is optional, for when you want a look at each click and each keystroke before it happens.</p>
-      <div class="safety-band">
-        <article>
-          <h3>Confirm mode</h3>
-          <p>Start with <code>--safe</code>, or set <code>JARVIS_SAFE=1</code> (also <code>true</code>, <code>yes</code>, or <code>on</code>). Jarvis prints the click point or the text and waits for <code>y</code>. Enter alone, or anything else, skips that action and tells the model to pick another. Typing an app name into the Start menu asks too, because that path types on your behalf.</p>
-        </article>
-        <article>
-          <h3>Corner abort</h3>
-          <p>Throw the mouse into any corner of the screen. The current click or key stops immediately, including while confirm mode is on. A goal also stops when the same action repeats four times, or when it reaches 25 steps.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="setup">
-    <div class="wrap">
-      <p class="section-kicker">Setup on Windows</p>
-      <h2>Five steps, then a prompt.</h2>
-      <p class="intro">Do this once. After the model is on disk, later runs stay on the machine. The fast and quality tags need Ollama 0.12.7 or newer.</p>
-      <ol class="timeline">
-        <li>
-          <span class="n">1</span>
-          <div>
-            <h3>Install Python</h3>
-            <p>Install Python 3.10 or newer from <a href="https://www.python.org/downloads/windows/">python.org</a>. On the first installer screen, turn on “Add python.exe to PATH”.</p>
-            <div class="codeblock">
-              <pre id="cmd-pyver">python --version</pre>
-              <button type="button" data-copy="cmd-pyver">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">2</span>
-          <div>
-            <h3>Install Ollama and leave it running</h3>
-            <p>Install it from <a href="https://ollama.com/download">ollama.com/download</a> and open the Ollama app. It serves the model at <code>http://localhost:11434</code>. Leave that app open while Jarvis runs.</p>
-            <div class="codeblock">
-              <pre id="cmd-over">ollama --version</pre>
-              <button type="button" data-copy="cmd-over">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">3</span>
-          <div>
-            <h3>Pull a model</h3>
-            <p>Start with the default tag. It is about 2 GB, which fits a 16 GB machine and leaves room for Windows. A 7B vision model also fits, and it is the slow one on a CPU.</p>
-            <div class="codeblock">
-              <pre id="cmd-pull">ollama pull qwen3-vl:2b-instruct</pre>
-              <button type="button" data-copy="cmd-pull">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">4</span>
-          <div>
-            <h3>Download the script and install the packages</h3>
-            <p>Save <a href="jarvis.py" download>jarvis.py</a> and <a href="requirements.txt" download>requirements.txt</a> in the same folder. PyAutoGUI moves the mouse. psutil and PyGetWindow match a running process or a window title when an app should close.</p>
-            <div class="codeblock">
-              <pre id="cmd-pip">pip install -r requirements.txt</pre>
-              <button type="button" data-copy="cmd-pip">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">5</span>
-          <div>
-            <h3>Run it</h3>
-            <p>From that folder, open a prompt or hand it a goal. Stop anything it is doing by throwing the mouse into a corner.</p>
-            <div class="codeblock">
-              <pre id="cmd-run">python jarvis.py
-python jarvis.py open Notepad and type hello</pre>
-              <button type="button" data-copy="cmd-run">Copy</button>
-            </div>
-          </div>
-        </li>
-      </ol>
-
-      <h3 id="models" style="margin-top:2rem">Which model to pull</h3>
-      <p class="intro">Pick with <code>--preset</code>, <code>JARVIS_PRESET</code>, or an exact tag via <code>--model</code>. Timeouts below are the default wait for one reply when you do not set your own.</p>
-      <div class="models">
-        <article class="model start">
-          <p class="badge">Fast · start here</p>
-          <p class="tag">qwen3-vl:2b-instruct</p>
-          <p>About 2 GB. The default. Practical on a 4-core CPU. Timeout 180 seconds.</p>
-          <div class="codeblock">
-            <pre id="cmd-fast">ollama pull qwen3-vl:2b-instruct</pre>
-            <button type="button" data-copy="cmd-fast">Copy</button>
-          </div>
-        </article>
-        <article class="model">
-          <p class="badge">Tiny · fastest</p>
-          <p class="tag">moondream</p>
-          <p>About 1.7 GB. The quick option when a step is still too slow. It follows the JSON action format less reliably. Works on older Ollama. Timeout 120 seconds.</p>
-          <div class="codeblock">
-            <pre id="cmd-tiny">ollama pull moondream</pre>
-            <button type="button" data-copy="cmd-tiny">Copy</button>
-          </div>
-        </article>
-        <article class="model">
-          <p class="badge">Quality · slower</p>
-          <p class="tag">qwen3-vl:4b-instruct</p>
-          <p>About 3.3 GB. Sharper judgment, a longer wait on a CPU, still comfortable in 16 GB. Needs Ollama 0.12.7 or newer. Timeout 300 seconds.</p>
-          <div class="codeblock">
-            <pre id="cmd-quality">ollama pull qwen3-vl:4b-instruct</pre>
-            <button type="button" data-copy="cmd-quality">Copy</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
+  <!-- 04 REMOTE -->
   <section id="remote">
     <div class="wrap">
-      <p class="section-kicker">Browser remote</p>
-      <h2>Tell it what to do from your phone.</h2>
-      <p class="intro">Start Jarvis with <code>--remote</code> and it serves a small chat page from your PC. Type a command there, such as “open claude.ai and type hello in the chat”, and Jarvis does it on the PC while you watch the steps come in. The page works in any browser on the PC, and with <code>--lan</code>, on a phone or tablet on the same Wi-Fi.</p>
-      <ol class="timeline">
-        <li>
-          <span class="n">1</span>
-          <div>
-            <h3>Start the remote</h3>
-            <p>Finish the setup above first. Then run this on the PC. <code>--lan</code> lets other devices on your network open the page. On the first run Windows asks whether Python may use the network: allow it on <strong>private</strong> networks only.</p>
-            <div class="codeblock">
-              <pre id="cmd-remote">python jarvis.py --remote --lan</pre>
-              <button type="button" data-copy="cmd-remote">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">2</span>
-          <div>
-            <h3>Open the link it prints</h3>
-            <p>Jarvis opens the chat page on the PC and prints two links. Open the one labeled <code>phone/tablet</code> on your phone, and bookmark it or add it to the home screen. The link ends in <code>#token=…</code>, a secret that stays the same between runs, so the bookmark keeps working.</p>
-            <div class="codeblock">
-              <pre id="cmd-remote-out">this PC:      http://127.0.0.1:8765/#token=…
-phone/tablet: http://192.168.1.20:8765/#token=…   (same Wi-Fi)</pre>
-              <button type="button" data-copy="cmd-remote-out">Copy</button>
-            </div>
-          </div>
-        </li>
-        <li>
-          <span class="n">3</span>
-          <div>
-            <h3>Chat with Jarvis</h3>
-            <p>Type what you want and press Send. Each step shows up as Jarvis works. <strong>Stop</strong> ends the goal after the current step, and <strong>Screen</strong> shows a live picture of the PC every few seconds. With <code>--safe</code>, every click, keystroke and website asks for Yes or No in the browser instead of the terminal.</p>
-            <div class="codeblock">
-              <pre id="cmd-remote-safe">python jarvis.py --remote --lan --safe</pre>
-              <button type="button" data-copy="cmd-remote-safe">Copy</button>
-            </div>
-          </div>
-        </li>
-      </ol>
-      <div class="safety-band" style="margin-top:1.5rem">
-        <article>
-          <h3>The link is the key</h3>
-          <p>Anyone who has the link can control the PC, so do not post it or share it. Run <code>python jarvis.py --remote --lan --new-token</code> to make a new link. Old links stop working at once. Without <code>--lan</code>, only this PC can open the page.</p>
+      <div class="sec-head reveal"><span class="sec-num">04</span><p class="sec-tag">Remote link</p><h2>Command it from your phone.</h2></div>
+      <p class="intro reveal">Jarvis can host a small chat page from your PC. Type a goal on your phone, and watch each step come in while the PC does the work.</p>
+      <div class="grid-3">
+        <article class="panel reveal">
+          <span class="label">01 · Start</span>
+          <h3>Turn on the remote</h3>
+          <p>Run this on the PC. When Windows asks, allow Python on <strong>private</strong> networks only.</p>
+          <div class="code"><pre id="c-remote">python jarvis.py --remote --lan</pre><button type="button" data-copy="c-remote">Copy</button></div>
         </article>
-        <article>
-          <h3>Away from home</h3>
-          <p>Do not forward the port on your router. To reach the PC from outside your Wi-Fi, put both devices on a private network such as Tailscale and put the PC's Tailscale address in place of the Wi-Fi address in the link. Jarvis controls only the PC it runs on, not the phone you send the commands from.</p>
+        <article class="panel reveal">
+          <span class="label">02 · Pair</span>
+          <h3>Open the phone link</h3>
+          <p>Jarvis prints a <code>phone/tablet</code> link. Open it on your phone (same Wi-Fi) and bookmark it. It stays the same between runs.</p>
+        </article>
+        <article class="panel reveal">
+          <span class="label">03 · Command</span>
+          <h3>Chat and watch</h3>
+          <p>Send a goal. <strong>Stop</strong> ends it after the current step. <strong>Screen</strong> shows a live view of the PC. Add <code>--safe</code> to approve each move from the phone.</p>
+        </article>
+      </div>
+      <div class="grid-2" style="margin-top:1.2rem">
+        <article class="panel alert reveal">
+          <span class="label">Keep it secret</span>
+          <h3>The link is the key</h3>
+          <p>Anyone with the link can control your PC. Don’t share it. Need a fresh one? Run with <code>--new-token</code> and old links stop working instantly.</p>
+        </article>
+        <article class="panel warn reveal">
+          <span class="label">Away from home</span>
+          <h3>Don’t open router ports</h3>
+          <p>To reach the PC from outside your Wi-Fi, put both devices on a private network like Tailscale and use the PC’s Tailscale address in the link.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section id="examples">
+  <!-- 05 INSTALL -->
+  <section id="install">
     <div class="wrap">
-      <p class="section-kicker">Examples</p>
-      <h2>Commands to copy.</h2>
-      <div class="examples">
-        <div class="example">
-          <div>
-            <h3>Interactive</h3>
-            <p>Type a goal, then another. <code>quit</code> leaves.</p>
-          </div>
-          <div class="codeblock">
-            <pre id="ex-1">python jarvis.py</pre>
-            <button type="button" data-copy="ex-1">Copy</button>
-          </div>
-        </div>
-        <div class="example">
-          <div>
-            <h3>One goal</h3>
-            <p>Everything after the script name is the goal.</p>
-          </div>
-          <div class="codeblock">
-            <pre id="ex-2">python jarvis.py open Notepad and type hello</pre>
-            <button type="button" data-copy="ex-2">Copy</button>
-          </div>
-        </div>
-        <div class="example">
-          <div>
-            <h3>Ask before acting</h3>
-            <p>Clicks, typing, and key combos wait for y or n.</p>
-          </div>
-          <div class="codeblock">
-            <pre id="ex-3">python jarvis.py --safe "open Notepad and type a grocery list"</pre>
-            <button type="button" data-copy="ex-3">Copy</button>
-          </div>
-        </div>
-        <div class="example">
-          <div>
-            <h3>Fastest model</h3>
-            <p>Use this when the default still feels slow.</p>
-          </div>
-          <div class="codeblock">
-            <pre id="ex-4">python jarvis.py --preset tiny "close Notepad"</pre>
-            <button type="button" data-copy="ex-4">Copy</button>
-          </div>
-        </div>
-        <div class="example">
-          <div>
-            <h3>See the presets</h3>
-            <p>Prints the three tags and exits. No packages required.</p>
-          </div>
-          <div class="codeblock">
-            <pre id="ex-5">python jarvis.py --list-presets</pre>
-            <button type="button" data-copy="ex-5">Copy</button>
-          </div>
-        </div>
-      </div>
+      <div class="sec-head reveal"><span class="sec-num">05</span><p class="sec-tag">Install · Windows</p><h2>Online in five steps.</h2></div>
+      <p class="intro reveal">One-time setup. After the AI model is downloaded, everything stays on your machine.</p>
+      <ol class="steps">
+        <li class="reveal"><span class="n">1</span><div class="panel">
+          <h3>Install Python 3.10 or newer</h3>
+          <p>Get it from <a href="https://www.python.org/downloads/windows/">python.org</a>. On the first installer screen, tick <strong>“Add python.exe to PATH”</strong>.</p>
+          <div class="code"><pre id="c-py">python --version</pre><button type="button" data-copy="c-py">Copy</button></div>
+        </div></li>
+        <li class="reveal"><span class="n">2</span><div class="panel">
+          <h3>Install Ollama and keep it running</h3>
+          <p>Ollama is the free app that runs the AI model locally. Get it from <a href="https://ollama.com/download">ollama.com/download</a>, open it, and leave it running. Version 0.12.7 or newer is needed for the default model.</p>
+          <div class="code"><pre id="c-ol">ollama --version</pre><button type="button" data-copy="c-ol">Copy</button></div>
+        </div></li>
+        <li class="reveal"><span class="n">3</span><div class="panel">
+          <h3>Download the AI model</h3>
+          <p>About 2 GB. Fits comfortably on a 16 GB PC with no graphics card.</p>
+          <div class="code"><pre id="c-pull">ollama pull qwen3-vl:2b-instruct</pre><button type="button" data-copy="c-pull">Copy</button></div>
+        </div></li>
+        <li class="reveal"><span class="n">4</span><div class="panel">
+          <h3>Get Jarvis and its packages</h3>
+          <p>Save <a href="jarvis.py" download>jarvis.py</a> and <a href="requirements.txt" download>requirements.txt</a> in one folder, open a terminal there, and run:</p>
+          <div class="code"><pre id="c-pip">pip install -r requirements.txt</pre><button type="button" data-copy="c-pip">Copy</button></div>
+        </div></li>
+        <li class="reveal"><span class="n">5</span><div class="panel">
+          <h3>Bring it online</h3>
+          <p>Start a chat prompt, or give it a goal right away.</p>
+          <div class="code"><pre id="c-run">python jarvis.py open Notepad and type hello</pre><button type="button" data-copy="c-run">Copy</button></div>
+        </div></li>
+      </ol>
+    </div>
+  </section>
 
-      <h3 style="margin-top:2rem">Flags and environment</h3>
-      <div class="table-scroll">
-        <table class="knobs">
-          <thead>
-            <tr><th>Name</th><th>What it does</th></tr>
-          </thead>
+  <!-- 06 MODELS -->
+  <section id="models">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">06</span><p class="sec-tag">AI models</p><h2>Pick your brain.</h2></div>
+      <p class="intro reveal">Three presets. Switch with <code>--preset</code>, or use any other Ollama vision model with <code>--model</code>.</p>
+      <div class="grid-3">
+        <article class="panel model pick reveal">
+          <span class="badge">Fast · default</span>
+          <p class="tag">qwen3-vl:2b-instruct</p>
+          <p>The best place to start. Runs well on a 4-core PC.</p>
+          <div class="meters">
+            <div class="meter">Speed<i style="--v:70%"></i></div>
+            <div class="meter">Smarts<i style="--v:60%"></i></div>
+          </div>
+          <p class="mono" style="font-size:.78rem">~2 GB · waits up to 180 s</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge green">Tiny · fastest</span>
+          <p class="tag">moondream</p>
+          <p>Quickest replies, but makes more mistakes. Works on older Ollama.</p>
+          <div class="meters">
+            <div class="meter">Speed<i style="--v:92%"></i></div>
+            <div class="meter">Smarts<i style="--v:35%"></i></div>
+          </div>
+          <p class="mono" style="font-size:.78rem">~1.7 GB · waits up to 120 s</p>
+        </article>
+        <article class="panel model reveal">
+          <span class="badge amber">Quality · slower</span>
+          <p class="tag">qwen3-vl:4b-instruct</p>
+          <p>Sharper decisions, longer waits on a CPU. Still fine with 16 GB.</p>
+          <div class="meters">
+            <div class="meter">Speed<i style="--v:42%"></i></div>
+            <div class="meter">Smarts<i style="--v:85%"></i></div>
+          </div>
+          <p class="mono" style="font-size:.78rem">~3.3 GB · waits up to 300 s</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 COMMANDS -->
+  <section id="commands">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">07</span><p class="sec-tag">Command deck</p><h2>Ready-to-copy commands.</h2></div>
+      <div class="grid-2" style="margin-bottom:2rem">
+        <div class="panel reveal"><span class="label">Chat prompt</span><p>Type goals one after another. <code>quit</code> exits.</p>
+          <div class="code"><pre id="e1">python jarvis.py</pre><button type="button" data-copy="e1">Copy</button></div></div>
+        <div class="panel reveal"><span class="label">Ask before acting</span><p>Approve every move with <code>y</code>.</p>
+          <div class="code"><pre id="e2">python jarvis.py --safe "open Notepad and type a shopping list"</pre><button type="button" data-copy="e2">Copy</button></div></div>
+        <div class="panel reveal"><span class="label">Fastest model</span><p>When the default feels slow.</p>
+          <div class="code"><pre id="e3">python jarvis.py --preset tiny "close Notepad"</pre><button type="button" data-copy="e3">Copy</button></div></div>
+        <div class="panel reveal"><span class="label">Phone + approvals</span><p>Remote control with ask-first mode on.</p>
+          <div class="code"><pre id="e4">python jarvis.py --remote --lan --safe</pre><button type="button" data-copy="e4">Copy</button></div></div>
+      </div>
+      <div class="table-scroll reveal">
+        <table>
+          <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td>--safe / JARVIS_SAFE</td><td>Ask y/n before a click or keystroke. Empty Enter means no.</td></tr>
-            <tr><td>--preset / JARVIS_PRESET</td><td><code>fast</code>, <code>tiny</code>, or <code>quality</code>.</td></tr>
-            <tr><td>--model / JARVIS_MODEL</td><td>An exact model tag. This wins over the preset.</td></tr>
-            <tr><td>--timeout / JARVIS_TIMEOUT</td><td>Seconds to wait for one reply. The floor is 10.</td></tr>
-            <tr><td>--max-steps / JARVIS_MAX_STEPS</td><td>Actions per goal. Default 25.</td></tr>
-            <tr><td>JARVIS_JSON_RETRIES</td><td>Extra tries after a bad reply. Default 2. They do not use a step.</td></tr>
-            <tr><td>JARVIS_IMG_WIDTH</td><td>Width of the screenshot sent to the model. Default 1024.</td></tr>
-            <tr><td>OLLAMA_URL</td><td>Model server. Default <code>http://localhost:11434</code>.</td></tr>
-            <tr><td>--remote</td><td>Serve the chat page and take commands from a browser.</td></tr>
-            <tr><td>--lan</td><td>Let a phone or tablet on the same network open the chat page. Includes <code>--remote</code>.</td></tr>
-            <tr><td>--port / JARVIS_PORT</td><td>Port for the chat page. Default 8765.</td></tr>
-            <tr><td>--new-token</td><td>Make a new secret link. Old links stop working.</td></tr>
-            <tr><td>--no-browser</td><td>Do not open the chat page on the PC at start.</td></tr>
+            <tr><td>--safe · JARVIS_SAFE</td><td>Ask before every click, keystroke and website.</td></tr>
+            <tr><td>--preset · JARVIS_PRESET</td><td><code>fast</code> (default), <code>tiny</code> or <code>quality</code>.</td></tr>
+            <tr><td>--model · JARVIS_MODEL</td><td>Any Ollama model name. Beats the preset.</td></tr>
+            <tr><td>--timeout · JARVIS_TIMEOUT</td><td>Seconds to wait for the AI each step (minimum 10).</td></tr>
+            <tr><td>--max-steps · JARVIS_MAX_STEPS</td><td>Moves per goal. Default 25, maximum 100.</td></tr>
+            <tr><td>--remote / --lan</td><td>Chat page on this PC / also reachable from your phone.</td></tr>
+            <tr><td>--port · JARVIS_PORT</td><td>Chat page port. Default 8765.</td></tr>
+            <tr><td>--new-token</td><td>Make a new secret phone link. Old ones stop working.</td></tr>
+            <tr><td>--no-browser</td><td>Don’t open the chat page on the PC at start.</td></tr>
+            <tr><td>--list-presets</td><td>Show the three models and exit.</td></tr>
+            <tr><td>JARVIS_IMG_WIDTH</td><td>Screenshot width sent to the AI. Default 1024.</td></tr>
+            <tr><td>JARVIS_JSON_RETRIES</td><td>Extra tries after a garbled answer. Default 2, up to 5.</td></tr>
+            <tr><td>JARVIS_STEP_DELAY</td><td>Pause after each move, in seconds. Default 1.</td></tr>
+            <tr><td>OLLAMA_URL</td><td>Where the AI server lives. Default <code>http://localhost:11434</code>.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
+  <!-- 08 FAQ -->
   <section id="faq">
     <div class="wrap">
-      <p class="section-kicker">FAQ and troubleshooting</p>
-      <h2>When it sits there, or misses.</h2>
+      <div class="sec-head reveal"><span class="sec-num">08</span><p class="sec-tag">Diagnostics</p><h2>When something’s off.</h2></div>
       <div class="faq">
-        <details>
-          <summary>It prints “still thinking” for a long time</summary>
-          <p>A vision model on a CPU with no GPU spends most of a step looking at the picture. The default timeout is three minutes for the fast preset. If a step is still too slow, pull the tiny tag and run <code>python jarvis.py --preset tiny</code>. To keep a larger tag, allow a longer wait with <code>--timeout 300</code>. The first step of a session also loads the model, so it is the slow one.</p>
-        </details>
-        <details>
-          <summary>Can’t reach the model server</summary>
-          <p>Open the Ollama app and leave it running, then check <code>ollama --version</code> in a terminal. Jarvis talks to <code>http://localhost:11434</code>. Another port is <code>OLLAMA_URL</code>.</p>
-        </details>
-        <details>
-          <summary>My phone can’t open the remote page</summary>
-          <p>Start Jarvis with <code>--lan</code>, and make sure the phone uses the same Wi-Fi as the PC, not mobile data or a guest network. Open the <code>phone/tablet</code> link exactly as printed, starting with <code>http://</code>. If it still times out, Windows Firewall is blocking Python: allow Python on private networks, or set the Wi-Fi network to Private. If the page says the link did not work, Jarvis made a new link with <code>--new-token</code>, so open the new one.</p>
-        </details>
-        <details>
-          <summary>The model tag is missing, or pull says the tag is unknown</summary>
-          <p>Run the <code>ollama pull</code> line for the preset you want. The fast and quality tags need Ollama 0.12.7 or newer. If an older install rejects them, update Ollama, or pull <code>moondream</code> and use <code>--preset tiny</code>.</p>
-        </details>
-        <details>
-          <summary>Jarvis stops after “not a valid action”</summary>
-          <p>The model has to return one JSON object with a known action. Jarvis retries that reply twice by default, reusing the same screenshot, and those retries do not count as steps. If all three tries fail, it stops so a confused model cannot spend the whole step budget. The tiny preset does this more often. <code>JARVIS_JSON_RETRIES</code> raises the extra tries, up to 5.</p>
-        </details>
-        <details>
-          <summary>Clicks land in the wrong place</summary>
-          <p>On Windows the script turns on per-monitor DPI awareness before it grabs the screen, then scales width and height separately, so a corner of the picture is a corner of the desktop. A display to the left of the primary one uses negative coordinates. If a click is still off, set that display’s scale to 100% and run the goal again. Throw the mouse into a corner to stop the current click.</p>
-        </details>
-        <details>
-          <summary>Closing an app does nothing</summary>
-          <p>Jarvis looks for a process whose name matches, then a window title, then asks Windows with <code>taskkill</code> for an image name it actually found. It will not guess <code>Claude.exe</code> when the real image is different. Give it the name you see in Task Manager, such as <code>notepad</code> or <code>chrome</code>. It refuses to close Explorer, the model server, and Python. Install the packages in <code>requirements.txt</code> so process and window matching are available.</p>
-        </details>
-        <details>
-          <summary>It typed into the wrong window</summary>
-          <p>Typing goes to whatever is focused. The model is supposed to click the field first. With <code>--safe</code>, you see the text and can answer n. The corner abort also cuts off a paste that is already running.</p>
-        </details>
-        <details>
-          <summary>A package is missing</summary>
-          <p>From the folder that contains both files:</p>
-          <div class="codeblock">
-            <pre id="cmd-faq-pip">pip install -r requirements.txt</pre>
-            <button type="button" data-copy="cmd-faq-pip">Copy</button>
-          </div>
-          <p><code>python jarvis.py --help</code> and <code>--list-presets</code> work before that install. Running a goal needs the packages.</p>
-        </details>
-        <details>
-          <summary>Linux or macOS</summary>
-          <p>The same script runs there. On Linux, open an app by its menu name or its command: desktop files are searched, then <code>PATH</code>. Screenshots need an X11 session — Wayland blocks this grab — plus a screenshot tool such as <code>scrot</code> and <code>xclip</code> for pasting. Closing a window uses psutil, then <code>wmctrl</code> or an exact <code>pkill</code>. On macOS, allow the terminal under Accessibility and Screen Recording. The command modifier is used for shortcuts, and apps quit through AppleScript.</p>
-        </details>
-        <details>
-          <summary>Where does the screenshot go?</summary>
-          <p>To the model server on this computer, at <code>localhost</code> unless <code>OLLAMA_URL</code> points somewhere else. The page you are reading only hosts the script and this guide.</p>
-        </details>
+        <details class="reveal"><summary>It says “still thinking” for ages</summary><div>
+          <p>Reading a screenshot is heavy work for a PC without a graphics card, and the very first step also loads the model. Try the tiny model with <code>--preset tiny</code>, or give it more time with <code>--timeout 300</code>.</p>
+        </div></details>
+        <details class="reveal"><summary>It can’t reach the AI server</summary><div>
+          <p>Open the Ollama app and leave it running. Check it with <code>ollama --version</code>. If you run Ollama on another port, set <code>OLLAMA_URL</code>.</p>
+        </div></details>
+        <details class="reveal"><summary>“Model not found” or the download fails</summary><div>
+          <p>Run the <code>ollama pull</code> line for your preset. The fast and quality models need Ollama 0.12.7 or newer. On an older version, update it or use <code>moondream</code> with <code>--preset tiny</code>.</p>
+        </div></details>
+        <details class="reveal"><summary>My phone can’t open the chat page</summary><div>
+          <p>Start Jarvis with <code>--lan</code> and put the phone on the same Wi-Fi as the PC, not mobile data or a guest network. If it still times out, Windows Firewall is blocking Python: allow it on private networks, or mark your Wi-Fi as Private.</p>
+        </div></details>
+        <details class="reveal"><summary>Clicks land in the wrong spot</summary><div>
+          <p>Jarvis already corrects for Windows display scaling and multiple monitors. If clicks still miss, set that screen’s scale to 100% in Display settings and try again.</p>
+        </div></details>
+        <details class="reveal"><summary>It won’t close an app</summary><div>
+          <p>Use the name you see in Task Manager, like <code>notepad</code> or <code>chrome</code>, and make sure the packages from <code>requirements.txt</code> are installed. System programs are protected on purpose.</p>
+        </div></details>
+        <details class="reveal"><summary>It stopped with “not a valid action”</summary><div>
+          <p>The AI gave three unusable answers in a row, so Jarvis stopped rather than waste steps. This happens more with the tiny model. Switch to <code>fast</code>, or allow more retries with <code>JARVIS_JSON_RETRIES</code> (up to 5).</p>
+        </div></details>
+        <details class="reveal"><summary>Mac or Linux?</summary><div>
+          <p>The same script works. On macOS, allow your terminal under Accessibility and Screen Recording. On Linux, use an X11 session and install <code>scrot</code> and <code>xclip</code>.</p>
+        </div></details>
+        <details class="reveal"><summary>Where do my screenshots go?</summary><div>
+          <p>Only to the AI server on your own computer (<code>localhost</code>), unless you point <code>OLLAMA_URL</code> somewhere else. This website just hosts the download.</p>
+        </div></details>
       </div>
     </div>
   </section>
@@ -842,33 +604,69 @@ phone/tablet: http://192.168.1.20:8765/#token=…   (same Wi-Fi)</pre>
 
 <footer>
   <div class="wrap">
-    <span>Jarvis looks, acts, and looks again — on your computer.</span>
-    <span>
-      <a href="jarvis.py" download>jarvis.py</a>
-      ·
-      <a href="requirements.txt" download>requirements.txt</a>
-    </span>
+    <span>Jarvis // runs on your machine</span>
+    <span><a href="jarvis.py" download>jarvis.py</a> · <a href="requirements.txt" download>requirements.txt</a></span>
   </div>
 </footer>
 
 <script>
+  // copy buttons
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var node = document.getElementById(btn.getAttribute("data-copy"));
       if (!node) return;
-      var text = node.textContent.replace(/\s+$/, "");
-      var previous = btn.textContent;
-      function show(label) {
-        btn.textContent = label;
-        window.setTimeout(function () { btn.textContent = previous; }, 1400);
-      }
+      var text = node.textContent.trim();
+      var prev = btn.textContent;
+      function show(label) { btn.textContent = label; setTimeout(function () { btn.textContent = prev; }, 1400); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { show("Copied"); }, function () { show("Select it"); });
-      } else {
-        show("Select it");
-      }
+      } else { show("Select it"); }
     });
   });
+
+  // reveal on scroll
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  } else { items.forEach(function (el) { el.classList.add("in"); }); }
+
+  // typed terminal demo (example session)
+  var lines = [
+    ["p", "jarvis> open Notepad and type hello"],
+    ["", "[1] Notepad is not open. Launch it."],
+    ["a", "    -> open_app {'name': 'Notepad'}"],
+    ["dim", "    thinking with the local model, timeout 180s"],
+    ["ok", "    = opened Notepad"],
+    ["", "[2] The page is focused. Type the word."],
+    ["a", "    -> type {'text': 'hello'}"],
+    ["q", "    [safe] type 'hello'  Run it? [y/N] y"],
+    ["ok", "    = typed 'hello'"],
+    ["", "[3] The text is on screen."],
+    ["ok", "    -> done: opened Notepad and typed hello"]
+  ];
+  var term = document.getElementById("term");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function render(done, partial) {
+    var html = done.map(function (l) { return '<span class="' + l[0] + '">' + esc(l[1]) + "</span>"; }).join("\n");
+    if (partial) html += (done.length ? "\n" : "") + '<span class="' + partial[0] + '">' + esc(partial[1]) + "</span>";
+    term.innerHTML = html + '<span class="caret"></span>';
+  }
+  if (reduce) { render(lines); }
+  else {
+    var li = 0, ci = 0, done = [];
+    (function tick() {
+      if (li >= lines.length) { setTimeout(function () { li = 0; ci = 0; done = []; tick(); }, 4000); return; }
+      var line = lines[li];
+      var typed = line[0] === "p";
+      if (typed && ci < line[1].length) { ci++; render(done, [line[0], line[1].slice(0, ci)]); setTimeout(tick, 45); return; }
+      done.push(line); li++; ci = 0; render(done);
+      setTimeout(tick, typed ? 500 : 650);
+    })();
+  }
 </script>
 </body>
 </html>
