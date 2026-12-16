@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Jarvis — look at the screen, decide one action, do it, then look again.
 
-The model is a vision model running on this PC through Ollama. No API key.
+The model is any vision model: one on this PC through Ollama (free, no key), or
+a cloud one through OpenRouter, OpenCode Zen, your ChatGPT plan, OpenAI,
+Anthropic, Gemini or any OpenAI-compatible server (see providers.py).
+The desktop app (jarvis_app.py) sets these up with buttons.
 
     python jarvis.py
+    python jarvis.py --provider openrouter --model openrouter/free open Notepad
     python jarvis.py open Notepad and type hello
     python jarvis.py --safe "open Notepad and type hello"
     python jarvis.py --preset tiny close Notepad
@@ -149,7 +153,7 @@ PROTECTED_PROCESSES = {
     "startmenuexperiencehost", "shellexperiencehost", "textinputhost",
     "securityhealthservice", "taskhostw", "ctfmon", "conhost",
     "systemd", "init", "kthreadd", "sshd", "login", "dbus-daemon",
-    "python", "python3", "pythonw", "py", "ollama", "jarvis",
+    "python", "python3", "pythonw", "py", "ollama", "jarvis", "msedgewebview2",
 }
 SKIP_WINDOW_TITLES = {
     "program manager",
@@ -192,6 +196,7 @@ pyautogui = None
 pyperclip = None
 requests = None
 Image = None
+providers = None
 
 
 # ---------- settings ----------
@@ -210,6 +215,9 @@ def env_number(env, key, default, kind):
         return default
 
 
+PROVIDER_IDS = ("ollama", "openrouter", "opencode", "chatgpt", "openai", "anthropic", "gemini", "custom")
+
+
 def preset_for_model(model):
     for name, tag in PRESETS.items():
         if tag == model:
@@ -217,31 +225,54 @@ def preset_for_model(model):
     return None
 
 
-def resolve_config(args, env):
-    """Pick the model, timeout, and safety switch from flags and the environment."""
+def resolve_config(args, env, saved=None):
+    """Pick the provider, model, timeout, and safety switch from flags, the environment,
+    and the desktop app's saved settings (`saved`, a dict; may be None)."""
     warning = None
+    saved = saved or {}
+    provider = (
+        (getattr(args, "provider", None) or "").strip().lower()
+        or env.get("JARVIS_PROVIDER", "").strip().lower()
+        or str(saved.get("provider") or "").strip().lower()
+        or "ollama"
+    )
+    if provider not in PROVIDER_IDS:
+        warning = f"Unknown provider {provider!r}. Using ollama."
+        provider = "ollama"
+    prefs = ((saved.get("providers") or {}).get(provider)) or {}
+    saved_model = str(prefs.get("model") or "").strip()
+    cloud_defaults = {"openrouter": "openrouter/free"}
+
+    preset = None
     if args.model:
         model = args.model.strip()
-        preset = preset_for_model(model)
-    elif getattr(args, "preset", None):
+        preset = preset_for_model(model) if provider == "ollama" else None
+    elif provider == "ollama" and getattr(args, "preset", None):
         preset = args.preset
         model = PRESETS[preset]
     elif env.get("JARVIS_MODEL", "").strip():
         model = env["JARVIS_MODEL"].strip()
-        preset = preset_for_model(model)
-    else:
+        preset = preset_for_model(model) if provider == "ollama" else None
+    elif saved_model:
+        model = saved_model
+        preset = preset_for_model(model) if provider == "ollama" else None
+    elif provider == "ollama":
         preset = (env.get("JARVIS_PRESET") or "fast").strip().lower()
         if preset not in PRESETS:
             warning = f"Unknown JARVIS_PRESET {preset!r}. Using fast ({PRESETS['fast']})."
             preset = "fast"
         model = PRESETS[preset]
+    else:
+        model = cloud_defaults.get(provider, "")
 
     if args.timeout is not None:
         timeout = float(args.timeout)
     elif env.get("JARVIS_TIMEOUT", "").strip():
         timeout = env_number(env, "JARVIS_TIMEOUT", 180.0, float)
-    else:
+    elif provider == "ollama":
         timeout = float(PRESET_TIMEOUT.get(preset, 180))
+    else:
+        timeout = 120.0
     timeout = max(10.0, timeout)
 
     img_width = env_number(env, "JARVIS_IMG_WIDTH", 1024, int)
@@ -257,8 +288,10 @@ def resolve_config(args, env):
         pass
 
     cfg = Config()
+    cfg.provider = provider
     cfg.model = model
     cfg.preset = preset
+    cfg.api_key = None  # None: providers.py reads the saved key or JARVIS_API_KEY
     cfg.timeout = timeout
     cfg.safe = bool(args.safe) or env_flag(env.get("JARVIS_SAFE"))
     cfg.max_steps = max_steps
@@ -267,7 +300,12 @@ def resolve_config(args, env):
     cfg.img_width = img_width
     cfg.json_retries = retries
     cfg.num_ctx = num_ctx
-    cfg.ollama_url = (env.get("OLLAMA_URL") or OLLAMA_URL_DEFAULT).rstrip("/")
+    saved_base = str(prefs.get("base_url") or "").strip()
+    cfg.ollama_url = (env.get("OLLAMA_URL") or (saved_base if provider == "ollama" else "") or OLLAMA_URL_DEFAULT).rstrip("/")
+    if provider == "ollama":
+        cfg.base_url = cfg.ollama_url
+    else:
+        cfg.base_url = (env.get("JARVIS_BASE_URL") or saved_base).rstrip("/")
     cfg.warning = warning
     return cfg
 
@@ -278,7 +316,7 @@ def requirements_path():
 
 def load_runtime():
     """Import the libraries that actually move the mouse. Point at requirements.txt if one is missing."""
-    global pyautogui, pyperclip, requests, Image
+    global pyautogui, pyperclip, requests, Image, providers
     missing = []
     modules = (
         ("requests", "requests", "requests"),
@@ -302,6 +340,11 @@ def load_runtime():
         print("Install them with:", file=sys.stderr)
         print(f"    pip install -r {requirements_path()}", file=sys.stderr)
         sys.exit(1)
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import providers as _providers
+    providers = _providers
     pyautogui.FAILSAFE = True  # mouse in a screen corner aborts the current action
     pyautogui.PAUSE = 0.15
 
@@ -309,7 +352,7 @@ def load_runtime():
 # ---------- reply parsing ----------
 
 def _strip_fences(text):
-    text = text.replace("\ufeff", "").strip()
+    text = text.replace("﻿", "").strip()
     text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.I)
     text = re.sub(r"\s*```$", "", text)
     return text.strip()
@@ -609,9 +652,17 @@ def screenshot():
         resample = getattr(Image, "Resampling", Image).LANCZOS
         view = shot.resize((img_w, img_h), resample)
     buf = io.BytesIO()
-    view.save(buf, format="PNG")
+    if getattr(CFG, "provider", "ollama") == "ollama":
+        view.save(buf, format="PNG")
+    else:
+        # Cloud models: JPEG uploads several times faster and reads just as well.
+        view.save(buf, format="JPEG", quality=85)
     encoded = base64.b64encode(buf.getvalue()).decode("ascii")
     return encoded, img_w, img_h, bounds
+
+
+def screenshot_mime():
+    return "image/png" if getattr(CFG, "provider", "ollama") == "ollama" else "image/jpeg"
 
 
 # ---------- naming ----------
@@ -1317,59 +1368,27 @@ def execute(action, args, img_w, img_h, bounds):
 
 # ---------- model ----------
 
-def _status_ticker(model, timeout_s):
+def _status_ticker(model, timeout_s, local=True):
     stop = threading.Event()
+    every = 5 if local else 10
 
     def run():
-        while not stop.wait(5):
+        while not stop.wait(every):
             if stop.is_set():
                 return
             elapsed = int(time.monotonic() - started)
-            print(
-                f"     still thinking... {elapsed}s / {int(timeout_s)}s "
-                f"({model} on a CPU with no GPU — this wait is normal)",
-                flush=True,
-            )
+            why = f"{model} on a CPU with no GPU — this wait is normal" if local else model
+            print(f"     still thinking... {elapsed}s / {int(timeout_s)}s ({why})", flush=True)
 
     started = time.monotonic()
     threading.Thread(target=run, daemon=True).start()
     return stop
 
 
-def _message_text(payload):
-    message = payload.get("message") if isinstance(payload, dict) else None
-    if not isinstance(message, dict):
-        return ""
-    content = str(message.get("content") or "").strip()
-    if content:
-        return content
-    # A thinking-style tag can leave the answer in a side field. Prefer the answer.
-    thinking = str(message.get("thinking") or "").strip()
-    return thinking
-
-
-def _post_chat(body):
-    response = requests.post(
-        f"{CFG.ollama_url}/api/chat",
-        json=body,
-        timeout=CFG.timeout,
-    )
-    if response.status_code == 400 and (body.get("format") or "think" in body):
-        # Some small models reject JSON mode or the think switch. Ask once more, plainly.
-        plain = dict(body)
-        plain.pop("format", None)
-        plain.pop("think", None)
-        response = requests.post(
-            f"{CFG.ollama_url}/api/chat",
-            json=plain,
-            timeout=CFG.timeout,
-        )
-    response.raise_for_status()
-    try:
-        payload = response.json()
-    except ValueError:
-        return ""
-    return _message_text(payload)
+def provider_label():
+    if providers is not None and CFG.provider in providers.PROVIDERS:
+        return providers.PROVIDERS[CFG.provider]["label"]
+    return CFG.provider
 
 
 def ask_model(goal, history, img_b64, width, height, correction=None):
@@ -1380,31 +1399,19 @@ def ask_model(goal, history, img_b64, width, height, correction=None):
     if correction:
         user += "\n\nYour previous reply was rejected: " + correction
         user += " Reply with one JSON object only."
-    body = {
-        "model": CFG.model,
-        "stream": False,
-        "format": "json",
-        "think": False,
-        "keep_alive": "30m",
-        "options": {
-            "temperature": 0.1,
-            "num_predict": 400,
-            "num_ctx": CFG.num_ctx,
-        },
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user, "images": [img_b64]},
-        ],
-    }
-    print(
-        f"     thinking with {CFG.model} — timeout {CFG.timeout:.0f}s. "
-        "A CPU-only PC can take a little while.",
-        flush=True,
-    )
-    stop = _status_ticker(CFG.model, CFG.timeout)
+    local = CFG.provider == "ollama"
+    if local:
+        print(
+            f"     thinking with {CFG.model} — timeout {CFG.timeout:.0f}s. "
+            "A CPU-only PC can take a little while.",
+            flush=True,
+        )
+    else:
+        print(f"     thinking with {CFG.model} ({provider_label()})", flush=True)
+    stop = _status_ticker(CFG.model, CFG.timeout, local)
     started = time.monotonic()
     try:
-        text = _post_chat(body)
+        text = providers.chat(CFG, system, user, img_b64, screenshot_mime())
         print(f"     model replied in {time.monotonic() - started:.0f}s", flush=True)
         return text
     finally:
@@ -1442,6 +1449,26 @@ def check_ollama():
         return
     if installed and not model_present(installed, CFG.model):
         print(f"Warning: {CFG.model} is not pulled yet. Run:  ollama pull {CFG.model}")
+
+
+def check_provider():
+    """Warn early about a missing key, sign-in, or model. Never stops Jarvis."""
+    if CFG.provider == "ollama":
+        check_ollama()
+        return
+    label = provider_label()
+    try:
+        connected = providers.is_connected(CFG.provider)
+    except Exception:
+        connected = True
+    if not connected:
+        if CFG.provider == "chatgpt":
+            print(f"Warning: not signed in to {label}. Open the Jarvis app > AI provider > Sign in with ChatGPT.")
+        else:
+            print(f"Warning: no key saved for {label}. Add it in the Jarvis app (AI provider tab) "
+                  "or set JARVIS_API_KEY.")
+    if not CFG.model:
+        print(f"Warning: pick a model for {label}:  --model <name>  (or in the Jarvis app)")
 
 
 def _http_hint(exc):
@@ -1504,7 +1531,7 @@ def run_task(goal):
                 print(f"[Jarvis] Could not capture the screen ({exc}).")
                 print("On Linux, use an X11 session. Wayland blocks this screenshot path. scrot or python3-xlib may be required.")
                 return
-            if step == 1:
+            if step == 1 and CFG.provider == "ollama":
                 print("     The first reply also loads the model, so it is the slow one.", flush=True)
 
             data = None
@@ -1576,15 +1603,27 @@ def run_task(goal):
         if _failsafe(exc):
             print("[Jarvis] Aborted (mouse hit a screen corner).")
             return
+        if providers is not None and isinstance(exc, providers.ProviderError):
+            print(f"[Jarvis] {exc}")
+            return
         if requests is not None and isinstance(exc, requests.Timeout):
-            print(
-                f"[Jarvis] {CFG.model} did not answer within {CFG.timeout:.0f}s. "
-                "On a CPU, switch to a lighter model:  python jarvis.py --preset tiny  "
-                "or allow longer:  --timeout 300"
-            )
+            if CFG.provider == "ollama":
+                print(
+                    f"[Jarvis] {CFG.model} did not answer within {CFG.timeout:.0f}s. "
+                    "On a CPU, switch to a lighter model:  python jarvis.py --preset tiny  "
+                    "or allow longer:  --timeout 300"
+                )
+            else:
+                print(
+                    f"[Jarvis] {CFG.model} on {provider_label()} did not answer within "
+                    f"{CFG.timeout:.0f}s. Try again, pick a faster model, or allow longer:  --timeout 300"
+                )
             return
         if requests is not None and isinstance(exc, requests.ConnectionError):
-            print(f"[Jarvis] Can't reach Ollama at {CFG.ollama_url}. Is the Ollama app running?")
+            if CFG.provider == "ollama":
+                print(f"[Jarvis] Can't reach Ollama at {CFG.ollama_url}. Is the Ollama app running?")
+            else:
+                print(f"[Jarvis] Can't reach {provider_label()}. Check the internet connection.")
             return
         if requests is not None and isinstance(exc, requests.HTTPError):
             print(f"[Jarvis] {_http_hint(exc)}")
@@ -1771,9 +1810,9 @@ class RemoteControl:
             self.pending = None
             self._changed()
         if answer is None:
-            print("     [safe] no answer from the browser, so this action was skipped", flush=True)
+            print("     [safe] no answer, so this action was skipped", flush=True)
         else:
-            print(f"     [safe] {'approved' if answer else 'declined'} in the browser", flush=True)
+            print(f"     [safe] {'approved' if answer else 'declined'}", flush=True)
         return bool(answer)
 
     def answer(self, qid, approved):
@@ -1978,7 +2017,7 @@ def serve_remote(args):
         print("New link: --new-token.  Quit: Ctrl+C here.")
         sys.stdout = _Tee(original_stdout, remote)
         CONFIRM_HOOK = remote.ask
-        check_ollama()
+        check_provider()
         print("[Jarvis] Ready for the next command.", flush=True)
         if not args.no_browser:
             try:
@@ -2395,12 +2434,19 @@ def print_presets():
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="jarvis.py",
-        description="Look at the screen and take one action at a time with a local Ollama vision model.",
+        description=(
+            "Look at the screen and take one action at a time with a vision model: "
+            "local (Ollama) or online (OpenRouter, OpenCode Zen, ChatGPT plan, OpenAI, Anthropic, Gemini)."
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "environment:\n"
+            "  JARVIS_PROVIDER      ollama (default), openrouter, opencode, chatgpt, openai,\n"
+            "                       anthropic, gemini, or custom\n"
+            "  JARVIS_API_KEY       key for an online provider (the app can save keys instead)\n"
+            "  JARVIS_BASE_URL      server address for the custom provider\n"
             "  OLLAMA_URL           default http://localhost:11434\n"
-            "  JARVIS_MODEL         model tag, overrides the preset\n"
+            "  JARVIS_MODEL         model name, overrides the preset\n"
             "  JARVIS_PRESET        fast (default), tiny, or quality\n"
             "  JARVIS_SAFE          1/true/yes/on asks y/n before clicks and typing\n"
             "  JARVIS_TIMEOUT       seconds to wait for one reply\n"
@@ -2416,8 +2462,10 @@ def build_parser():
         ),
     )
     parser.add_argument("goal", nargs="*", help="what to do (omit this to type commands at the jarvis> prompt)")
-    parser.add_argument("--model", help="Ollama model tag (overrides --preset and JARVIS_MODEL)")
-    parser.add_argument("--preset", choices=tuple(PRESETS), help="fast (default), tiny, or quality")
+    parser.add_argument("--provider", choices=PROVIDER_IDS,
+                        help="where the model runs (default: the app's choice, else ollama)")
+    parser.add_argument("--model", help="model name (overrides --preset and JARVIS_MODEL)")
+    parser.add_argument("--preset", choices=tuple(PRESETS), help="Ollama only: fast (default), tiny, or quality")
     parser.add_argument("--safe", action="store_true", help="ask y/n before every click or keystroke")
     parser.add_argument("--timeout", type=float, help="seconds to wait for the model")
     parser.add_argument("--max-steps", type=int, help="maximum actions for one goal")
@@ -2436,13 +2484,15 @@ def build_parser():
 
 
 def banner(remote=False):
-    if CFG.preset:
-        which = f"preset {CFG.preset}"
+    if CFG.provider != "ollama":
+        which = provider_label()
+    elif CFG.preset:
+        which = f"Ollama preset {CFG.preset}"
     else:
-        which = "custom tag"
+        which = "Ollama, custom tag"
     confirm_state = "on" if CFG.safe else "off"
     print("Jarvis ready.")
-    print(f"  model: {CFG.model}  ({which})")
+    print(f"  model: {CFG.model or '(none picked)'}  ({which})")
     print(f"  timeout: {CFG.timeout:.0f}s    steps: {CFG.max_steps}    confirm before click/type: {confirm_state}")
     print("  emergency stop: throw the mouse into any screen corner")
     if not remote:
@@ -2455,13 +2505,13 @@ def main(argv=None):
     if args.list_presets:
         print_presets()
         return 0
-    CFG = resolve_config(args, os.environ)
-    if CFG.warning:
-        print(CFG.warning)
     if (args.remote or args.lan) and args.goal:
         print("--remote takes commands from the browser. Leave the goal off the command line.")
         return 2
     load_runtime()
+    CFG = resolve_config(args, os.environ, providers.load_settings())
+    if CFG.warning:
+        print(CFG.warning)
     if args.remote or args.lan:
         if args.port is None:
             args.port = env_number(os.environ, "JARVIS_PORT", REMOTE_PORT_DEFAULT, int)
@@ -2469,12 +2519,12 @@ def main(argv=None):
             print(f"--port must be between 1 and 65535, not {args.port}.")
             return 2
         return serve_remote(args)
-    check_ollama()
+    check_provider()
     goal = " ".join(args.goal).strip()
     if goal:
         confirm_state = "on" if CFG.safe else "off"
         print(
-            f"Jarvis — {CFG.model} — confirm {confirm_state} — "
+            f"Jarvis — {CFG.model} ({provider_label()}) — confirm {confirm_state} — "
             "throw the mouse into a corner to abort"
         )
         run_task(goal)
