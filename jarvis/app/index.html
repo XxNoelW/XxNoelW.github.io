@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#03070d">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis // phone</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2303070d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2337d6ff' stroke-width='2' stroke-dasharray='5 3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2337d6ff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #03070d; --panel: rgba(8, 24, 44, 0.72); --panel-solid: #071527;
+    --line: rgba(55, 214, 255, 0.18); --line-strong: rgba(55, 214, 255, 0.45);
+    --cyan: #37d6ff; --cyan-soft: #8fe9ff; --amber: #ffb547; --red: #ff4d5e; --green: #4dffb0;
+    --text: #d8f3ff; --muted: #7fa3b8;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, #0a2440 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--text); font: 15px/1.45 var(--sans);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--line); background: rgba(3, 7, 13, 0.8);
+  }
+  .logo { font: 700 15px var(--mono); letter-spacing: 4px; color: var(--cyan); text-shadow: 0 0 10px rgba(55,214,255,.6); }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 7px; font: 12px var(--mono); color: var(--muted); text-align: right; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.off { background: var(--red); }
+  .dot.wait { background: var(--amber); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  button {
+    font: 600 14px var(--sans); color: var(--cyan-soft); background: rgba(55,214,255,.08);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 14px; cursor: pointer;
+  }
+  button:active { background: rgba(55,214,255,.2); }
+  button:disabled { opacity: .4; }
+  button.primary { background: var(--cyan); color: #03070d; border-color: var(--cyan); }
+  button.danger { color: var(--red); border-color: rgba(255,77,94,.5); background: rgba(255,77,94,.08); }
+  button.small { padding: 6px 10px; font-size: 12px; }
+  input, textarea {
+    font: 16px var(--sans); color: var(--text); background: rgba(0,0,0,.35);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; outline: none; width: 100%;
+  }
+  input:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(55,214,255,.2); }
+
+  /* pairing */
+  #pair { flex: 1; overflow: auto; padding: 28px 18px; display: flex; flex-direction: column; gap: 16px; max-width: 520px; margin: 0 auto; width: 100%; }
+  #pair h1 { font: 700 22px var(--sans); margin: 8px 0 0; }
+  #pair p { color: var(--muted); margin: 0; }
+  #code { font: 600 20px var(--mono); letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+  .note { font-size: 13px; color: var(--muted); border-left: 2px solid var(--amber); padding: 6px 10px; background: rgba(255,181,71,.06); }
+  .err { color: var(--red); font-size: 14px; min-height: 1em; }
+
+  /* chat */
+  #chat { flex: 1; display: none; flex-direction: column; min-height: 0; }
+  #log { flex: 1; overflow-y: auto; padding: 12px 14px 4px; font: 13px/1.5 var(--mono); }
+  #log div { white-space: pre-wrap; word-break: break-word; }
+  #log .goal { color: var(--cyan); margin-top: 12px; font-weight: 700; }
+  #log .jarvis { color: var(--cyan-soft); }
+  #log .step { color: var(--text); margin-top: 6px; }
+  #log .dim { color: var(--muted); }
+  #log .bad { color: var(--red); }
+  #log .good { color: var(--green); }
+  #log .sys { color: var(--amber); font-family: var(--sans); font-size: 13px; margin: 6px 0; }
+  .empty { color: var(--muted); font: 14px var(--sans); text-align: center; margin-top: 18vh; padding: 0 20px; }
+  #confirm {
+    display: none; margin: 6px 12px; padding: 10px 12px; border: 1px solid var(--amber); border-radius: 8px;
+    background: rgba(255,181,71,.08);
+  }
+  #confirm p { margin: 0 0 8px; font-size: 14px; }
+  #confirm .row { display: flex; gap: 8px; }
+  #confirm .row button { flex: 1; }
+  #busy { display: none; align-items: center; gap: 8px; padding: 6px 14px; font: 12px var(--mono); color: var(--amber); border-top: 1px solid var(--line); }
+  #busy span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  form#ask { display: flex; gap: 8px; padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(3,7,13,.85); }
+  form#ask textarea { resize: none; height: 46px; max-height: 120px; }
+  .tools { display: flex; gap: 6px; }
+  #shot { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 5; flex-direction: column; }
+  #shot img { flex: 1; min-height: 0; object-fit: contain; width: 100%; }
+  #shot .bar { display: flex; gap: 8px; padding: 12px; justify-content: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">JARVIS</div>
+  <div class="status"><span id="statusText">not paired</span><i class="dot" id="dot"></i></div>
+</header>
+
+<section id="pair">
+  <h1>Control your PC from here</h1>
+  <p>Open the Jarvis app on your PC, go to the <b>Phone</b> tab, and scan the QR code or type the code below.</p>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24">
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)">
+    <input type="checkbox" id="remember" checked style="width:auto"> Remember this PC on this phone
+  </label>
+  <button class="primary" id="pairBtn">Connect</button>
+  <div class="err" id="pairErr"></div>
+  <div class="note">Jarvis only works while your PC is on and the Jarvis app is open. Messages are end-to-end encrypted with your code, so the relay server can't read them. Anyone with the code can control your PC: keep it private.</div>
+</section>
+
+<section id="chat">
+  <div id="log"><div class="empty" id="empty">Tell Jarvis what to do on your PC, like <i>"open Notepad and write a shopping list"</i>.</div></div>
+  <div id="confirm"><p id="confirmText"></p><div class="row"><button class="primary" id="yes">Allow</button><button class="danger" id="no">Skip</button></div></div>
+  <div id="busy"><span id="busyText"></span><button class="small danger" id="stopBtn">Stop</button></div>
+  <form id="ask">
+    <textarea id="goal" placeholder="What should Jarvis do?" enterkeyhint="send"></textarea>
+    <div class="tools">
+      <button type="submit" class="primary" id="sendBtn" aria-label="Send">Send</button>
+      <button type="button" id="menuBtn" aria-label="More" title="More">⋯</button>
+    </div>
+  </form>
+</section>
+
+<div id="shot"><img id="shotImg" alt="Your PC screen"><div class="bar"><button id="shotRefresh">Refresh</button><button class="primary" id="shotClose">Close</button></div></div>
+
+<script>
+"use strict";
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const STORE = "jarvis.code";
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = (id) => document.getElementById(id);
+
+// ---------- code + crypto (mirrors relay.py) ----------
+function normalize(text) {
+  let c = String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
+  if (c.length !== 16) return null;
+  for (const ch of c) if (!ALPHABET.includes(ch)) return null;
+  return c;
+}
+const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+async function deriveKeys(code) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
+  const master = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: enc.encode("jarvis-relay-v1"), iterations: 150000 }, base, 256);
+  const hk = await crypto.subtle.importKey("raw", master, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = async (label) => new Uint8Array(await crypto.subtle.sign("HMAC", hk, enc.encode(label)));
+  const topic = hex(await mac("topic")).slice(0, 32);
+  const p2c = await crypto.subtle.importKey("raw", await mac("phone->pc"), "AES-GCM", false, ["encrypt"]);
+  const c2p = await crypto.subtle.importKey("raw", await mac("pc->phone"), "AES-GCM", false, ["decrypt"]);
+  const t = "jarvis/v1/" + topic;
+  return { p2c, c2p, tP2c: t + "/p2c", tC2p: t + "/c2p", tPresence: t + "/presence" };
+}
+async function seal(key, label, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: enc.encode(label) }, key, enc.encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function unseal(key, label, bytes) {
+  if (bytes.length < 28) throw new Error("short");
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: bytes.slice(0, 12), additionalData: enc.encode(label) }, key, bytes.slice(12));
+  return JSON.parse(dec.decode(pt));
+}
+
+// ---------- a tiny MQTT 3.1.1 client over WebSocket ----------
+function mqttStr(s) { const b = enc.encode(s); const o = new Uint8Array(2 + b.length); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+function packet(first, ...parts) {
+  let len = parts.reduce((n, p) => n + p.length, 0); const hdr = [first];
+  do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; hdr.push(d); } while (len > 0);
+  const out = new Uint8Array(hdr.length + parts.reduce((n, p) => n + p.length, 0));
+  out.set(hdr); let at = hdr.length; for (const p of parts) { out.set(p, at); at += p.length; } return out;
+}
+class Mqtt {
+  constructor(url, onPublish, onClose) { this.url = url; this.onPublish = onPublish; this.onClose = onClose; this.buf = new Uint8Array(0); this.pid = 1; }
+  connect(subs) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const fail = (why) => { if (!done) { done = true; reject(new Error(why)); try { this.ws.close(); } catch (e) {} } };
+      const timer = setTimeout(() => fail("timeout"), 9000);
+      try { this.ws = new WebSocket(this.url, "mqtt"); } catch (e) { clearTimeout(timer); return reject(e); }
+      this.ws.binaryType = "arraybuffer";
+      this.ws.onopen = () => {
+        const id = "jarvis-phone-" + hex(crypto.getRandomValues(new Uint8Array(6)));
+        const vh = new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 30]); // "MQTT", v4, clean session, keepalive 30s
+        this.ws.send(packet(0x10, vh, mqttStr(id)));
+      };
+      this.ws.onmessage = (e) => this.feed(new Uint8Array(e.data), (type, body) => {
+        if (type === 2 && !done) {
+          if (body[1] !== 0) return fail("refused");
+          const parts = []; for (const s of subs) { parts.push(mqttStr(s)); parts.push(new Uint8Array([0])); }
+          this.ws.send(packet(0x82, new Uint8Array([0, this.nextId()]), ...parts));
+          done = true; clearTimeout(timer);
+          this.ping = setInterval(() => { try { this.ws.send(new Uint8Array([0xc0, 0])); } catch (e) {} }, 20000);
+          resolve();
+        }
+      });
+      this.ws.onerror = () => fail("error");
+      this.ws.onclose = () => { clearInterval(this.ping); if (!done) fail("closed"); else this.onClose(); };
+    });
+  }
+  nextId() { this.pid = this.pid % 250 + 1; return this.pid; }
+  feed(chunk, onCtrl) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); this.buf = b;
+    for (;;) {
+      if (this.buf.length < 2) return;
+      let len = 0, mult = 1, i = 1, byte;
+      do { if (i >= this.buf.length) return; byte = this.buf[i++]; len += (byte & 127) * mult; mult *= 128; } while (byte & 128);
+      if (this.buf.length < i + len) return;
+      const first = this.buf[0], body = this.buf.slice(i, i + len); this.buf = this.buf.slice(i + len);
+      const type = first >> 4;
+      if (type === 3) {
+        const qos = (first >> 1) & 3, tl = (body[0] << 8) | body[1];
+        const topic = dec.decode(body.slice(2, 2 + tl)); let at = 2 + tl;
+        if (qos > 0) { this.ws.send(new Uint8Array([0x40, 2, body[at], body[at + 1]])); at += 2; }
+        this.onPublish(topic, body.slice(at));
+      } else onCtrl(type, body);
+    }
+  }
+  publish(topic, payload) {
+    this.ws.send(packet(0x32, mqttStr(topic), new Uint8Array([0, this.nextId()]), payload));
+  }
+  close() { this.closing = true; clearInterval(this.ping); try { this.ws.send(new Uint8Array([0xe0, 0])); this.ws.close(); } catch (e) {} }
+  get open() { return this.ws && this.ws.readyState === 1; }
+}
+
+// ---------- app ----------
+let keys = null, conn = null, active = false, brokerIdx = 0, retry = 0, lastId = 0, pcOnline = null, pcHost = "";
+let state = { busy: false }, seen = new Set(), retryTimer = null;
+
+function setStatus(text, cls) { $("statusText").textContent = text; $("dot").className = "dot " + (cls || ""); }
+function showChat(on) { $("pair").style.display = on ? "none" : "flex"; $("chat").style.display = on ? "flex" : "none"; }
+
+function lineClass(t) {
+  if (/^\[Jarvis\] Goal:/.test(t)) return "goal";
+  if (/^\[Jarvis\] Done/.test(t)) return "good";
+  if (/^\[Jarvis\] (Gave up|Can't|Could not|Aborted|Stuck|Hit)/.test(t) || /^Warning:/.test(t)) return "bad";
+  if (/^\[Jarvis\]/.test(t)) return "jarvis";
+  if (/^\[\d+\]/.test(t)) return "step";
+  return "dim";
+}
+function addLine(text, cls) {
+  const log = $("log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const e = $("empty"); if (e) e.remove();
+  const d = document.createElement("div"); d.className = cls || lineClass(text); d.textContent = text; log.appendChild(d);
+  while (log.childElementCount > 1500) log.firstElementChild.remove();
+  if (stick || cls === "sys") log.scrollTop = log.scrollHeight;
+}
+function sys(text) { addLine(text, "sys"); }
+
+function render() {
+  const busy = !!state.busy;
+  $("busy").style.display = busy ? "flex" : "none";
+  $("busyText").textContent = busy ? "Working: " + (state.goal || "") : "";
+  $("sendBtn").disabled = busy || !pcOnline;
+  const c = state.confirm;
+  $("confirm").style.display = c ? "block" : "none";
+  if (c) { $("confirmText").textContent = "Jarvis wants to: " + c.text; $("confirm").dataset.qid = c.id; }
+}
+
+async function send(obj) {
+  if (!conn || !conn.open) { sys("Not connected to the relay yet. Trying again..."); return false; }
+  obj.id = hex(crypto.getRandomValues(new Uint8Array(12))); obj.ts = Date.now() / 1000;
+  conn.publish(keys.tP2c, await seal(keys.p2c, "phone->pc", obj)); return true;
+}
+
+async function onPublish(topic, payload) {
+  let msg;
+  try {
+    if (topic === keys.tPresence) msg = await unseal(keys.c2p, "presence", payload);
+    else if (topic === keys.tC2p) msg = await unseal(keys.c2p, "pc->phone", payload);
+    else return;
+  } catch (e) { return; }
+  if (msg.id) { if (seen.has(msg.id)) return; seen.add(msg.id); if (seen.size > 3000) seen = new Set(); }
+  if (msg.type === "presence") {
+    const was = pcOnline; pcOnline = !!msg.online; pcHost = msg.host || pcHost;
+    setStatus(pcOnline ? "PC online" + (pcHost ? " · " + pcHost : "") : "PC offline", pcOnline ? "on" : "off");
+    if (pcOnline && was !== true) send({ type: "hello", after: lastId });
+    if (!pcOnline && was !== false) sys("Your PC is offline. Jarvis works only while the PC is on and the Jarvis app is open.");
+    render(); return;
+  }
+  if (pcOnline !== true) { pcOnline = true; setStatus("PC online" + (pcHost ? " · " + pcHost : ""), "on"); }
+  if (msg.type === "update") {
+    for (const l of msg.lines || []) if (l.id > lastId) { addLine(l.text); lastId = l.id; }
+    if (msg.state) {
+      state = msg.state;
+      if (state.host && state.host !== pcHost) { pcHost = state.host; setStatus("PC online · " + pcHost, "on"); }
+    }
+    render();
+  } else if (msg.type === "screen") {
+    $("shotImg").src = "data:image/jpeg;base64," + msg.jpeg; $("shot").style.display = "flex"; $("shotRefresh").disabled = false;
+  } else if (msg.type === "error") sys(msg.text || "Something went wrong on the PC.");
+}
+
+async function connect() {
+  if (!active) return;
+  clearTimeout(retryTimer);
+  const url = BROKERS[brokerIdx % BROKERS.length];
+  setStatus("connecting...", "wait");
+  const c = new Mqtt(url, onPublish, () => { if (conn === c && active) { setStatus("reconnecting...", "wait"); schedule(); } });
+  try {
+    await c.connect([keys.tC2p, keys.tPresence]);
+    if (!active) return c.close();
+    conn = c; retry = 0;
+    if (pcOnline === null) setStatus("looking for your PC...", "wait");
+    setTimeout(() => { if (pcOnline === null && conn === c) { setStatus("PC offline", "off"); sys("Can't see your PC. Turn it on and open the Jarvis app, with the phone link on."); } }, 6000);
+    send({ type: "hello", after: lastId });
+  } catch (e) { brokerIdx++; schedule(); }
+}
+function schedule() { clearTimeout(retryTimer); retry++; retryTimer = setTimeout(connect, Math.min(15000, 600 * retry)); }
+
+async function start(code) {
+  $("pairBtn").disabled = true; $("pairErr").textContent = ""; setStatus("unlocking...", "wait");
+  try { keys = await deriveKeys(code); }
+  catch (e) { $("pairBtn").disabled = false; $("pairErr").textContent = "This browser can't do the encryption. Open the page in Chrome or Safari over https."; setStatus("not paired", ""); return; }
+  active = true; showChat(true); connect();
+}
+
+$("pairBtn").onclick = () => {
+  const code = normalize($("code").value);
+  if (!code) { $("pairErr").textContent = "That code doesn't look right. It has 16 letters and numbers."; return; }
+  try { if ($("remember").checked) localStorage.setItem(STORE, code); else localStorage.removeItem(STORE); } catch (e) {}
+  start(code);
+};
+$("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pairBtn").click(); });
+$("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const goal = $("goal").value.trim(); if (!goal) return;
+  if (!pcOnline) { sys("Your PC is offline."); return; }
+  if (state.busy) { sys("Jarvis is still working. Press Stop first."); return; }
+  if (await send({ type: "task", goal })) { $("goal").value = ""; state.busy = true; state.goal = goal; render(); }
+};
+$("goal").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } });
+$("stopBtn").onclick = () => send({ type: "stop" });
+$("yes").onclick = () => { send({ type: "confirm", qid: +$("confirm").dataset.qid, approve: true }); state.confirm = null; render(); };
+$("no").onclick = () => { send({ type: "confirm", qid: +$("confirm").dataset.qid, approve: false }); state.confirm = null; render(); };
+$("shotClose").onclick = () => { $("shot").style.display = "none"; };
+$("shotRefresh").onclick = () => { $("shotRefresh").disabled = true; send({ type: "screen" }); };
+$("menuBtn").onclick = () => {
+  const pick = prompt("Type a number:\n1  See my PC screen\n2  Forget this PC (unpair)", "1");
+  if (pick === "1") { sys("Asking the PC for a screenshot..."); send({ type: "screen" }); }
+  if (pick === "2") {
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    active = false; if (conn) conn.close(); conn = null; keys = null; pcOnline = null; lastId = 0;
+    $("log").innerHTML = ""; $("code").value = ""; $("pairBtn").disabled = false; showChat(false); setStatus("not paired", "");
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && active && !(conn && conn.open)) { retry = 0; connect(); }
+});
+
+// The code can arrive in the link (#c=...) from the QR code. Take it out of the address bar right away.
+(function boot() {
+  const m = location.hash.match(/[#&]c=([A-Za-z0-9-]+)/);
+  if (m) history.replaceState(null, "", location.pathname);
+  let code = m ? normalize(m[1]) : null;
+  if (code) { try { localStorage.setItem(STORE, code); } catch (e) {} }
+  if (!code) { try { code = normalize(localStorage.getItem(STORE)); } catch (e) {} }
+  if (code) start(code); else showChat(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jarvis</title>
+<style>
+  :root {
+    --bg: #03070d; --bg2: #061020; --panel: rgba(8, 24, 44, 0.72); --solid: #071527;
+    --line: rgba(55, 214, 255, 0.16); --line2: rgba(55, 214, 255, 0.42);
+    --cyan: #37d6ff; --soft: #8fe9ff; --amber: #ffb547; --red: #ff4d5e; --green: #4dffb0;
+    --text: #d8f3ff; --muted: #7fa3b8;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+    --sans: "Segoe UI", system-ui, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(ellipse at 60% -20%, #0b2746 0%, var(--bg) 55%), var(--bg); color: var(--text);
+         font: 14px/1.45 var(--sans); display: flex; overflow: hidden; user-select: none; }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: rgba(55,214,255,.18); border-radius: 5px; }
+  nav { width: 200px; flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 12px; gap: 4px; background: rgba(3,7,13,.6); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; }
+  .brand svg { width: 30px; height: 30px; }
+  .brand b { font: 700 15px var(--mono); letter-spacing: 5px; color: var(--cyan); text-shadow: 0 0 10px rgba(55,214,255,.55); }
+  .tab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; color: var(--muted); cursor: pointer; border: 1px solid transparent; }
+  .tab:hover { color: var(--text); background: rgba(55,214,255,.05); }
+  .tab.on { color: var(--soft); background: rgba(55,214,255,.09); border-color: var(--line2); }
+  .tab .ic { width: 18px; text-align: center; font-family: var(--mono); }
+  .badge { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
+  .badge.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .badge.warn { background: var(--amber); }
+  .navfoot { margin-top: auto; font: 11px var(--mono); color: var(--muted); padding: 8px; line-height: 1.6; word-break: break-word; }
+  .navfoot b { color: var(--soft); font-weight: 600; }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .pane.on { display: flex; }
+  h2 { font: 600 18px var(--sans); margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  button { font: 600 13px var(--sans); color: var(--soft); background: rgba(55,214,255,.08); border: 1px solid var(--line2);
+           border-radius: 6px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  button:hover { background: rgba(55,214,255,.16); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--cyan); color: #03070d; border-color: var(--cyan); }
+  button.primary:hover { background: var(--soft); }
+  button.danger { color: var(--red); border-color: rgba(255,77,94,.5); background: rgba(255,77,94,.07); }
+  button.link { background: none; border: none; color: var(--cyan); padding: 0; font-weight: 400; text-decoration: underline; }
+  input[type=text], input[type=password], textarea, select {
+    font: 14px var(--sans); color: var(--text); background: rgba(0,0,0,.35); border: 1px solid var(--line2);
+    border-radius: 6px; padding: 9px 11px; outline: none; width: 100%; user-select: text; }
+  input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(55,214,255,.18); }
+  select option { background: var(--solid); }
+  label.check { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+  .msg { min-height: 20px; font-size: 13px; margin-top: 8px; user-select: text; }
+  .msg.ok { color: var(--green); } .msg.bad { color: var(--red); } .msg.info { color: var(--amber); }
+
+  /* chat */
+  #log { flex: 1; overflow-y: auto; padding: 18px 22px 6px; font: 13px/1.55 var(--mono); user-select: text; }
+  #log div { white-space: pre-wrap; word-break: break-word; }
+  #log .goal { color: var(--cyan); margin-top: 14px; font-weight: 700; }
+  #log .jarvis { color: var(--soft); } #log .step { margin-top: 6px; } #log .dim { color: var(--muted); }
+  #log .bad { color: var(--red); } #log .good { color: var(--green); }
+  #log .sys { color: var(--amber); font-family: var(--sans); margin: 6px 0; }
+  .hello { margin: 9vh auto 0; max-width: 520px; text-align: center; color: var(--muted); font-family: var(--sans); }
+  .hello h1 { color: var(--text); font: 600 22px var(--sans); margin: 14px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .chips button { font-weight: 400; color: var(--text); }
+  #confirm { display: none; margin: 6px 18px; padding: 12px 14px; border: 1px solid var(--amber); border-radius: 8px; background: rgba(255,181,71,.07); align-items: center; gap: 10px; }
+  #confirm span { flex: 1; }
+  #busy { display: none; align-items: center; gap: 10px; padding: 8px 18px; font: 12px var(--mono); color: var(--amber); border-top: 1px solid var(--line); }
+  #busy span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--amber); border-right-color: transparent; border-radius: 50%; animation: r 0.9s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  #problem { display: none; margin: 0 18px 6px; padding: 10px 14px; border: 1px solid var(--line2); border-radius: 8px; background: rgba(55,214,255,.06); align-items: center; gap: 10px; }
+  #problem span { flex: 1; }
+  .composer { display: flex; gap: 10px; padding: 12px 18px 14px; border-top: 1px solid var(--line); background: rgba(3,7,13,.7); align-items: flex-end; }
+  .composer textarea { resize: none; height: 44px; max-height: 140px; }
+  .composer .side { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .opts { display: flex; gap: 18px; padding: 0 18px 10px; font-size: 12px; background: rgba(3,7,13,.7); }
+
+  /* provider */
+  .split { flex: 1; display: flex; min-height: 0; }
+  .plist { width: 280px; flex: none; overflow-y: auto; border-right: 1px solid var(--line); padding: 18px 12px; }
+  .pitem { padding: 10px 12px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; margin-bottom: 4px; }
+  .pitem:hover { background: rgba(55,214,255,.05); }
+  .pitem.sel { border-color: var(--line2); background: rgba(55,214,255,.09); }
+  .pitem .t { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .pitem .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill { font: 600 10px var(--mono); letter-spacing: .5px; padding: 2px 6px; border-radius: 3px; margin-left: auto; text-transform: uppercase; }
+  .pill.use { background: var(--cyan); color: #03070d; } .pill.ok { color: var(--green); border: 1px solid rgba(77,255,176,.4); }
+  .pdetail { flex: 1; overflow-y: auto; padding: 22px 26px; }
+  .field { margin-bottom: 16px; max-width: 560px; }
+  .field > label { display: block; font: 600 12px var(--mono); letter-spacing: .5px; color: var(--soft); margin-bottom: 6px; text-transform: uppercase; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--panel); margin-bottom: 16px; max-width: 560px; }
+  .note { font-size: 12px; color: var(--muted); border-left: 2px solid var(--amber); padding: 6px 10px; background: rgba(255,181,71,.05); max-width: 560px; }
+
+  /* phone */
+  .phone { flex: 1; overflow-y: auto; padding: 22px 26px; }
+  .pair { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; }
+  .qr { background: #fff; padding: 10px; border-radius: 10px; width: 236px; height: 236px; box-shadow: 0 0 30px rgba(55,214,255,.25); }
+  .qr img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  .code { font: 700 24px var(--mono); letter-spacing: 3px; color: var(--cyan); text-shadow: 0 0 12px rgba(55,214,255,.4); user-select: text; margin: 4px 0 10px; }
+  .stat { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); } .dot.off { background: var(--red); } .dot.wait { background: var(--amber); }
+  .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+  .switch input { display: none; }
+  .switch i { width: 40px; height: 22px; border-radius: 11px; background: rgba(127,163,184,.3); position: relative; transition: .2s; }
+  .switch i::after { content: ""; position: absolute; width: 16px; height: 16px; top: 3px; left: 3px; border-radius: 50%; background: var(--text); transition: .2s; }
+  .switch input:checked + i { background: var(--cyan); } .switch input:checked + i::after { left: 21px; background: #03070d; }
+  ol.steps { color: var(--muted); padding-left: 18px; margin: 6px 0 14px; } ol.steps li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#37d6ff" stroke-width="2" stroke-dasharray="5 3"/><circle cx="16" cy="16" r="5" fill="#37d6ff"/></svg>
+    <b>JARVIS</b>
+  </div>
+  <div class="tab on" data-tab="chat"><span class="ic">&gt;_</span>Chat</div>
+  <div class="tab" data-tab="provider"><span class="ic">◇</span>AI provider<i class="badge" id="provBadge"></i></div>
+  <div class="tab" data-tab="phone"><span class="ic">☏</span>Phone<i class="badge" id="phoneBadge"></i></div>
+  <div class="navfoot" id="navfoot">loading...</div>
+</nav>
+
+<main>
+  <!-- CHAT -->
+  <section class="pane on" id="pane-chat">
+    <div id="log">
+      <div class="hello" id="hello">
+        <svg viewBox="0 0 32 32" width="54" height="54"><circle cx="16" cy="16" r="12" fill="none" stroke="#37d6ff" stroke-width="1.5" stroke-dasharray="5 3"/><circle cx="16" cy="16" r="5" fill="#37d6ff"/></svg>
+        <h1>What should I do on this PC?</h1>
+        <div>Jarvis looks at your screen and clicks and types for you. The window tucks itself away while it works.
+        Throw the mouse into a screen corner to stop it instantly.</div>
+        <div class="chips">
+          <button data-try="Open Notepad and type hello">Open Notepad and type hello</button>
+          <button data-try="Open youtube.com and search for lofi music">Search YouTube for lofi music</button>
+          <button data-try="Open the Calculator and work out 128 times 46">Calculator: 128 × 46</button>
+        </div>
+      </div>
+    </div>
+    <div id="confirm"><span id="confirmText"></span><button class="primary" id="yes">Allow</button><button class="danger" id="no">Skip</button></div>
+    <div id="problem"><span id="problemText"></span><button class="primary" id="fixBtn">Set up</button></div>
+    <div id="busy"><i class="spin"></i><span id="busyText"></span><button class="danger" id="stopBtn">Stop</button></div>
+    <div class="composer">
+      <textarea id="goal" placeholder="Tell Jarvis what to do...  (Enter to send, Shift+Enter for a new line)"></textarea>
+      <div class="side"><button class="primary" id="sendBtn">Send</button></div>
+    </div>
+    <div class="opts">
+      <label class="check"><input type="checkbox" id="safe"> Ask me before every click and keystroke</label>
+      <span style="margin-left:auto;color:var(--muted)" id="modelLine"></span>
+    </div>
+  </section>
+
+  <!-- PROVIDER -->
+  <section class="pane" id="pane-provider">
+    <div class="split">
+      <div class="plist" id="plist"></div>
+      <div class="pdetail" id="pdetail"></div>
+    </div>
+  </section>
+
+  <!-- PHONE -->
+  <section class="pane" id="pane-phone">
+    <div class="phone">
+      <h2>Use Jarvis from your phone</h2>
+      <p class="sub">Works from anywhere, on Wi-Fi or mobile data, as long as this PC is on and this app is open.</p>
+      <label class="switch"><input type="checkbox" id="phoneOn"><i></i><span>Phone link</span></label>
+      <div id="phoneBody" style="margin-top:20px"></div>
+      <div style="margin-top:22px"><label class="check"><input type="checkbox" id="autostart"> Start Jarvis in the taskbar when I sign in to Windows</label></div>
+      <p class="note" style="margin-top:16px">Anyone with the code can control this PC, like a password. Messages are end-to-end encrypted with it, so the free relay server in the middle can't read them. If you shared it by mistake, press <b>New code</b>: old phones stop working.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let api = null, B = null, last = 0, ver = -1, provs = [], selected = null, state = { busy: false }, phone = null;
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === name));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + name));
+  if (name === "provider") renderProviders();
+  if (name === "phone") renderPhone();
+  if (name === "chat") $("goal").focus();
+}
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => showTab(t.dataset.tab));
+
+// ---------- chat ----------
+function lineClass(t) {
+  if (/^\[Jarvis\] Goal:/.test(t)) return "goal";
+  if (/^\[Jarvis\] Done/.test(t)) return "good";
+  if (/^\[Jarvis\] (Gave up|Can't|Could not|Aborted|Stuck|Hit|Something)/.test(t) || /^Warning:/.test(t) || /refused|rate limit|out of credit/i.test(t)) return "bad";
+  if (/^\[Jarvis\]/.test(t)) return "jarvis";
+  if (/^\[\d+\]/.test(t)) return "step";
+  return "dim";
+}
+function addLine(text, cls) {
+  const log = $("log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  const h = $("hello"); if (h) h.remove();
+  const d = document.createElement("div"); d.className = cls || lineClass(text); d.textContent = text; log.appendChild(d);
+  while (log.childElementCount > 2000) log.firstElementChild.remove();
+  if (stick || cls) log.scrollTop = log.scrollHeight;
+}
+function renderChat() {
+  const busy = !!state.busy;
+  $("busy").style.display = busy ? "flex" : "none";
+  $("busyText").textContent = busy ? "Working on: " + (state.goal || "") : "";
+  $("sendBtn").disabled = busy;
+  const c = state.confirm;
+  $("confirm").style.display = c ? "flex" : "none";
+  if (c) { $("confirmText").textContent = "Jarvis wants to: " + c.text; $("confirm").dataset.qid = c.id; }
+  const p = B && B.problem;
+  $("problem").style.display = p && !busy ? "flex" : "none";
+  $("problemText").textContent = p || "";
+}
+async function send() {
+  const goal = $("goal").value.trim(); if (!goal) return;
+  const r = await api.send(goal);
+  if (!r.ok) { addLine(r.error, "sys"); return; }
+  $("goal").value = ""; state.busy = true; state.goal = goal; renderChat();
+}
+$("sendBtn").onclick = send;
+$("goal").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+$("stopBtn").onclick = () => api.stop();
+$("yes").onclick = () => { api.answer(+$("confirm").dataset.qid, true); state.confirm = null; renderChat(); };
+$("no").onclick = () => { api.answer(+$("confirm").dataset.qid, false); state.confirm = null; renderChat(); };
+$("fixBtn").onclick = () => showTab("provider");
+$("safe").onchange = (e) => api.set_safe(e.target.checked);
+document.querySelectorAll("[data-try]").forEach((b) => b.onclick = () => { $("goal").value = b.dataset.try; $("goal").focus(); });
+
+async function poll() {
+  for (;;) {
+    let ev;
+    try { ev = await api.events(last, ver); } catch (e) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+    for (const l of ev.lines) addLine(l.text);
+    last = ev.last; ver = ev.v; state = ev.state;
+    if (phone) { phone.status = ev.phone; updatePhoneStatus(); }
+    renderChat();
+  }
+}
+
+// ---------- AI provider ----------
+function applyBoot(b) {
+  B = b; provs = b.providers; $("safe").checked = b.safe;
+  const cur = provs.find((p) => p.id === b.current);
+  $("navfoot").innerHTML = "AI: <b>" + esc(cur ? cur.label : b.current) + "</b><br>model: <b>" + esc(b.model || "none") + "</b><br>v" + esc(b.version);
+  $("modelLine").textContent = (cur ? cur.label : "") + (b.model ? " · " + b.model : "");
+  $("provBadge").className = "badge " + (b.ready ? "on" : "warn");
+  renderChat();
+}
+function renderProviders() {
+  if (!selected) selected = B.current;
+  $("plist").innerHTML = provs.map((p) =>
+    `<div class="pitem ${p.id === selected ? "sel" : ""}" data-id="${p.id}"><div class="t">${esc(p.label)}` +
+    (p.id === B.current ? `<span class="pill use">in use</span>` : p.connected && (p.needs_key || p.sign_in) ? `<span class="pill ok">ready</span>` : "") +
+    `</div><div class="s">${esc(p.blurb)}</div></div>`).join("");
+  document.querySelectorAll(".pitem").forEach((el) => el.onclick = () => { selected = el.dataset.id; renderProviders(); });
+  renderDetail();
+}
+function renderDetail() {
+  const p = provs.find((x) => x.id === selected); if (!p) return;
+  let auth = "";
+  if (p.sign_in === "chatgpt") {
+    auth = p.connected
+      ? `<div class="card">Signed in${p.account && p.account !== "signed in" ? " as <b>" + esc(p.account) + "</b>" : ""}. Jarvis uses your ChatGPT plan's limits.<div class="row" style="margin-top:10px"><button class="danger" id="signOut">Sign out</button></div></div>`
+      : `<div class="card">Use your ChatGPT Plus or Pro plan. No API key needed.<div class="row" style="margin-top:10px"><button class="primary" id="signIn">Sign in with ChatGPT</button><button id="cancelSign" style="display:none">Cancel</button></div><div class="hint">Your browser opens. Sign in there, then come back here.</div></div>`;
+  } else if (p.needs_key || p.id === "custom") {
+    const sign = p.sign_in === "openrouter"
+      ? `<div class="row" style="margin-bottom:10px"><button class="primary" id="signIn">Connect with OpenRouter</button><button id="cancelSign" style="display:none">Cancel</button><span class="hint" style="margin:0">quickest: sign in, no copying keys</span></div>` : "";
+    auth = `<div class="field"><label>${p.needs_key ? "API key" : "API key (if your server needs one)"}</label>${sign}
+      <div class="row"><input type="password" id="key" placeholder="${p.has_key ? "saved (hidden). Paste a new one to replace it" : "paste your key"}" autocomplete="off" spellcheck="false">
+      <button id="saveKey">Save</button>${p.has_key ? '<button class="danger" id="signOut">Remove</button>' : ""}</div>
+      <div class="hint">${p.help_url ? `Get one at <button class="link" data-href="${esc(p.help_url)}">${esc(p.help_url.replace(/^https:\/\//, ""))}</button>. ` : ""}Stored encrypted with your Windows account, never shared.</div></div>`;
+  } else if (p.id === "ollama") {
+    auth = `<div class="card">Runs on this PC with <button class="link" data-href="https://ollama.com/download">Ollama</button>. Free and private, slower without a graphics card.<div class="hint">After installing, run <code>ollama pull qwen3-vl:2b-instruct</code> once.</div></div>`;
+  }
+  const base = p.edit_base_url
+    ? `<div class="field"><label>Server address</label><input type="text" id="base" value="${esc(p.base_url)}" placeholder="${p.id === "custom" ? "https://your-server/v1" : "http://localhost:11434"}" spellcheck="false"></div>` : "";
+  $("pdetail").innerHTML = `<h2>${esc(p.label)}</h2><p class="sub">${esc(p.blurb)}</p>${auth}${base}
+    <div class="field"><label>Model</label><div class="row"><input type="text" id="model" list="mlist" value="${esc(p.model)}" placeholder="model name" spellcheck="false"><button id="loadModels">Show models</button></div>
+    <datalist id="mlist"></datalist><select id="msel" style="display:none;margin-top:8px"></select>
+    <div class="hint">Jarvis needs a model that can see images. Models marked 👁 can.</div></div>
+    <div class="row"><button class="primary" id="useBtn">${p.id === B.current ? "Save" : "Use " + esc(p.label)}</button><button id="testBtn">Test it</button></div>
+    <div class="msg" id="pmsg"></div>
+    ${p.id === "anthropic" ? '<p class="note" style="margin-top:14px">Claude Pro / Max plans can\'t be used by other apps (Anthropic\'s rule), so this needs a pay-as-you-go API key.</p>' : ""}`;
+  const msg = (t, cls) => { $("pmsg").textContent = t; $("pmsg").className = "msg " + (cls || ""); };
+  const baseVal = () => ($("base") ? $("base").value.trim() : "");
+  document.querySelectorAll("[data-href]").forEach((b) => b.onclick = () => api.open_link(b.dataset.href));
+  if ($("saveKey")) $("saveKey").onclick = async () => {
+    const k = $("key").value.trim(); if (!k) { msg("Paste the key first.", "bad"); return; }
+    const r = await api.save_key(p.id, k); provs = r.providers; renderProviders(); $("pmsg") && msg("Key saved.", "ok");
+  };
+  if ($("signOut")) $("signOut").onclick = async () => { const r = await api.sign_out(p.id); provs = r.providers; renderProviders(); };
+  if ($("signIn")) $("signIn").onclick = async () => {
+    $("signIn").disabled = true; $("cancelSign").style.display = ""; msg("Waiting for you to finish in the browser...", "info");
+    const r = await api.sign_in(p.id);
+    if (r.ok) { provs = r.providers; renderProviders(); msg(r.message, "ok"); }
+    else { msg(r.error, "bad"); $("signIn").disabled = false; $("cancelSign").style.display = "none"; }
+  };
+  if ($("cancelSign")) $("cancelSign").onclick = () => api.cancel_sign_in();
+  $("msel").onchange = () => { $("model").value = $("msel").value; };
+  $("loadModels").onclick = async () => {
+    $("loadModels").disabled = true; msg("Loading models...", "info");
+    const r = await api.models(p.id, baseVal()); $("loadModels").disabled = false;
+    if (!r.ok) { msg(r.error, "bad"); return; }
+    if (!r.models.length) { msg("No models found." + (p.id === "ollama" ? " Run: ollama pull qwen3-vl:2b-instruct" : ""), "bad"); return; }
+    const lab = (m) => (m.vision ? "👁 " : m.vision === false ? "✕ " : "") + m.name + (m.free ? "  · free" : "") + (m.name !== m.id ? "  (" + m.id + ")" : "");
+    $("msel").innerHTML = '<option value="">Pick a model...</option>' + r.models.map((m) => `<option value="${esc(m.id)}">${esc(lab(m))}</option>`).join("");
+    $("msel").style.display = ""; $("mlist").innerHTML = r.models.map((m) => `<option value="${esc(m.id)}">`).join("");
+    msg(r.models.length + " models. 👁 = can see screenshots, ✕ = can't.", "");
+  };
+  $("testBtn").onclick = async () => {
+    $("testBtn").disabled = true; msg("Sending a test picture to the model...", "info");
+    const r = await api.test(p.id, $("model").value.trim(), baseVal()); $("testBtn").disabled = false;
+    msg(r.ok ? r.message : r.error, r.ok ? "ok" : "bad");
+  };
+  $("useBtn").onclick = async () => {
+    const model = $("model").value.trim();
+    if (!model) { msg("Pick or type a model first.", "bad"); return; }
+    const r = await api.use(p.id, model, baseVal());
+    if (!r.ok) { msg(r.error, "bad"); return; }
+    applyBoot(r); renderProviders(); msg(r.ready ? "Saved. Jarvis will use this." : "Saved, but: " + r.problem, r.ready ? "ok" : "info");
+  };
+}
+
+// ---------- phone ----------
+function ago(ts) {
+  if (!ts) return "not yet";
+  const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+  return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : new Date(ts * 1000).toLocaleString();
+}
+function updatePhoneStatus() {
+  const on = phone && phone.enabled, st = (phone && phone.status) || {};
+  $("phoneBadge").className = "badge " + (on ? (st.online ? "on" : "warn") : "");
+  if (!$("relayDot")) return;
+  $("relayDot").className = "dot " + (st.online ? "on" : "wait");
+  $("relayText").textContent = st.online ? `Relay connected (${st.online} of ${st.brokers} servers)` : "Connecting to the relay...";
+  $("seenText").textContent = "Phone last seen: " + ago(st.phone_seen);
+}
+function renderPhone() {
+  if (!phone) return;
+  $("phoneOn").checked = phone.enabled;
+  $("autostart").checked = !!phone.autostart; $("autostart").disabled = phone.autostart === null;
+  if (!phone.enabled) {
+    $("phoneBody").innerHTML = `<div class="card">Turn on the phone link to get a QR code. Scan it with your phone's camera and you get a chat that controls this PC.</div>`;
+  } else {
+    $("phoneBody").innerHTML = `<div class="pair"><div class="qr"><img src="${phone.qr}" alt="QR code"></div><div>
+      <ol class="steps"><li>Scan the QR code with your phone's camera.</li><li>Or open <b>${esc(phone.page.replace(/^https:\/\//, ""))}</b> and type the code:</li></ol>
+      <div class="code">${esc(phone.code)}</div>
+      <div class="row"><button id="copyLink">Copy phone link</button><button class="danger" id="newCode">New code</button></div>
+      <div class="stat" style="margin-top:16px"><i class="dot" id="relayDot"></i><span id="relayText"></span></div>
+      <div class="stat"><i class="dot" style="background:transparent"></i><span id="seenText"></span></div></div></div>`;
+    $("copyLink").onclick = async () => { await api.copy(phone.link); $("copyLink").textContent = "Copied"; setTimeout(() => $("copyLink") && ($("copyLink").textContent = "Copy phone link"), 1500); };
+    $("newCode").onclick = async () => { if (confirm("Make a new code? Phones paired with the old one stop working.")) { phone = await api.phone_new_code(); renderPhone(); } };
+  }
+  updatePhoneStatus();
+}
+$("phoneOn").onchange = async (e) => { phone = await api.phone_enable(e.target.checked); renderPhone(); };
+$("autostart").onchange = async (e) => { const r = await api.set_autostart(e.target.checked); if (r.ok) phone.autostart = r.autostart; renderPhone(); };
+setInterval(updatePhoneStatus, 5000);
+
+window.addEventListener("pywebviewready", async () => {
+  api = window.pywebview.api;
+  const b = await api.boot();
+  applyBoot(b); phone = b.phone; renderPhone();
+  if (b.first_run || !b.ready) { selected = b.current; showTab("provider"); }
+  else $("goal").focus();
+  poll();
+});
+</script>
+</body>
+</html>
