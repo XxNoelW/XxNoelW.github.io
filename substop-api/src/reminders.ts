@@ -1,4 +1,5 @@
-// SubStop Pro: an email 1 day before each charge.
+// Email reminders for everyone signed in (free and Pro): one right away when a
+// subscription is added, and one the day before each charge.
 import { ApiError } from "./errors.ts";
 
 export const MAX_REMINDERS = 300;
@@ -31,16 +32,49 @@ export function parseReminders(body: unknown): Reminder[] {
   return out;
 }
 
-export async function saveReminders(env: Env, userId: string, subs: Reminder[]): Promise<void> {
+/** Saves the person's list; returns the subscriptions that weren't on it before. */
+export async function saveReminders(env: Env, userId: string, subs: Reminder[]): Promise<Reminder[]> {
   const { results } = await env.DB.prepare("SELECT sub_id, next_charge, last_sent FROM reminders WHERE user_id = ?").bind(userId)
     .all<{ sub_id: string; next_charge: string; last_sent: string | null }>();
   const sent = new Map(results.map((r) => [r.sub_id + "|" + r.next_charge, r.last_sent]));
+  const known = new Set(results.map((r) => r.sub_id));
   await env.DB.batch([
     env.DB.prepare("DELETE FROM reminders WHERE user_id = ?").bind(userId),
     ...subs.map((s) => env.DB.prepare(
       "INSERT INTO reminders (user_id, sub_id, name, price, currency, cycle, next_charge, last_sent) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     ).bind(userId, s.sub_id, s.name, s.price, s.currency, s.cycle, s.next_charge, sent.get(s.sub_id + "|" + s.next_charge) ?? null)),
   ]);
+  return subs.filter((s) => !known.has(s.sub_id));
+}
+
+const MAX_ADDED_EMAILS_PER_DAY = 10;
+const CYCLE_WORD: Record<string, string> = { monthly: "every month", yearly: "every year", trial: "free trial ends" };
+
+/** The email sent right away when subscriptions are added. */
+export function addedEmail(items: Reminder[], now = new Date()): { subject: string; text: string } {
+  const today = budapestDate(now);
+  const lines = items.map((i) => {
+    const next = upcoming(i.next_charge, i.cycle, today);
+    const when = !next ? "no upcoming charge" : next === today ? `${next} (today)` : next === budapestDate(now, 1) ? `${next} (tomorrow)` : next;
+    return `- ${i.name}: ${money(i.price, i.currency)}, ${CYCLE_WORD[i.cycle] ?? i.cycle}. Next charge: ${when}`;
+  }).join("\n");
+  return {
+    subject: items.length === 1 ? `SubStop: ${items[0]!.name} added, reminders are on` : `SubStop: ${items.length} subscriptions added, reminders are on`,
+    text: `Hi,\n\nYou added ${items.length === 1 ? "this subscription" : "these subscriptions"} to SubStop:\n\n${lines}\n\nWe will email you 1 day before each charge, so you have time to cancel if you don't need it any more.\nYour list: https://xxnoelw.github.io/substop/app.html\n\nEDUW Customer Service`,
+  };
+}
+
+/** Sends the "added" email at once (at most 10 a day per person, so it can't be used to spam). */
+export async function sendAddedEmail(env: Env, userId: string, eduwId: string, items: Reminder[], now = new Date()): Promise<boolean> {
+  if (!items.length) return false;
+  const day = budapestDate(now);
+  const row = await env.DB.prepare(
+    `INSERT INTO rate_limits (bucket, attempts, window_start) VALUES (?1, 1, ?2)
+     ON CONFLICT(bucket) DO UPDATE SET attempts = rate_limits.attempts + 1 RETURNING attempts`,
+  ).bind(`added|${userId}|${day}`, now.getTime()).first<{ attempts: number }>();
+  if (!row || row.attempts > MAX_ADDED_EMAILS_PER_DAY) return false;
+  await env.ACCOUNTS.notify(eduwId, addedEmail(items, now));
+  return true;
 }
 
 function addMonths(iso: string, months: number): string {
@@ -71,7 +105,7 @@ function money(price: number, currency: string): string {
   return `${price.toFixed(digits)} ${currency}`;
 }
 
-/** Runs once a day: emails every Pro person whose subscription charges tomorrow. */
+/** Runs once a day: emails everyone (free and Pro) whose subscription charges tomorrow. */
 export async function sendDueReminders(env: Env, now = new Date()): Promise<number> {
   const tomorrow = budapestDate(now, 1);
   const { results } = await env.DB.prepare(
@@ -88,8 +122,6 @@ export async function sendDueReminders(env: Env, now = new Date()): Promise<numb
   let sent = 0;
   for (const [userId, { eduwId, items }] of due) {
     try {
-      const plan = await env.ACCOUNTS.plan(eduwId);
-      if (!plan?.unlocks?.includes("substop")) continue;
       const lines = items.map((i) => `- ${i.name}: ${money(i.price, i.currency)}${i.cycle === "trial" ? " (free trial ends)" : ""}`).join("\n");
       await env.ACCOUNTS.notify(eduwId, {
         subject: items.length === 1 ? `SubStop: ${items[0]!.name} charges you tomorrow` : `SubStop: ${items.length} charges tomorrow`,
