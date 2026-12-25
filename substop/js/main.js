@@ -93,7 +93,7 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       var session = Auth ? Auth.load() : null;
-      if (!session || !session.pro) return;
+      if (!session) return; // free and Pro: everyone signed in gets email reminders
       var subs = loadDB().subs.map(function (sub) {
         return { id: sub.id, name: sub.name, price: sub.price, currency: sub.currency, cycle: sub.cycle, nextCharge: sub.nextCharge };
       });

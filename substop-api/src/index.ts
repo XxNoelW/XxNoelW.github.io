@@ -2,7 +2,7 @@ import { newSessionToken, sha256Hex } from "./password.ts";
 import { deleteSubstopUser } from "./delete-user.ts";
 import { CATALOG_CHECKED, recommend } from "./recommend.ts";
 import { ApiError } from "./errors.ts";
-import { parseReminders, saveReminders, sendDueReminders } from "./reminders.ts";
+import { parseReminders, saveReminders, sendAddedEmail, sendDueReminders } from "./reminders.ts";
 
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -54,7 +54,7 @@ export default {
       return json({ error: "internal_error", message: MESSAGES.internal_error }, 500, request);
     }
   },
-  // Every morning: SubStop Pro emails for charges tomorrow.
+  // Every morning: emails for charges tomorrow (free and Pro).
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(sendDueReminders(env));
   },
@@ -220,12 +220,23 @@ async function sessionUser(request: Request, env: Env): Promise<{ id: string; ed
   return row;
 }
 
+const FREE_LIMIT = 5;
+
 async function putReminders(request: Request, env: Env): Promise<Response> {
   const user = await sessionUser(request, env);
   const subs = parseReminders(await readJson(request, 120_000));
-  if (!(await hasPro(env, user.eduw_id))) throw new ApiError(403, "pro_required");
-  await saveReminders(env, user.id, subs);
-  return json({ ok: true, count: subs.length }, 200, request);
+  // Free keeps reminders for its 5 subscriptions; Pro for all of them.
+  const kept = (await hasPro(env, user.eduw_id)) ? subs : subs.slice(0, FREE_LIMIT);
+  const added = await saveReminders(env, user.id, kept);
+  let emailed = false;
+  if (added.length && user.eduw_id) {
+    try {
+      emailed = await sendAddedEmail(env, user.id, user.eduw_id, added);
+    } catch (error) {
+      console.error(JSON.stringify({ message: "added email failed", error: error instanceof Error ? error.message : String(error) }));
+    }
+  }
+  return json({ ok: true, count: kept.length, emailed }, 200, request);
 }
 
 async function readJson(request: Request, limit = BODY_LIMIT): Promise<unknown> {

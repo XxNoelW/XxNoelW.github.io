@@ -118,7 +118,7 @@ test("deleting an EDUW Account removes the SubStop user and sessions", async () 
   assert.equal(await deleteByEduwId(env, "D1"), 0);
 });
 
-test("free vs Pro: /api/me says pro, and only Pro can save reminders", async () => {
+test("free vs Pro: /api/me says pro; both save reminders (free keeps 5) and get the added email", async () => {
   for (const [id, pro] of [["FREE1", false], ["PRO1", true]] as const) {
     const { env } = makeEnv(acct(id, `${id}@example.com`));
     const login = await worker.fetch(post(good), env, ctx);
@@ -127,8 +127,11 @@ test("free vs Pro: /api/me says pro, and only Pro can save reminders", async () 
     const me = await worker.fetch(new Request("https://api/api/me", { headers: { Authorization: `Bearer ${token}` } }), env, ctx);
     assert.equal(((await me.json()) as { pro: boolean }).pro, pro);
     const put = await worker.fetch(new Request("https://api/api/reminders", { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ subs: [{ id: "a", name: "Netflix", price: 4990, currency: "HUF", cycle: "monthly", nextCharge: "2026-12-12" }] }) }), env, ctx);
-    assert.equal(put.status, pro ? 200 : 403);
+      body: JSON.stringify({ subs: ["a", "b", "c", "d", "e", "f"].map((sid) => ({ id: sid, name: "Netflix " + sid, price: 4990, currency: "HUF", cycle: "monthly", nextCharge: "2026-12-12" })) }) }), env, ctx);
+    assert.equal(put.status, 200);
+    const out = await put.json() as { count: number; emailed: boolean };
+    assert.equal(out.count, pro ? 6 : 5);
+    assert.equal(out.emailed, true);
   }
   await settle();
 });
