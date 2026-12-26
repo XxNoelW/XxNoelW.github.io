@@ -24,7 +24,7 @@ if __name__=='__main__' and '--stats' in sys.argv:
     print(Counter(r['kind'] for r in R));print(Counter(r['level'] for r in R));print('tips',sum(len(r['tips']) for r in R))
     for t in ['breakfast','lunch','dessert']:print(t,Counter(r['group'] for r in R if r['tab']==t))
     sys.exit()
-VER='5'
+VER='6'
 photos=json.load(open(os.path.join(here,'photos.json'),encoding='utf-8'))
 by={p['name']:p for p in photos}
 missing=[r['name'] for r in R if r['name'] not in by]
