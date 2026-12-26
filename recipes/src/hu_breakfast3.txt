@@ -1,4 +1,4 @@
-@Görög joghurt mézzel és dióval|Görög reggelik|parfait|10|2|Közepes|Strained yogurt
+@Görög joghurt mézzel és dióval|Görög|parfait|10|2|Közepes|Strained yogurt
 500 g sűrű görög joghurt
 4 ek kakukkfüves vagy fenyőméz
 60 g dió, durvára vágva
@@ -10,7 +10,7 @@ Csorgasd rá a mézet, szórd meg dióval és fahéjjal, és ha van, tegyél mel
 Azonnal tálald, amíg a joghurt hideg és a dió ropogós.
 ! A görög reggeli joghurt legyen sűrű és savanykás. Ha híg, szűrd le egy éjszakán át tüllön vagy kávéfilteren.
 
-@Sztrapatáda fetával|Görög reggelik|skillet|20|2|Közepes|Strapatsada
+@Sztrapatáda fetával|Görög|skillet|20|2|Közepes|Strapatsada
 4 érett paradicsom, lereszelve vagy felkockázva
 3 ek olívaolaj
 4 tojás
@@ -24,7 +24,7 @@ Vedd le a tűzről, keverd bele a feta felét, a többit szórd a tetejére, és
 Meleg kenyérrel tálald.
 ! A tojást ne süsd szárazra. A sztrapatáda akkor jó, ha még fényes és puha.
 
-@Kajgana fetával és oregánóval|Görög reggelik|omelette|15|2|Közepes|Kaygana
+@Kajgana fetával és oregánóval|Görög|omelette|15|2|Közepes|Kaygana
 5 tojás
 60 g fetasajt, morzsolva
 2 ek tej
@@ -37,7 +37,7 @@ Hevítsd fel az olajat egy serpenyőben, öntsd bele a tojást, és kis lángon 
 Szórd rá a fetát és az oregánót, hajtsd félbe, és még 1 percig süsd.
 Cikkekre vágva, azonnal tálald.
 
-@Búgatsza tejsodóval|Görög reggelik|pie|70|8|Nehéz|Bougatsa
+@Búgatsza tejsodóval|Görög|pie|70|8|Nehéz|Bougatsa
 1 csomag filotészta (kb. 450 g)
 150 g tisztított vaj, olvasztva
 Tejsodó: 1 l tej, 120 g cukor, 80 g búzadara, 3 tojás, 1 tk vanília, citromhéj
@@ -50,7 +50,7 @@ Kenj ki vajjal egy 25×35 cm-es tepsit. Rétegezz bele 6 lap filót, mindegyiket
 Hintsd meg bőven porcukorral és fahéjjal, és melegen, kockákra vágva tálald.
 ! A krém legyen langyos, amikor a tésztára kerül, különben a forró sodó eláztatja a filót.
 
-@Tiropita fetával|Görög reggelik|puff|60|8|Nehéz|Tiropita
+@Tiropita fetával|Görög|puff|60|8|Nehéz|Tiropita
 1 csomag filotészta (kb. 450 g)
 150 g tisztított vaj, olvasztva
 Töltelék: 300 g fetasajt, 200 g ricotta vagy túró, 2 tojás, 2 ek apróra vágott petrezselyem, bors
@@ -61,7 +61,7 @@ A csík végébe tegyél egy kanál tölteléket, és hajtogasd háromszögbe, m
 Kend meg a tetejüket vajjal, és 180 °C-on süsd 25–30 percig, amíg aranybarnák és levelesek.
 ! A filót munka közben takard le nedves konyharuhával, különben kiszárad és törik.
 
-@Kuluri szezámmal|Görög reggelik|doughnut|120|10|Közepes|Koulouri
+@Kuluri szezámmal|Görög|doughnut|120|10|Közepes|Koulouri
 500 g finomliszt
 7 g szárított élesztő
 1 tk cukor
@@ -77,7 +77,7 @@ Mártsd a karikákat a mustba, forgasd meg szezámmagban, és tedd sütőpapírr
 200 °C-on süsd 18–20 percig, amíg kívül ropogós, belül puha.
 ! A must vagy a méz ragasztja a szezámmagot a tésztához, és adja a kuluri jellegzetes, enyhén édes kérgét.
 
-@Tiganitesz mézzel és dióval|Görög reggelik|pancake|30|4|Közepes|Tiganites
+@Tiganitesz mézzel és dióval|Görög|pancake|30|4|Közepes|Tiganites
 250 g finomliszt
 1 tk sütőpor
 1 csipet só
@@ -92,7 +92,7 @@ Egy serpenyőben hevíts 1 cm olajat. Kanalazz bele kis halmokat, és oldalanké
 Itasd le konyhai papíron, csorgasd meg mézzel, és szórd meg dióval és fahéjjal.
 ! Az olaj legyen forró, de ne füstöljön: így a tiganitesz kívül ropogós, belül puha marad.
 
-@Szfakianopita mézzel|Görög reggelik|flatbread|50|6|Közepes|Sfakiani pita
+@Szfakianopita mézzel|Görög|flatbread|50|6|Közepes|Sfakiani pita
 Tészta: 300 g liszt, 1 csipet só, 3 ek olívaolaj, kb. 150 ml langyos víz
 Töltelék: 300 g mizithra vagy ricotta, 1 tojás, 1 ek méz
 Olaj a sütéshez
@@ -104,7 +104,7 @@ Száraz vagy alig olajos serpenyőben, oldalanként 2–3 percig süsd, amíg ba
 Melegen, mézzel meglocsolva tálald.
 ! Krétán a szfakianopita reggeli és ünnepi étel is. A sajt legyen száraz, különben a lepény elázik.
 
-@Cúreki masztixszal és mahlebbel|Görög reggelik|loaf|180|10|Nehéz|Tsoureki
+@Cúreki masztixszal és mahlebbel|Görög|loaf|180|10|Nehéz|Tsoureki
 500 g finomliszt
 7 g szárított élesztő
 80 g cukor
@@ -122,7 +122,7 @@ Kend meg sárgájával, szórd meg szezámmal, és 175 °C-on süsd 30–35 perc
 Rácson hűtsd ki, és vastag szeletekben tálald.
 ! A mahleb és a masztix adja a cúreki jellegzetes, enyhén kesernyés illatát. Ha nincs, egy kevés citromhéj is szép.
 
-@Dakosz paradicsommal és fetával|Görög reggelik|toast|15|2|Közepes|Dakos
+@Dakosz paradicsommal és fetával|Görög|toast|15|2|Közepes|Dakos
 4 krétai kétszersült vagy vastag, száraz kenyérszelet
 2 érett paradicsom, lereszelve
 4 ek olívaolaj
@@ -134,7 +134,7 @@ Kanalazd rá a paradicsomot, locsold meg bőven olívaolajjal, és morzsold rá 
 Hintsd meg oregánóval, tegyél mellé olívabogyót, és azonnal tálald.
 ! A dakosz titka, hogy a kétszersült nedves legyen, de a közepe még harapható maradjon.
 
-@Galatopita citromhéjjal|Görög reggelik|custard|70|8|Közepes|Galatopita
+@Galatopita citromhéjjal|Görög|custard|70|8|Közepes|Galatopita
 1 l tej
 120 g búzadara
 100 g cukor
@@ -149,7 +149,7 @@ Vedd le a tűzről, keverd bele a cukrot, majd egyenként a tojásokat és a van
 Öntsd kivajazott, 24 cm-es tálba, és 180 °C-on süsd 35 percig, amíg a teteje aranyszínű.
 Langyosan, porcukorral hintve tálald.
 
-@Kalicúnia mézes sajttal|Görög reggelik|dumpling|60|8|Közepes|Kalitsounia
+@Kalicúnia mézes sajttal|Görög|dumpling|60|8|Közepes|Kalitsounia
 Tészta: 300 g liszt, 3 ek olívaolaj, 1 csipet só, kb. 140 ml víz
 Töltelék: 250 g mizithra vagy ricotta, 1 tojás, 1 ek méz, citromhéj
 1 tojássárgája a kenéshez
@@ -160,7 +160,7 @@ Tegyél mindegyik közepére 1 ek tölteléket, hajtsd félbe, és a szélét cs
 Kend meg sárgájával, és 180 °C-on süsd 20–25 percig, amíg aranybarnák.
 Langyosan, mézzel tálald.
 
-@Görög falusi reggelitál|Görög reggelik|fullplate|15|2|Közepes|
+@Görög falusi reggelitál|Görög|fullplate|15|2|Közepes|
 150 g fetasajt
 2 paradicsom, cikkekre vágva
 1 uborka, felszeletelve
@@ -174,7 +174,7 @@ Rendezd el a sajtot, a paradicsomot, az uborkát, a paprikát és az olívabogy�
 Locsold meg olívaolajjal, hintsd meg oregánóval, és kenyérrel tálald.
 ! Ez a klasszikus falusi reggeli: kevés hozzávaló, de mindegyik legyen érett és jó minőségű.
 
-@Tükörtojás oregánóval és fetával|Görög reggelik|friedegg|10|2|Közepes|
+@Tükörtojás oregánóval és fetával|Görög|friedegg|10|2|Közepes|
 3 ek olívaolaj
 4 tojás
 60 g fetasajt, morzsolva
@@ -185,7 +185,7 @@ Hevítsd fel az olajat egy serpenyőben, és üsd bele a tojásokat. Kis lángon
 Sózd, borsozd, szórd meg fetával és oregánóval.
 Kenyérrel tálald, hogy a sárgáját fel lehessen itatni.
 
-@Mizithra mézzel és szezámmal|Görög reggelik|cheesecake|10|2|Közepes|Mizithra
+@Mizithra mézzel és szezámmal|Görög|cheesecake|10|2|Közepes|Mizithra
 250 g friss mizithra vagy ricotta
 3 ek méz
 1 ek pirított szezámmag
@@ -195,7 +195,7 @@ Tedd a sajtot két tálba, és a kanál hátával simítsd el.
 Csorgasd rá a mézet, szórd meg szezámmal és fahéjjal.
 Azonnal tálald, kenyérrel vagy gyümölccsel.
 
-@Paximádi olívaolajjal és paradicsommal|Görög reggelik|toast|10|2|Közepes|Paximadi
+@Paximádi olívaolajjal és paradicsommal|Görög|toast|10|2|Közepes|Paximadi
 4 szelet árpa-kétszersült vagy paximádi
 2 ek víz
 3 ek olívaolaj
@@ -206,7 +206,7 @@ Nedvesítsd meg a kétszersültet a vízzel, és várd meg, amíg a felszíne me
 Locsold meg olívaolajjal, kend meg a paradicsommal, sózd, és hintsd meg oregánóval.
 ! A paximádi száraz kenyér, ezért előbb nedvesíteni kell. Ha túl sok vizet kap, szétesik.
 
-@Eliopszómo olívabogyóval|Görög reggelik|bread|150|10|Közepes|Eliopsomo
+@Eliopszómo olívabogyóval|Görög|bread|150|10|Közepes|Eliopsomo
 500 g kenyérliszt
 7 g szárított élesztő
 1 tk só
@@ -220,7 +220,7 @@ Formázz belőle kerek cipót, vágd be a tetejét, és keleszd még 30 percig.
 220 °C-on süsd 30–35 percig, amíg a héja sötét aranybarna. Rácson hűtsd.
 ! Az olívabogyót itasd le, különben a tészta túl nedves lesz.
 
-@Trahanászleves fetával|Görög reggelik|soup|35|4|Közepes|Trahana
+@Trahanászleves fetával|Görög|soup|35|4|Közepes|Trahana
 150 g savanyú trahanász
 1,2 l víz vagy csirkealaplé
 2 ek olívaolaj
@@ -233,7 +233,7 @@ Ha használsz paradicsomot, az olajon párold 5 percig, és keverd a leveshez.
 Fűszerezd, merd tálakba, és morzsolj rá fetát.
 ! A trahanász főzés közben sűrűsödik. Ha túl sűrű, pótolj hozzá forró levet.
 
-@Ladenia paradicsommal és hagymával|Görög reggelik|flatbread|90|6|Közepes|Ladenia
+@Ladenia paradicsommal és hagymával|Görög|flatbread|90|6|Közepes|Ladenia
 Tészta: 400 g liszt, 7 g szárított élesztő, 1 tk só, 240 ml langyos víz, 4 ek olívaolaj
 Feltét: 4 paradicsom, vékonyra szeletelve, 1 fej hagyma, karikázva, 80 ml olívaolaj, oregánó, só
 =
@@ -242,7 +242,7 @@ Kend meg bőven olívaolajjal, terítsd rá a hagymát és a paradicsomot, sózd
 200 °C-on süsd 25–30 percig, amíg a tészta átsül és a paradicsom széle megpirul.
 Langyosan, kockákra vágva tálald.
 
-@Kanálédesség joghurttal|Görög reggelik|parfait|10|2|Közepes|Spoon sweet
+@Kanálédesség joghurttal|Görög|parfait|10|2|Közepes|Spoon sweet
 400 g sűrű görög joghurt
 4 ek meggy-, birs- vagy fügebefőtt, a szirupjával
 2 ek darált dió

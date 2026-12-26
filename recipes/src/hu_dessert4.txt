@@ -1,4 +1,4 @@
-@Diós baklava fahéjjal|Görög desszertek|cakebar|120|30|Nehéz|Baklava
+@Diós baklava fahéjjal|Görög|cakebar|120|30|Nehéz|Baklava
 1 csomag filotészta (kb. 450 g)
 250 g tisztított vaj, olvasztva
 350 g dió, apróra vágva
@@ -12,7 +12,7 @@ Sütés előtt éles késsel vágd rombuszokra. 170 °C-on süsd 50 percig, amí
 Öntsd a hideg szirupot a forró baklavára, és tálalás előtt legalább 6 órát várj.
 ! A diós baklava görög ünnepi sütemény. A szirup legyen hideg, a tészta forró, különben elázik.
 
-@Galaktobúreko tejsodóval|Görög desszertek|pie|90|10|Nehéz|Galaktoboureko
+@Galaktobúreko tejsodóval|Görög|pie|90|10|Nehéz|Galaktoboureko
 1 csomag filotészta (kb. 450 g)
 180 g tisztított vaj, olvasztva
 Tejsodó: 1 l tej, 140 g cukor, 90 g búzadara, 4 tojás, 1 tk vanília, citromhéj
@@ -24,7 +24,7 @@ Vágd be a tetejét, és 180 °C-on süsd 40 percig, amíg aranybarna.
 Öntsd rá a hideg szirupot, és langyosan tálald.
 ! A galaktobúreko krémje legyen sűrű, mint a puding, különben szeleteléskor kifolyik.
 
-@Lukúmadesz mézzel és dióval|Görög desszertek|doughnut|90|6|Közepes|Loukoumades
+@Lukúmadesz mézzel és dióval|Görög|doughnut|90|6|Közepes|Loukoumades
 250 g finomliszt
 7 g szárított élesztő
 1 csipet só
@@ -39,7 +39,7 @@ Itasd le, csorgasd meg mézzel, és szórd meg dióval és fahéjjal.
 Azonnal tálald, amíg a külseje ropogós.
 ! A lukúmadesz tésztája ragacsos. Vizes kézzel vagy kanállal dolgozz, ne lisztezd túl.
 
-@Kataífi dióval és sziruppal|Görög desszertek|strudel|80|12|Nehéz|Kantaifi
+@Kataífi dióval és sziruppal|Görög|strudel|80|12|Nehéz|Kantaifi
 450 g kataífi tészta
 200 g tisztított vaj, olvasztva
 300 g dió, apróra vágva
@@ -52,7 +52,7 @@ Rakd a tekercseket kivajazott tepsibe, kend meg a maradék vajjal, és 170 °C-o
 Öntsd rá a hideg szirupot, és néhány óra múlva tálald.
 ! A kataífi gyorsan szárad. Munka közben takard le, és a vajat bőven használd.
 
-@Rizógalo fahéjjal|Görög desszertek|custard|45|6|Közepes|Rizogalo
+@Rizógalo fahéjjal|Görög|custard|45|6|Közepes|Rizogalo
 1 l tej
 120 g rizs
 80 g cukor
@@ -65,7 +65,7 @@ Vedd le a tűzről, keverd bele a cukrot és a vaníliát.
 Töltsd tálkákba, hűtsd ki, és tálalás előtt hintsd meg fahéjjal.
 ! A rizógalo akkor jó, ha a rizs szétfőtt, de a krém még kanalazható.
 
-@Portokalópita naranccsal|Görög desszertek|cake|80|12|Közepes|Portokalopita
+@Portokalópita naranccsal|Görög|cake|80|12|Közepes|Portokalopita
 1 csomag filotészta (kb. 450 g), megszárítva és összetépve
 4 tojás
 200 g cukor
@@ -80,7 +80,7 @@ Verd fel a tojást a cukorral, keverd hozzá az olajat, a joghurtot, a narancsot
 Öntsd kivajazott tepsibe, és 180 °C-on süsd 40 percig.
 Készítsd el a szirupot, hűtsd ki, és öntsd a forró süteményre. Teljesen kihűlve szeleteld.
 
-@Melomakárona mézes szirupban|Görög desszertek|cookie|70|30|Közepes|Melomakarona
+@Melomakárona mézes szirupban|Görög|cookie|70|30|Közepes|Melomakarona
 250 g olívaolaj
 80 g cukor
 60 ml narancslé
@@ -95,7 +95,7 @@ Formázz kis oválisokat, villával nyomj rájuk mintát, és 180 °C-on süsd 2
 Forrald a szirupot 5 percig. A forró süteményt mártsd a langyos szirupba 10 másodpercre, majd forgasd meg dióban.
 ! A melomakárona olívaolajos tészta. A szirup ne legyen forró, különben a sütemény szétesik.
 
-@Kurabiédesz mandulával|Görög desszertek|cookie|50|25|Közepes|Kourabiedes
+@Kurabiédesz mandulával|Görög|cookie|50|25|Közepes|Kourabiedes
 250 g vaj, szobahőmérsékleten
 80 g porcukor
 1 tojássárgája
@@ -109,7 +109,7 @@ Formázz félholdakat vagy kis golyókat, és 170 °C-on süsd 18–20 percig, a
 Még melegen hempergesd meg bőséges porcukorban, majd kihűlve még egyszer.
 ! A kurabiédesznek sápadtnak kell maradnia. Ha megbarnul, kiszárad.
 
-@Revani búzadarával|Görög desszertek|cakebar|70|12|Közepes|Revani
+@Revani búzadarával|Görög|cakebar|70|12|Közepes|Revani
 4 tojás, szétválasztva
 150 g cukor
 150 g búzadara
@@ -124,7 +124,7 @@ Verd kemény habbá a fehérjét. A sárgáját keverd ki a cukorral, add hozzá
 180 °C-on süsd 30 percig. Közben főzd a szirupot 8 percig, és hűtsd langyosra.
 A forró süteményt szurkáld meg, és öntsd rá a szirupot. Hűtsd ki teljesen, mielőtt szeleteled.
 
-@Görög halva dióval|Görög desszertek|cakebar|40|8|Közepes|Halva
+@Görög halva dióval|Görög|cakebar|40|8|Közepes|Halva
 120 ml olívaolaj
 120 g búzadara
 80 g cukor
@@ -138,7 +138,7 @@ Közben forrald fel a vizet a cukorral, a fahéjjal és a citromhéjjal.
 Óvatosan öntsd a forró szirupot a darára, keverd simára, add hozzá a diót, és fedő alatt pihentesd 10 percig.
 Nedves formába nyomkodd, hűtsd ki, és borítsd ki.
 
-@Szamali búzadarával|Görög desszertek|cakebar|80|12|Közepes|Samali
+@Szamali búzadarával|Görög|cakebar|80|12|Közepes|Samali
 200 g búzadara
 100 g joghurt
 3 tojás
@@ -152,7 +152,7 @@ Keverd össze a búzadarát a joghurttal, és pihentesd 20 percig.
 Verd fel a tojást a cukorral, add hozzá az olajat, a sütőport és a citromhéjat, majd a darás joghurtot.
 180 °C-on süsd 35 percig. A forró süteményre öntsd a hideg szirupot, és hagyd, hogy teljesen beszívja.
 
-@Karidópita diós sütemény|Görög desszertek|cake|80|12|Közepes|Karidopita
+@Karidópita diós sütemény|Görög|cake|80|12|Közepes|Karidopita
 4 tojás, szétválasztva
 150 g cukor
 200 g darált dió
@@ -166,7 +166,7 @@ Verd kemény habbá a fehérjét. A sárgáját keverd ki a cukorral, add hozzá
 Teljesen kihűlve szeleteld.
 ! A karidópita másnap a legjobb, amikor a szirup egyenletesen átjárta.
 
-@Amigdalotá mandulával|Görög desszertek|cookie|40|20|Közepes|Amygdalota
+@Amigdalotá mandulával|Görög|cookie|40|20|Közepes|Amygdalota
 250 g hámozott mandula
 200 g cukor
 2 tojásfehérje
@@ -178,7 +178,7 @@ Formázz kis körtéket vagy golyókat, hempergesd meg porcukorban, és 160 °C-
 Teljesen kihűlve tálald.
 ! Az amigdalotá belseje maradjon puha. Ha túl sokáig sütöd, kiszárad.
 
-@Díplesz mézes tekercs|Görög desszertek|strudel|90|10|Nehéz|Diples
+@Díplesz mézes tekercs|Görög|strudel|90|10|Nehéz|Diples
 Tészta: 300 g liszt, 2 tojás, 2 ek olaj, 1 ek ecet, csipet só, kb. 60 ml víz
 Olaj a sütéshez
 200 g méz, felmelegítve
@@ -189,7 +189,7 @@ Csavard a csíkokat villa vagy fakanál köré, és forró olajban süsd aranyba
 Még melegen mártsd a mézbe, és szórd meg dióval és fahéjjal.
 ! A díplesz tésztája legyen papírvékony, különben sütéskor nem lesz ropogós.
 
-@Finíkia mézes-diós sütemény|Görög desszertek|cookie|70|25|Közepes|Finikia
+@Finíkia mézes-diós sütemény|Görög|cookie|70|25|Közepes|Finikia
 120 ml olívaolaj
 80 g cukor
 60 ml narancslé
@@ -203,7 +203,7 @@ Keverd össze az olajat, a cukrot, a narancslevet és a fahéjat, majd a szódá
 180 °C-on süsd 20 percig. A forró süteményt mártsd a langyos szirupba, és forgasd meg dióban.
 ! A finíkia a melomakárona közeli rokona, de gyakran narancsosabb és kisebb.
 
-@Vaszilópita újévi sütemény|Görög desszertek|cake|80|12|Közepes|Vasilopita
+@Vaszilópita újévi sütemény|Görög|cake|80|12|Közepes|Vasilopita
 200 g vaj
 200 g cukor
 4 tojás
@@ -219,7 +219,7 @@ Verd habosra a vajat a cukorral, egyenként add hozzá a tojásokat, majd a nara
 Hűtsd ki, hintsd meg porcukorral, és újévkor szeleteld fel.
 ! A vaszilópita hagyománya, hogy a mandulát megtalálóé a szerencse. Evés előtt szólj a vendégeknek.
 
-@Fanurópita fűszeres olajos sütemény|Görög desszertek|cake|70|12|Közepes|Fanouropita
+@Fanurópita fűszeres olajos sütemény|Görög|cake|70|12|Közepes|Fanouropita
 250 ml olaj
 200 g cukor
 250 ml narancslé
@@ -233,7 +233,7 @@ Keverd össze az olajat, a cukrot, a narancslevet és a fűszereket. Add hozzá 
 180 °C-on süsd 40 percig. Hűtsd ki, és hintsd meg porcukorral.
 ! A fanurópita tojás és vaj nélkül készül, ezért a tésztája sűrűbb a piskótánál.
 
-@Trigona krémes háromszög|Görög desszertek|puff|70|10|Nehéz|Trigona
+@Trigona krémes háromszög|Görög|puff|70|10|Nehéz|Trigona
 1 csomag filotészta
 150 g tisztított vaj, olvasztva
 Krém: 500 ml tej, 80 g cukor, 40 g búzadara, 2 tojássárgája, 1 tk vanília, 150 ml tejszín felverve
@@ -244,7 +244,7 @@ Vágd a filót csíkokra, kend meg vajjal, és tekerd tölcsérré. 180 °C-on s
 Töltsd meg a tölcséreket krémmel, és kínáláskor mártsd a tetejüket langyos szirupba.
 ! A trigonát csak tálalás előtt töltsd, különben a tészta elpuhul.
 
-@Melópita mézes sajttorta|Görög desszertek|cheesecake|70|8|Közepes|Melopita
+@Melópita mézes sajttorta|Görög|cheesecake|70|8|Közepes|Melopita
 500 g friss mizithra vagy ricotta
 3 tojás
 80 g méz
@@ -257,7 +257,7 @@ Keverd simára a sajtot a tojással, a mézzel, a fahéjjal és a liszttel.
 Langyosan csorgasd meg mézzel, és szórd meg szezámmal.
 ! A szifnoszi melópita sajtos, mézes sütemény, nem klasszikus sajttorta. A sajt legyen száraz.
 
-@Musztalévria mustszőlővel|Görög desszertek|custard|40|6|Közepes|Moustalevria
+@Musztalévria mustszőlővel|Görög|custard|40|6|Közepes|Moustalevria
 1 l szőlőmust
 120 g liszt vagy kukoricakeményítő
 1 fahéjrúd

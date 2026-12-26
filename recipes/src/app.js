@@ -54,6 +54,7 @@ function render(){
  counts();
  const B=base();
  const groups=[ALL,...new Set(B.map(r=>r.group))];
+ if(groups.includes('Görög')){groups.splice(groups.indexOf('Görög'),1);groups.splice(1,0,'Görög')}
  if(!groups.includes(chip))chip=ALL;
  let L=chip===ALL?B:B.filter(r=>r.group===chip);
  if(lvl!==ANY)L=L.filter(r=>r.level===lvl);

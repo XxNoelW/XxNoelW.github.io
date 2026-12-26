@@ -1,4 +1,4 @@
-@Gyrosz pita tzatzikivel|Görög konyha|wrap|50|4|Közepes|Gyros
+@Gyrosz pita tzatzikivel|Görög|wrap|50|4|Közepes|Gyros
 600 g sertéscomb vagy csirkecomb, vékony csíkokra vágva
 Pác: 4 ek olívaolaj, 2 gerezd fokhagyma, 1 tk oregánó, 1 tk pirospaprika, 1 citrom leve, só, bors
 4 pita
@@ -11,7 +11,7 @@ A tzatzikihez keverd össze a joghurtot, az uborkát, a fokhagymát, az olajat �
 Melegítsd meg a pitákat, kend meg tzatzikivel, töltsd meg hússal, paradicsommal és hagymával, és sült burgonyával tálald.
 ! A húst ne tedd egyszerre a serpenyőbe, különben párolódik, és nem kap kérget.
 
-@Szuvláki pitában|Görög konyha|kebab|40|4|Közepes|Souvlaki
+@Szuvláki pitában|Görög|kebab|40|4|Közepes|Souvlaki
 600 g sertéskaraj, 3 cm-es kockákra vágva
 Pác: 4 ek olívaolaj, 1 citrom leve, 2 gerezd fokhagyma, 1 tk oregánó, só, bors
 4 pita
@@ -22,7 +22,7 @@ Grillen vagy grillserpenyőben süsd 10–12 percig, forgatva, amíg minden olda
 Töltsd a pitákat tzatzikivel, hússal, paradicsommal és hagymával.
 ! A nyársakat áztasd be, ha fából vannak, hogy ne égjenek meg.
 
-@Spanakópita spenóttal és fetával|Görög konyha|pie|80|8|Nehéz|Spanakopita
+@Spanakópita spenóttal és fetával|Görög|pie|80|8|Nehéz|Spanakopita
 1 csomag filotészta (kb. 450 g)
 150 g tisztított vaj, olvasztva
 Töltelék: 800 g spenót, 1 csokor újhagyma, 1 csokor kapor, 250 g fetasajt, 200 g ricotta, 3 tojás, só, bors
@@ -33,7 +33,7 @@ Kenj ki vajjal egy 25×35 cm-es tepsit. Rétegezz bele 8 vajazott filólapot, te
 Vágd be a tetejét kockákra, és 180 °C-on süsd 40–45 percig, amíg aranybarna.
 ! A vizes spenót a spanakópita legnagyobb ellensége: ha nem nyomod ki, a tészta elázik.
 
-@Pasztício görög rakott tésztával|Görög konyha|bake|120|8|Nehéz|Pastitsio
+@Pasztício görög rakott tésztával|Görög|bake|120|8|Nehéz|Pastitsio
 400 g hosszú csőtészta vagy bucatini
 Húsos ragu: 600 g darált marha, 1 fej hagyma, 2 gerezd fokhagyma, 150 ml vörösbor, 400 g paradicsom, 1 tk fahéj, oregánó, só
 Besamel: 70 g vaj, 70 g liszt, 800 ml tej, 2 tojássárgája, 80 g kefalotiri vagy parmezán, szerecsendió
@@ -45,7 +45,7 @@ Rétegezd: tészta, hús, tészta, majd öntsd rá a besamelt. Szórd meg a mara
 180 °C-on süsd 40 percig, amíg a teteje aranybarna. Szeletelés előtt pihentesd 20 percig.
 ! A pasztício akkor szeletelhető szépen, ha a ragu sűrű, és a kész étel pihen.
 
-@Gemiszta rizzsel töltve|Görög konyha|stuffedpepper|100|6|Közepes|Gemista
+@Gemiszta rizzsel töltve|Görög|stuffedpepper|100|6|Közepes|Gemista
 4 nagy paradicsom és 4 paprika
 Töltelék: 150 g rizs, 1 fej hagyma, 2 gerezd fokhagyma, 2 paradicsom lereszelve, 1 csokor petrezselyem, 1 csokor menta, 80 ml olívaolaj, só, bors
 2 burgonya, cikkekre vágva
@@ -56,7 +56,7 @@ Töltsd meg a zöldségeket, de hagyj helyet, mert a rizs megdagad. Tedd vissza 
 Rakd őket tepsibe a burgonyával, locsold meg a maradék olajjal és 150 ml vízzel, és 180 °C-on süsd 55–60 percig.
 ! A gemiszta langyosan a legjobb, amikor a rizs magába szívta a paradicsom levét.
 
-@Dolmádesz citromos mártással|Görög konyha|roll|90|6|Nehéz|Dolma
+@Dolmádesz citromos mártással|Görög|roll|90|6|Nehéz|Dolma
 40–45 sós szőlőlevél, leöblítve
 Töltelék: 200 g rizs, 1 fej hagyma, 1 csokor kapor, 1 csokor menta, 1 csokor újhagyma, 80 ml olívaolaj, só, bors
 Lé: 400 ml víz, 1 citrom leve, 3 ek olívaolaj
@@ -68,7 +68,7 @@ Béleld ki a lábast néhány levéllel, rakd bele szorosan a tekercseket, önts
 Kis lángon párold 40 percig. A végén verd fel a tojást a citromlével, keverj hozzá egy merőkanál forró levet, majd öntsd vissza a lábasba, és forralás nélkül melegítsd át.
 ! A szőlőlevelet kóstold meg: ha még nagyon sós, áztasd tovább.
 
-@Faszoláda görög bableves|Görög konyha|soup|120|6|Közepes|Fasolada
+@Faszoláda görög bableves|Görög|soup|120|6|Közepes|Fasolada
 400 g száraz fehérbab, előző este beáztatva
 1 fej hagyma, apróra vágva
 2 sárgarépa, felkarikázva
@@ -82,7 +82,7 @@ Az olajon párold meg a hagymát, a répát és a zellert 10 percig. Add a babho
 Főzd még 30 percig, amíg a bab krémes és a lé sűrű. Fűszerezd, és petrezselyemmel tálald.
 ! A faszoláda sűrű, kanalas leves. Ha túl híg, törj össze néhány szem babot, és keverd vissza.
 
-@Avgolemono tyúkhúsleves|Görög konyha|soup|50|4|Közepes|Avgolemono
+@Avgolemono tyúkhúsleves|Görög|soup|50|4|Közepes|Avgolemono
 1,2 l csirkealaplé
 120 g rizs vagy apró tészta
 2 tojás
@@ -96,7 +96,7 @@ Vedd le a levest a tűzről, és folyamatos keverés mellett öntsd bele a tojá
 Ne forrald újra. Fűszerezd, és kaporral tálald.
 ! Ha az avgolemono felforr, a tojás kicsapódik. A lé legyen forró, de a hozzáadás után már csak gyöngyözzön.
 
-@Szaganáki serpenyőben sütve|Görög konyha|skillet|15|2|Közepes|Saganaki
+@Szaganáki serpenyőben sütve|Görög|skillet|15|2|Közepes|Saganaki
 200 g kemény görög sajt, például graviera vagy kefalotiri, 1 cm-es szeletekben
 2 ek liszt
 2 ek olívaolaj
@@ -107,7 +107,7 @@ Forró olajon, oldalanként 1–2 percig süsd, amíg aranybarna kéreg képződ
 Azonnal facsarj rá citromot, és meleg kenyérrel tálald.
 ! A szaganákit forrón kell az asztalra vinni, mert a sajt gyorsan megdermed.
 
-@Kleftiko bárány papírban sütve|Görög konyha|roast|180|4|Nehéz|Kleftiko
+@Kleftiko bárány papírban sütve|Görög|roast|180|4|Nehéz|Kleftiko
 1 kg kicsontozott báránycomb, nagy kockákra vágva
 4 gerezd fokhagyma, félbevágva
 2 citrom leve és héja
@@ -122,7 +122,7 @@ Tedd a húst, a burgonyát és a zöldségeket sütőpapírra, zárd le szorosan
 A csomagot az asztalnál nyisd ki, hogy az illata megmaradjon.
 ! A kleftiko a zárt csomagban párolódik. Ha kiszökik a gőz, a hús kiszárad.
 
-@Gigantesz plaki paradicsomban|Görög konyha|bake|150|6|Közepes|Gigantes plaki
+@Gigantesz plaki paradicsomban|Görög|bake|150|6|Közepes|Gigantes plaki
 400 g száraz óriásbab, előző este beáztatva
 1 fej hagyma, apróra vágva
 3 gerezd fokhagyma
@@ -137,7 +137,7 @@ Keverd össze a babbal egy tepsiben, önts hozzá annyi főzőlevet, hogy épp e
 Petrezselyemmel tálald, kenyérrel.
 ! A gigantesz akkor jó, ha a bab egészben marad, de belül krémes.
 
-@Sztifádo hagymás marharagu|Görög konyha|stew|180|6|Nehéz|Stifado
+@Sztifádo hagymás marharagu|Görög|stew|180|6|Nehéz|Stifado
 1 kg marhalábszár, kockákra vágva
 600 g gyöngyhagyma, megpucolva
 4 ek olívaolaj
@@ -153,7 +153,7 @@ Ugyanebben a lábasban pirítsd a gyöngyhagymát, amíg színt kap, majd add ho
 Fedd le, és kis lángon főzd 2 órán át, amíg a hús puha és a hagyma egészben, fényes marad.
 ! A gyöngyhagymát egészben tedd a raguhoz. Ha szétfő, elveszik a sztifádo jellegzetes formája.
 
-@Kokkinisztó paradicsomos csirke|Görög konyha|stew|70|4|Közepes|Kokkinisto
+@Kokkinisztó paradicsomos csirke|Görög|stew|70|4|Közepes|Kokkinisto
 1 egész csirke, 8 darabra vágva
 4 ek olívaolaj
 1 fej hagyma, apróra vágva
@@ -167,7 +167,7 @@ Párold meg a hagymát és a fokhagymát, öntsd rá a bort, és forrald le.
 Add hozzá a paradicsomot, az oregánót és a fahéjat, tedd vissza a csirkét, és fedő alatt párold 40 percig, amíg a hús puha és a szósz sűrű.
 Kenyeret vagy rizst kínálj mellé, hogy a szószt fel lehessen itatni.
 
-@Pszári plaki sütőben|Görög konyha|fish|60|4|Közepes|Psari plaki
+@Pszári plaki sütőben|Görög|fish|60|4|Közepes|Psari plaki
 1 egész fehér húsú hal, kb. 1,2 kg, megtisztítva
 4 ek olívaolaj
 1 fej hagyma, felszeletelve
@@ -181,7 +181,7 @@ Fektesd rá a halat, sózd, borsozd, rakd köré a paradicsomot és a citromot, 
 Hintsd meg oregánóval, és 190 °C-on süsd 30–35 percig, amíg a hús könnyen elválik a szálkától.
 Petrezselyemmel tálald.
 
-@Garidesz szaganáki fetával|Görög konyha|skillet|30|4|Közepes|Garides saganaki
+@Garidesz szaganáki fetával|Görög|skillet|30|4|Közepes|Garides saganaki
 500 g tisztított garnéla
 4 ek olívaolaj
 1 fej hagyma, apróra vágva
@@ -197,7 +197,7 @@ Szórd rá a fetát, és 180 °C-os sütőben süsd 8 percig, amíg a sajt megpu
 Petrezselyemmel és kenyérrel tálald.
 ! A garnélát csak a végén tedd a szószba, különben gumis lesz.
 
-@Kolokithokéftedesz cukkinivel|Görög konyha|dumpling|40|4|Közepes|Kolokythokeftedes
+@Kolokithokéftedesz cukkinivel|Görög|dumpling|40|4|Közepes|Kolokythokeftedes
 700 g cukkini, lereszelve
 1 tk só
 1 kis fej hagyma, lereszelve
@@ -213,7 +213,7 @@ Formázz belőle kis pogácsákat, és forró olajon, oldalanként 3 percig süs
 Tzatzikivel tálald.
 ! Ha a cukkini vizes marad, a pogácsa szétesik a serpenyőben.
 
-@Keftédesz görög húsgombóc|Görög konyha|stew|45|4|Közepes|Keftedes
+@Keftédesz görög húsgombóc|Görög|stew|45|4|Közepes|Keftedes
 500 g darált marha vagy bárány
 1 fej hagyma, lereszelve és kinyomkodva
 2 gerezd fokhagyma
@@ -227,7 +227,7 @@ Formázz diónyi gombócokat, és forró olajon, forgatva süsd aranybarnára, a
 Citrommal és tzatzikivel tálald.
 ! A hagyma levét nyomd ki, különben a gombóc sütés közben szétesik.
 
-@Briám görög zöldséges rakott|Görög konyha|bake|90|6|Közepes|Briam
+@Briám görög zöldséges rakott|Görög|bake|90|6|Közepes|Briam
 2 cukkini, karikázva
 2 padlizsán, kockázva
 3 burgonya, karikázva
@@ -243,7 +243,7 @@ Terítsd szét egy nagy tepsiben, önts alá 100 ml vizet, és 190 °C-on süsd 
 Langyosan tálald, fetával.
 ! A briám sok olajat kér. Az olaj viszi az ízt, és ettől lesz fényes a zöldség.
 
-@Juvetszi báránnyal és kritharákival|Görög konyha|bake|150|6|Nehéz|Giouvetsi
+@Juvetszi báránnyal és kritharákival|Görög|bake|150|6|Nehéz|Giouvetsi
 800 g báránylapocka, kockákra vágva
 4 ek olívaolaj
 1 fej hagyma
@@ -260,7 +260,7 @@ Tedd vissza a húst, és fedő alatt párold 1 órán át, amíg majdnem puha.
 Keverd bele a kritharákit és az alaplevet, szórd meg sajttal, és 180 °C-on süsd 25–30 percig, amíg a tészta magába szívja a levet.
 ! A kritharáki gyorsan puhul. Ha a hús még kemény, a tésztát csak a sütés előtt add hozzá.
 
-@Szucukákia köményes húsgombóc|Görög konyha|stew|60|4|Közepes|Soutzoukakia
+@Szucukákia köményes húsgombóc|Görög|stew|60|4|Közepes|Soutzoukakia
 500 g darált marha
 1 fej hagyma, lereszelve
 2 gerezd fokhagyma
